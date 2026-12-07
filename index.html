@@ -2490,6 +2490,10 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
     <div style="padding:16px 18px;">
       <div id="sigpad-hint" style="font-size:12px;color:#64748b;margin-bottom:8px;"></div>
       <div id="sigpad-current" style="display:none;margin-bottom:10px;padding:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;"></div>
+      <div id="sigpad-name-wrap" style="display:none;margin-bottom:10px;">
+        <label for="sigpad-name" style="display:block;font-size:12.5px;font-weight:800;color:#0e2547;margin-bottom:5px;">الاسم <span style="color:#dc2626;">*</span></label>
+        <input type="text" id="sigpad-name" maxlength="80" autocomplete="off" placeholder="اكتب اسمك كما يظهر في المحضر" style="width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-family:var(--font);font-size:14px;box-sizing:border-box;">
+      </div>
       <canvas id="sigpad-canvas" style="width:100%;height:200px;border:2px dashed #94a3b8;border-radius:12px;background:#fff;touch-action:none;cursor:crosshair;display:block;"></canvas>
       <div style="text-align:center;font-size:11px;color:#94a3b8;margin-top:5px;">— وقّع هنا —</div>
     </div>
@@ -5249,15 +5253,22 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
         </div>
         <div class="fi">
           <label>كلمة المرور</label>
-          <input type="password" id="u-pass" placeholder="كلمة المرور">
+          <div style="position:relative;"><input type="password" id="u-pass" placeholder="كلمة المرور" autocomplete="new-password" style="padding-left:42px;"><button type="button" id="u-pass-eye" onclick="_toggleUserPass()" title="إظهار/إخفاء كلمة المرور" aria-label="إظهار كلمة المرور" style="display:none;position:absolute;left:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:none;background:transparent;color:#5a6a7e;cursor:pointer;align-items:center;justify-content:center;border-radius:8px;padding:0;"><svg id="u-pass-eye-ic" viewBox="0 0 24 24" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         </div>
         <div class="fi">
           <label>مستوى الصلاحية</label>
           <select id="u-role">
-            <option value="officer">موظف — صلاحيات التسجيل والتسليم والعرض</option>
-            <option value="supervisor">مشرف — صلاحية العرض فقط</option>
-            <option value="admin">مدير — صلاحيات كاملة</option>
+            <option value="custody">موظف محجوزات — التسجيل والتسليم وإعادة التصدير والعرض</option>
+            <option value="shift_sup">مشرف وردية — التسجيل والتسليم وإعادة التصدير والعرض</option>
+            <option value="dept_head">رئيس القسم — صلاحيات كاملة</option>
+            <option value="inspector_mgr">مدير التفتيش — صلاحيات كاملة</option>
+            <option value="gm">المدير العام — صلاحيات كاملة</option>
+            <option value="admin">مدير النظام — صلاحيات كاملة وإدارة النظام</option>
           </select>
+        </div>
+        <div class="fi">
+          <label>الرقم الوظيفي</label>
+          <input type="text" id="u-empno" placeholder="الرقم الوظيفي" dir="ltr" inputmode="numeric" maxlength="20">
         </div>
         <div class="fi">
           <label>رقم الجوال</label>
@@ -6193,7 +6204,7 @@ window.pickCat = function(ddId, cat){
 };
 
 // ═══ اكتمال تلقائي لاسم الموظف ═══════════════════════
-var _roleLabels = {admin:'مدير النظام', officer:'موظف', supervisor:'مشرف'};
+var _roleLabels = _csRoleMap();
 
 window.showOfficerDropdown = function(input, ddId){
   var dd = document.getElementById(ddId);
@@ -6466,12 +6477,25 @@ var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 var sbClient = null;
 var useSupabase = false;
 
-function dbToUser(d){ var _ls={}; try{ _ls=JSON.parse(localStorage.getItem('csims_user_sigs')||'{}')||{}; }catch(e){} return {id:d.id,username:d.username,password:d.password,name:d.name,role:d.role,phone:d.phone||'',email:d.email||'',signature:d.signature||_ls[String(d.id)]||''}; }
+// ═══ أدوار المستخدمين ═══
+// full: مدير النظام · المدير العام · مدير التفتيش · رئيس القسم | officer: مشرف وردية · موظف محجوزات
+function _csRoleMap(){ return {admin:'مدير النظام', gm:'المدير العام', inspector_mgr:'مدير التفتيش', dept_head:'رئيس القسم', shift_sup:'مشرف وردية', custody:'موظف محجوزات', officer:'موظف محجوزات', supervisor:'مشرف وردية'}; }
+function _roleLabel(r){ return _csRoleMap()[r] || r || ''; }
+function _isFullRole(r){ return r==='admin' || r==='dept_head' || r==='gm' || r==='inspector_mgr'; }
+function _isViewRole(r){ return false; }
+function _normRole(r, username){
+  if(r==='officer') return 'custody';
+  if(r==='supervisor') return 'shift_sup';
+  if(r==='admin' && String(username||'').toLowerCase()!=='kmonthiry') return 'dept_head';
+  return r || 'custody';
+}
+function _roleBadge(r){ var cls=_isFullRole(r)?'role-admin':(_isViewRole(r)?'role-supervisor':'role-officer'); return '<span class="role-badge '+cls+'">'+esc(_roleLabel(r))+'</span>'; }
+function dbToUser(d){ if(d && Object.prototype.hasOwnProperty.call(d,'emp_no')) window._csUserEmpCols=true; var _ls={}; try{ _ls=JSON.parse(localStorage.getItem('csims_user_sigs')||'{}')||{}; }catch(e){} return {id:d.id,username:d.username,password:d.password,name:d.name,role:_normRole(d.role,d.username),phone:d.phone||'',email:d.email||'',empNo:d.emp_no||'',shift:d.shift||'',signature:d.signature||_ls[String(d.id)]||''}; }
 function dbToRec(d){ return {id:d.id,rcpt:d.rcpt||'',doc:d.doc||'',cat:d.cat||'',parcels:d.parcels||'',reexp:d.reexp||'لا',reexpDate:d.reexp_date||'',reexpOfficer:d.reexp_officer||'',airline:d.airline||'',flight:d.flight||'',reexpAirline:d.reexp_airline||'',reexpFlight:d.reexp_flight||'',reexpDestination:d.reexp_destination||'',reexpFlightTime:d.reexp_flight_time||'',reexpMeta:(function(m){if(!m)return null;if(typeof m==='string'){try{return JSON.parse(m);}catch(e){return null;}}return m;})(d.reexp_meta),dabt:d.dabt||'لا',dabtNum:d.dabt_num||'',notes:d.notes||'',officer:d.officer||'',seizureDate:d.seizure_date||'',wh:d.wh||'WA',whName:d.wh_name||'',status:d.status||'محجوز',createdBy:d.created_by,date:d.created_at,smugItems:d.smug_items||null,deliveredItems:d.delivered_items||null,editHistory:(function(h){if(!h)return [];if(typeof h==='string'){try{return JSON.parse(h);}catch(e){return [];}}return h;})(d.edit_history)}; }
 function dbToTr(d){ return {id:d.id,doc:d.doc||'',date:d.date||'',opType:d.op_type||'',officer:d.officer||'',receiver:d.receiver||'',sender:d.sender||'',items:d.items||[],notes:d.notes||'',createdBy:d.created_by,smugItems:d.smug_items||null,editHistory:(function(h){if(!h)return [];if(typeof h==='string'){try{return JSON.parse(h);}catch(e){return [];}}return h;})(d.edit_history)}; }
 function recToDb(r){ return {id:r.id,rcpt:r.rcpt,doc:r.doc||null,cat:r.cat,parcels:r.parcels||null,reexp:r.reexp,reexp_date:r.reexpDate||null,reexp_officer:r.reexpOfficer||null,airline:r.airline||null,flight:r.flight||null,reexp_airline:r.reexpAirline||null,reexp_flight:r.reexpFlight||null,reexp_destination:r.reexpDestination||null,reexp_flight_time:r.reexpFlightTime||null,reexp_meta:r.reexpMeta||null,dabt:r.dabt,dabt_num:r.dabtNum||null,notes:r.notes||null,officer:r.officer||null,seizure_date:r.seizureDate||null,wh:r.wh,wh_name:r.whName||null,status:r.status,created_by:r.createdBy||null,smug_items:r.smugItems||null,delivered_items:r.deliveredItems||null,edit_history:r.editHistory||[]}; }
 function trToDb(t){ return {id:t.id,doc:t.doc||null,date:t.date||null,op_type:t.opType||null,officer:t.officer||null,receiver:t.receiver||null,sender:t.sender||null,items:t.items||[],notes:t.notes||null,created_by:t.createdBy||null,smug_items:t.smugItems||null,edit_history:t.editHistory||[]}; }
-function userToDb(u){ return {id:u.id,username:u.username,password:u.password,name:u.name,role:u.role,phone:u.phone||null,email:u.email||null}; }
+function userToDb(u){ var o={id:u.id,username:u.username,password:u.password,name:u.name,role:u.role,phone:u.phone||null,email:u.email||null}; if(window._csUserEmpCols){ o.emp_no=u.empNo||null; } return o; }
 
 // ── دالة مساعدة: تحميل كل صفوف جدول بصرف النظر عن أي حد مفروض ──
 // تستخدم range() لتحميل دفعات بحجم 1000، حتى تنتهي البيانات.
@@ -7389,7 +7413,7 @@ window.doLogin = async function(){
   var roleLabels = {admin:'مدير النظام', officer:'موظف', supervisor:'مشرف'};
   document.getElementById('user-role-label').textContent = roleLabels[found.role]||'';
   applyRolePermissions(found.role);
-  addLog('تسجيل دخول: '+found.name+' ('+({admin:'مدير النظام',officer:'موظف',supervisor:'مشرف'}[found.role]||found.role)+')', 'login');
+  addLog('تسجيل دخول: '+found.name+' ('+(_csRoleMap()[found.role]||found.role)+')', 'login');
   renderDash(); updateNotifBadge(); updateMentionBadge();
   loadMentionNotifsFromSupabase(found.id);
   // تذكير بالسجلات المتأخّرة (مرة واحدة لكل جلسة)
@@ -7418,6 +7442,12 @@ function _doLogoutConfirmed(){
   var _tal=document.getElementById('tab-actlog'); if(_tal) _tal.style.display='none';
 }
 
+// شاشة المستخدمين: kmonthiry و balabbass + مدير النظام والمدير العام ومدير التفتيش
+function _canSeeUsersPage(u){
+  if(!u) return false;
+  var un = String(u.username||'').toLowerCase();
+  return ['kmonthiry','balabbass'].indexOf(un) > -1 || u.role === 'admin' || u.role === 'gm' || u.role === 'inspector_mgr';
+}
 function applyRolePermissions(role){
   var tabUsers  = document.getElementById('tab-users');
   var tabActLog = document.getElementById('tab-actlog');
@@ -7425,16 +7455,17 @@ function applyRolePermissions(role){
   var isKmonthiry = uname === 'kmonthiry';
   // شاشة المستخدمين متاحة حصراً لمستخدمَين محدَّدَين فقط
   var USERS_PAGE_ALLOWED = ['kmonthiry', 'balabbass'];
-  var canSeeUsersPage = USERS_PAGE_ALLOWED.indexOf(uname) > -1;
+  // + المدير العام ومدير التفتيش
+  var canSeeUsersPage = _canSeeUsersPage({username: uname, role: role});
   // سجل النشاط يظهر فقط لـ kmonthiry
   if(tabActLog) tabActLog.style.display = isKmonthiry ? '' : 'none';
-  if(role==='admin'){
+  if(_isFullRole(role)){
     document.querySelectorAll('.tab').forEach(function(t){
       var pg=t.getAttribute('data-page');
       if(pg!=='actlog' && pg!=='warehouse' && pg!=='users') t.style.display='';
     });
     if(tabUsers) tabUsers.style.display = canSeeUsersPage ? '' : 'none';
-  } else if(role==='supervisor'){
+  } else if(_isViewRole(role)){
     document.querySelectorAll('.tab').forEach(function(t){
       var pg=t.getAttribute('data-page');
       t.style.display=(pg==='seizure'||pg==='transfer'||pg==='users'||pg==='actlog'||pg==='warehouse')?'none':'';
@@ -7452,13 +7483,32 @@ function applyRolePermissions(role){
 }
 
 // ===== USERS MANAGEMENT =====
+// زر إظهار كلمة المرور في نموذج المستخدم — لمدير النظام فقط
+// يعرض ما يُكتب في الحقل فقط، ولا يعرض كلمات المرور المحفوظة للمستخدمين
+function _syncUserPassEye(){
+  var btn=document.getElementById('u-pass-eye'), inp=document.getElementById('u-pass');
+  if(!btn||!inp) return;
+  btn.style.display = (currentUser && currentUser.role==='admin') ? 'flex' : 'none';
+  var ic=document.getElementById('u-pass-eye-ic');
+  if(ic) ic.innerHTML = inp.type==='password'
+    ? '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'
+    : '<path d="M17.94 17.94A10.07 10.07 0 0112 19c-7 0-11-7-11-7a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 7 11 7a18.5 18.5 0 01-2.16 3.19M1 1l22 22"/><path d="M14.12 14.12a3 3 0 11-4.24-4.24"/>';
+}
+window._toggleUserPass=function(){
+  if(!currentUser || currentUser.role!=='admin') return;
+  var inp=document.getElementById('u-pass'); if(!inp) return;
+  inp.type = inp.type==='password' ? 'text' : 'password';
+  _syncUserPassEye();
+};
 function renderUsers(){
-  var roleLabels={admin:'<span class="role-badge role-admin">مدير</span>',officer:'<span class="role-badge role-officer">موظف</span>',supervisor:'<span class="role-badge role-supervisor">مشرف</span>'};
-  var roleText={admin:'مدير النظام',officer:'موظف',supervisor:'مشرف'};
+  var roleLabels=new Proxy({}, {get:function(_,k){ return _roleBadge(k); }});
+  var roleText=_csRoleMap();
   var html='', cardsHtml='';
+  try{ _syncUserPassEye(); }catch(e){}
+  try{ var _ao=document.querySelector('#u-role option[value="admin"]'); if(_ao){ var _isAdm=!!(currentUser&&currentUser.role==='admin'); _ao.hidden=!_isAdm; _ao.disabled=!_isAdm; } }catch(e){}
   USERS.forEach(function(u){
     var isMe         = currentUser && currentUser.id===u.id;
-    var isAdmin      = currentUser && currentUser.role==='admin';
+    var isAdmin      = currentUser && _isFullRole(currentUser.role);
     var isProtected  = u.username.toLowerCase()==='kmonthiry';
     var canEdit = isMe || (isAdmin && !isProtected);
     var canDel  = isAdmin && !isMe && !isProtected;
@@ -7471,7 +7521,7 @@ function renderUsers(){
     // صف الجدول
     html += '<tr>' +
       '<td><strong>'+esc(u.username)+'</strong>'+(isMe?' <span style="font-size:10px;background:#e5b46e;color:#fff;border-radius:10px;padding:1px 7px;">أنت</span>':'')+(isProtected&&!isMe?' <span style="font-size:10px;background:#dc2626;color:#fff;border-radius:10px;padding:1px 7px;"><i class="zi zi-lock"></i> محمي</span>':'')+' </td>' +
-      '<td>'+esc(u.name)+'</td>' +
+      '<td>'+esc(u.name)+(u.empNo?'<div style="font-size:11px;color:#64748b;margin-top:2px;">رقم وظيفي: <span dir="ltr">'+esc(u.empNo)+'</span></div>':'<div style="font-size:11px;color:#dc2626;margin-top:2px;">بدون رقم وظيفي</div>')+'</td>' +
       '<td>'+(roleLabels[u.role]||u.role)+'</td>' +
       '<td style="direction:ltr;text-align:right;">'+(u.phone ? '<span style="font-size:12px;"><i class="zi zi-receipt"></i> '+esc(u.phone)+'</span>' : '<span style="color:#ccc;">—</span>')+'</td>' +
       '<td style="direction:ltr;text-align:right;">'+(u.email ? '<span style="font-size:12px;"><i class="zi zi-receipt"></i> '+esc(u.email)+'</span>' : '<span style="color:#ccc;">—</span>')+'</td>' +
@@ -7486,6 +7536,7 @@ function renderUsers(){
             '<div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#0e2547,#051937);display:flex;align-items:center;justify-content:center;color:#e5b46e;font-size:16px;flex-shrink:0;"><i class="zi zi-user"></i></div>' +
             '<div>' +
               '<div style="font-weight:800;font-size:14px;color:#0e2547;">'+esc(u.name)+'</div>' +
+              (u.empNo?'<div style="font-size:11px;color:#64748b;">رقم وظيفي: <span dir="ltr">'+esc(u.empNo)+'</span></div>':'') +
               '<div style="font-size:11px;color:#94a3b8;direction:ltr;text-align:right;">@'+esc(u.username)+
                 (isMe?' <span style="background:#e5b46e;color:#fff;border-radius:8px;padding:1px 6px;font-size:10px;margin-right:4px;">أنت</span>':'')+
                 (isProtected&&!isMe?' <span style="background:#dc2626;color:#fff;border-radius:8px;padding:1px 6px;font-size:10px;margin-right:4px;"><i class="zi zi-lock"></i></span>':'')+
@@ -7524,6 +7575,13 @@ window.saveUser = function(){
   var role     = document.getElementById('u-role').value;
   var phone    = document.getElementById('u-phone').value.trim();
   var email    = document.getElementById('u-email').value.trim();
+  var empNo    = (document.getElementById('u-empno').value||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).trim();
+  if(empNo && !window._csUserEmpCols){ uiAlert('zi-alert','يلزم تحديث قاعدة البيانات','شغّل ملف csims_kpi_productivity.sql في Supabase أولاً، ثم حدّث الصفحة وأعد المحاولة.'); return; }
+  if(empNo){
+    var _dupEmp = USERS.find(function(x){ return x.empNo===empNo && x.id!==editingUserId; });
+    if(_dupEmp){ uiAlert('zi-alert','رقم وظيفي مكرر','الرقم الوظيفي مسجّل للمستخدم: '+_dupEmp.name); return; }
+  }
+  if(role==='admin' && !(currentUser && currentUser.role==='admin')){ uiAlert('zi-lock','غير مسموح','صلاحية «مدير النظام» يمنحها مدير النظام فقط'); return; }
   if(!username){ uiAlert('zi-alert','حقل إلزامي','يرجى إدخال اسم المستخدم'); return; }
   if(!name)    { uiAlert('zi-alert','حقل إلزامي','يرجى إدخال الاسم الكامل'); return; }
   if(editingUserId){
@@ -7531,6 +7589,7 @@ window.saveUser = function(){
       if(u.id===editingUserId){
         u.username=username; u.name=name; u.role=role;
         u.phone=phone; u.email=email;
+        u.empNo=empNo;
         if(pass) u.password=pass;
       }
     });
@@ -7539,7 +7598,7 @@ window.saveUser = function(){
     if(!pass){ uiAlert('zi-key','حقل إلزامي','يرجى إدخال كلمة المرور'); return; }
     var exists = USERS.find(function(u){ return u.username===username; });
     if(exists){ uiAlert('zi-alert','مستخدم موجود','اسم المستخدم مستخدم مسبقاً، يرجى اختيار اسم آخر'); return; }
-    USERS.push({id:Date.now(), username:username, name:name, password:pass, role:role, phone:phone, email:email});
+    USERS.push({id:Date.now(), username:username, name:name, password:pass, role:role, phone:phone, email:email, empNo:empNo});
     addLog('تم إضافة مستخدم جديد: '+username);
   }
   saveUsers();
@@ -7548,7 +7607,7 @@ window.saveUser = function(){
 }
 
 window.editUser = function(id){
-  var isAdmin = currentUser && currentUser.role==='admin';
+  var isAdmin = currentUser && _isFullRole(currentUser.role);
   var isMe    = currentUser && currentUser.id===id;
   var target  = USERS.find(function(x){return x.id===id;});
   if(target && target.username.toLowerCase()==='kmonthiry' && !isMe){
@@ -7568,12 +7627,14 @@ window.editUser = function(id){
   document.getElementById('u-role').value=u.role;
   document.getElementById('u-phone').value=u.phone||'';
   document.getElementById('u-email').value=u.email||'';
-  document.getElementById('u-form-title').textContent='<i class="zi zi-edit"></i> تعديل بيانات المستخدم';
+  document.getElementById('u-empno').value=u.empNo||'';
+  document.getElementById('u-form-title').innerHTML='<i class="zi zi-edit"></i> تعديل بيانات المستخدم';
   document.getElementById('u-pass').placeholder='اتركها فارغة إذا لم تُرِد تغيير كلمة المرور';
+  document.getElementById('u-pass').type='password'; _syncUserPassEye();
 }
 
 window.deleteUser = function(id){
-  if(!currentUser || currentUser.role !== 'admin'){
+  if(!currentUser || !_isFullRole(currentUser.role)){
     uiAlert('zi-x-circle','غير مصرح','ليس لديك صلاحية حذف المستخدمين');
     return;
   }
@@ -7601,10 +7662,11 @@ function _deleteUserConfirmed(u){
 
 window.resetUserForm = function(){
   editingUserId=null;
-  ['u-username','u-name','u-pass','u-phone','u-email'].forEach(function(id){ document.getElementById(id).value=''; });
-  document.getElementById('u-role').value='officer';
-  document.getElementById('u-form-title').textContent='<i class="zi zi-plus"></i> إضافة مستخدم جديد';
+  ['u-username','u-name','u-pass','u-phone','u-email','u-empno'].forEach(function(id){ document.getElementById(id).value=''; });
+  document.getElementById('u-role').value='custody';
+  document.getElementById('u-form-title').innerHTML='<i class="zi zi-plus"></i> إضافة مستخدم جديد';
   document.getElementById('u-pass').placeholder='كلمة المرور';
+  document.getElementById('u-pass').type='password'; _syncUserPassEye();
 }
 
 function loadData() {
@@ -8796,7 +8858,21 @@ window.getReexpMeta = function(rcpt){
 };
 
 // حفظ تفاصيل محضر إعادة التصدير، ثم إظهار زر الطباعة
-window.saveReexportDetails = function(){
+// رسالة قصيرة لا تقاطع العمل
+function _rxpToast(msg){
+  var el = document.getElementById('rxp-toast');
+  if(!el){
+    el = document.createElement('div'); el.id = 'rxp-toast'; el.setAttribute('role','status');
+    el.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100600;background:#156342;color:#fff;padding:10px 18px;border-radius:12px;font-family:var(--font);font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .25s;max-width:calc(100vw - 32px);text-align:center;';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg; el.style.opacity = '1'; el.style.display = '';
+  clearTimeout(el._t); el._t = setTimeout(function(){ el.style.opacity = '0'; setTimeout(function(){ el.style.display = 'none'; }, 260); }, 2400);
+}
+
+// opts.silent: حفظ تلقائي بعد التوقيع — بلا نوافذ تأكيد، ولا تُحذف التواقيع السابقة
+window.saveReexportDetails = function(opts){
+  opts = (opts && typeof opts === 'object' && !opts.target) ? opts : {};
   if(window._rxpReadOnly) return;
   var t = _rxpCurrentTransfer;
   if(!t){
@@ -8807,7 +8883,7 @@ window.saveReexportDetails = function(){
   var h = _rxpHashContent(c);
   var sig = window._rxpSig || {};
   // التواقيع التي تمت على نسخة مختلفة من البيانات تُلغى
-  var stale = Object.keys(sig).filter(function(k){ return sig[k] && sig[k].hash !== h; });
+  var stale = opts.silent ? [] : Object.keys(sig).filter(function(k){ return sig[k] && sig[k].hash !== h; });
 
   var doSave = function(){
     stale.forEach(function(k){ delete sig[k]; });
@@ -8841,6 +8917,7 @@ window.saveReexportDetails = function(){
     }catch(e){}
 
     updateReexportPreview();
+    if(opts.silent){ _rxpToast(opts.msg || 'تم حفظ التوقيع في المحضر'); return; }
     var msg = 'تم حفظ تفاصيل المحضر وإضافة رمز التحقق. يمكنك الآن طباعته.';
     if(stale.length) msg += ' أُلغيت التواقيع التي سبقت التعديل.';
     if(typeof uiAlert==='function') uiAlert('zi-check-circle','تم الحفظ', msg);
@@ -9488,7 +9565,7 @@ window.renderReferrals = function(){
         '<td style="text-align:center;"><button class="btn bsm" style="background:linear-gradient(135deg,#0e2547 0%,#051937 100%);color:#fff;border:none;padding:5px 11px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;" onclick="printReferral('+r.id+')" title="طباعة محضر الإحالة"><i class="zi zi-print" style="font-size:11px;color:#e5b46e;"></i> طباعة</button></td>' +
         '<td style="text-align:center;">'+actionCell+'</td>' +
         (function(){
-          var isAdmin = currentUser && currentUser.role==='admin';
+          var isAdmin = currentUser && _isFullRole(currentUser.role);
           var isOwner = currentUser && currentUser.id===r.createdBy;
           // التعديل: للمدير دائماً، وللموظف على سجلاته فقط (حتى لو منتهية)
           // الحذف: للمدير دائماً، وللموظف على سجلاته غير المنتهية فقط
@@ -9679,7 +9756,7 @@ var _refEditChoiceId = null;
 window.openRefEditChoice = function(id){
   var r = (window.referrals||[]).find(function(x){ return x.id == id; });
   if(!r) return;
-  var isAdmin = currentUser && currentUser.role==='admin';
+  var isAdmin = currentUser && _isFullRole(currentUser.role);
   var isOwner = currentUser && currentUser.id===r.createdBy;
   var isDone = r.status === 'منتهية' || !!r.actionResult;
   if(isDone && !isAdmin && !isOwner){
@@ -10325,7 +10402,7 @@ async function renderRefComments(refId){
       comments = raw ? JSON.parse(raw) : [];
     }
   }catch(e){ comments = []; }
-  var isAdmin = currentUser && (currentUser.role==='admin' || (currentUser.username||'').toLowerCase()==='kmonthiry');
+  var isAdmin = currentUser && (_isFullRole(currentUser.role) || (currentUser.username||'').toLowerCase()==='kmonthiry');
   if(!comments.length){
     list.innerHTML = '<div style="text-align:center;color:#bbb;font-size:12px;padding:16px 0;">لا توجد ملاحظات أو تعليقات بعد</div>';
     return;
@@ -10505,7 +10582,7 @@ window.deleteReferral = function(id){
     else alert('يجب تسجيل الدخول');
     return;
   }
-  var isAdmin = currentUser.role==='admin';
+  var isAdmin = _isFullRole(currentUser.role);
   var isDone = r.status === 'منتهية' || !!r.actionResult;
   if(isDone && !isAdmin){
     uiAlert('zi-lock','الإحالة منتهية','لا يمكن حذف هذه الإحالة لأنها منتهية. الحذف متاح لمدير النظام فقط.');
@@ -10966,9 +11043,14 @@ var _RXP_SIG_LABELS = {
 // ═══════ لوحة الرسم ═══════
 var _sigPad = { ctx:null, drawing:false, dirty:false, onSave:null, last:null };
 
-window.openSigPad = function(title, onSave, currentImg, hint){
+window.openSigPad = function(title, onSave, currentImg, hint, opts){
   var modal = document.getElementById('sigpad-modal');
   if(!modal) return;
+  opts = opts || {};
+  _sigPad.askName = !!opts.askName;
+  var nw = document.getElementById('sigpad-name-wrap'), ni = document.getElementById('sigpad-name');
+  if(nw) nw.style.display = _sigPad.askName ? '' : 'none';
+  if(ni) ni.value = _sigPad.askName ? (opts.name || '') : '';
   document.getElementById('sigpad-title').textContent = title || 'التوقيع';
   var hintEl = document.getElementById('sigpad-hint');
   if(hintEl) hintEl.textContent = hint || 'وقّع داخل المربع بإصبعك أو بالقلم أو بالماوس';
@@ -11054,9 +11136,15 @@ window.sigPadSave = function(){
   if(!_sigPad.dirty){ uiAlert('zi-alert','التوقيع فارغ','يرجى التوقيع داخل المربع أولاً'); return; }
   var img = _sigPadExport();
   if(!img){ uiAlert('zi-alert','التوقيع فارغ','يرجى التوقيع داخل المربع أولاً'); return; }
+  var nm = '';
+  if(_sigPad.askName){
+    var ni = document.getElementById('sigpad-name');
+    nm = ni ? ni.value.replace(/\s+/g,' ').trim() : '';
+    if(!nm){ uiAlert('zi-alert','الاسم مطلوب','يرجى كتابة الاسم قبل حفظ التوقيع'); if(ni) ni.focus(); return; }
+  }
   var cb = _sigPad.onSave;
   sigPadClose();
-  if(typeof cb === 'function') cb(img);
+  if(typeof cb === 'function') cb(img, nm);
 };
 
 // ═══════ التوقيع المحفوظ لكل موظف ═══════
@@ -11101,11 +11189,26 @@ window.openMySignature = function(after){
 // ═══════ الرسم والاعتماد داخل المحضر ═══════
 window._rxpDrawSig = function(role){
   if(window._rxpReadOnly) return;
-  openSigPad('توقيع '+_RXP_SIG_LABELS[role], function(img){
+  var askName = (role === 'airlineStaff');           // مندوب شركة الطيران يكتب اسمه ثم يوقّع
+  var nameInp = askName ? document.getElementById('rxp-airline-staff') : null;
+  openSigPad('توقيع '+_RXP_SIG_LABELS[role], function(img, name){
+    // التواقيع الأخرى السليمة قبل التغيير تبقى سليمة: الفرق الوحيد هو اسم مندوب شركة الطيران
+    var hBefore = _rxpHashContent(_rxpCollectContent());
+    if(nameInp && name){ nameInp.value = name; try{ nameInp.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){} }
+    var hAfter = _rxpHashContent(_rxpCollectContent());
     window._rxpSig = window._rxpSig || {};
-    window._rxpSig[role] = { img: img, at: new Date().toISOString(), hash: _rxpHashContent(_rxpCollectContent()) };
+    if(hAfter !== hBefore){
+      Object.keys(window._rxpSig).forEach(function(k){
+        var e = window._rxpSig[k];
+        if(k !== role && e && e.hash === hBefore) e.hash = hAfter;
+      });
+    }
+    window._rxpSig[role] = { img: img, name: name || undefined, at: new Date().toISOString(), hash: hAfter };
     updateReexportPreview();
-  }, window._rxpSig && window._rxpSig[role] ? window._rxpSig[role].img : '');
+    saveReexportDetails({ silent: true, msg: 'تم حفظ توقيع ' + _RXP_SIG_LABELS[role] });
+  }, window._rxpSig && window._rxpSig[role] ? window._rxpSig[role].img : '',
+     askName ? 'اكتب اسمك، ثم وقّع داخل المربع بإصبعك أو بالقلم أو بالماوس' : undefined,
+     askName ? { askName: true, name: (nameInp && nameInp.value || '').trim() } : undefined);
 };
 window._rxpClearSig = function(role){
   if(!window._rxpSig || !window._rxpSig[role]) return;
@@ -11122,6 +11225,7 @@ window._rxpClearSig = function(role){
   }
   delete window._rxpSig[role];
   updateReexportPreview();
+  saveReexportDetails({ silent: true, msg: 'تم حذف توقيع ' + _RXP_SIG_LABELS[role] });
 };
 
 // اسم الشخص المكلّف بالاعتماد في المحضر
@@ -11156,6 +11260,7 @@ window._rxpApprove = function(role){
     _rxpPersistSigReadOnly('اعتماد '+_RXP_SIG_LABELS[role]+': '+currentUser.name);
   } else {
     updateReexportPreview();
+    saveReexportDetails({ silent: true, msg: 'تم حفظ اعتماد ' + _RXP_SIG_LABELS[role] });
   }
 };
 
@@ -12812,9 +12917,7 @@ window.acCopy = function(){
 window.showPage = function(n) {
   // حماية شاشة المستخدمين: متاحة حصراً لـ kmonthiry و balabbass
   if(n === 'users'){
-    var _u = (currentUser && currentUser.username) ? currentUser.username.toLowerCase() : '';
-    var _USERS_PAGE_ALLOWED = ['kmonthiry', 'balabbass'];
-    if(_USERS_PAGE_ALLOWED.indexOf(_u) === -1){
+    if(!_canSeeUsersPage(currentUser)){
       if(typeof uiAlert==='function') uiAlert('zi-lock','صلاحية مطلوبة','شاشة المستخدمين غير متاحة لحسابك');
       else alert('شاشة المستخدمين غير متاحة لحسابك');
       return;
@@ -13114,7 +13217,7 @@ window.renderCustomsDecl = function(){
     //   • تعديل: لأي مستخدم مسجَّل دخول
     //   • حذف: للمدير (admin) فقط، أو لمنشئ السجل
     var canEdit = !!currentUser;
-    var canDel  = currentUser && (currentUser.role === 'admin' || currentUser.id === r.createdBy);
+    var canDel  = currentUser && (_isFullRole(currentUser.role) || currentUser.id === r.createdBy);
     // كل زر في عمود مستقل (مطابق سجل المحجوزات)
     var btnView = '<button class="btn bpr bsm" onclick="viewCdRecord(\''+safeId+'\')">عرض</button>';
     var btnAction = (!isCdFinished(r.status))
@@ -13654,7 +13757,7 @@ async function renderCdComments(cdId){
       comments = raw ? JSON.parse(raw) : [];
     }
   }catch(e){ comments = []; }
-  var isAdmin = (typeof currentUser !== 'undefined') && currentUser && (currentUser.role==='admin' || (currentUser.username||'').toLowerCase()==='kmonthiry');
+  var isAdmin = (typeof currentUser !== 'undefined') && currentUser && (_isFullRole(currentUser.role) || (currentUser.username||'').toLowerCase()==='kmonthiry');
   if(!comments.length){
     list.innerHTML = '<div style="text-align:center;color:#bbb;font-size:12px;padding:16px 0;">لا توجد ملاحظات أو تعليقات بعد</div>';
     return;
@@ -15510,7 +15613,7 @@ window.editRecord = function(id){
     return;
   }
   // منع تعديل السجلات المُنجزة إلا للمدير
-  if(_isRecordLocked(r) && currentUser.role !== 'admin'){
+  if(_isRecordLocked(r) && !_isFullRole(currentUser.role)){
     uiAlert('zi-lock','السجل مقفول','لا يمكن تعديل هذا السجل لأن حالته «'+r.status+'». التعديل متاح لمدير النظام فقط.');
     return;
   }
@@ -15746,7 +15849,7 @@ function _doEditRecord(id){
   var _delBtn = document.getElementById('edit-modal-delete-btn');
   if(_delBtn){
     var _r4 = records.find(function(x){ return x.id===id; });
-    var _isAdmin4 = currentUser && currentUser.role==='admin';
+    var _isAdmin4 = currentUser && _isFullRole(currentUser.role);
     var _lockedStatus = _r4 && _isRecordLocked(_r4);
     var _canDel = currentUser && _r4 && (_isAdmin4 || (!_lockedStatus && currentUser.id===_r4.createdBy));
     _delBtn.style.display = _canDel ? '' : 'none';
@@ -15784,7 +15887,7 @@ window.deleteFromEditModal = function(){
   if(!editingId) return;
   var r = records.find(function(x){ return x.id===editingId; });
   if(!r) return;
-  var _isAdmin = currentUser && currentUser.role==='admin';
+  var _isAdmin = currentUser && _isFullRole(currentUser.role);
   var _lockedSt = _isRecordLocked(r);
   var canDel = currentUser && (_isAdmin || (!_lockedSt && currentUser.id===r.createdBy));
   if(!canDel){
@@ -16238,7 +16341,7 @@ async function renderTransferComments(id){
   if(!list) return;
   list.innerHTML = '<div style="text-align:center;color:#bbb;font-size:12px;padding:12px 0;">⏳ جاري التحميل...</div>';
   var comments = await getCommentsAsync('tr_'+id);
-  var isAdmin = currentUser && (currentUser.role==='admin' || currentUser.username.toLowerCase()==='kmonthiry');
+  var isAdmin = currentUser && (_isFullRole(currentUser.role) || currentUser.username.toLowerCase()==='kmonthiry');
   if(!comments.length){
     list.innerHTML = '<div style="text-align:center;color:#bbb;font-size:12px;padding:16px 0;">لا توجد ملاحظات أو تعليقات بعد</div>';
     return;
@@ -16793,7 +16896,7 @@ window.deleteTransfer = function(id){
     return;
   }
   var _isPrivDel = (
-    currentUser.role === 'admin' ||
+    _isFullRole(currentUser.role) ||
     ['عبدالسلام الصبيحي','يحيى هروبي'].indexOf(currentUser.name) > -1 ||
     ['alsabihi','harubi'].indexOf((currentUser.username||'').toLowerCase()) > -1
   );
@@ -16859,7 +16962,7 @@ window.deleteRecord = function(id){
     return;
   }
   // منع حذف السجلات المُنجزة إلا للمدير
-  if(_isRecordLocked(r) && currentUser.role !== 'admin'){
+  if(_isRecordLocked(r) && !_isFullRole(currentUser.role)){
     uiAlert('zi-lock','السجل مقفول','لا يمكن حذف هذا السجل لأن حالته «'+r.status+'». الحذف متاح لمدير النظام فقط.');
     return;
   }
@@ -17328,7 +17431,7 @@ function kpiInPeriod(dateStr){
 window.renderKPI = function(){
   if(!currentUser) return;
   initKPIFilters();
-  var isAdmin = currentUser.role==='admin' || currentUser.username.toLowerCase()==='kmonthiry' || currentUser.name==='مشاعل الشارخ' || currentUser.username.toLowerCase()==='msharikh';
+  var isAdmin = _isFullRole(currentUser.role) || currentUser.username.toLowerCase()==='kmonthiry' || currentUser.name==='مشاعل الشارخ' || currentUser.username.toLowerCase()==='msharikh';
 
   var sub = document.getElementById('kpi-subtitle');
   if(sub) sub.textContent = isAdmin ? 'عرض أداء جميع الموظفين' : 'أداؤك الشخصي — '+currentUser.name;
@@ -17593,7 +17696,7 @@ async function renderModalComments(recId){
     return (c.text||'').indexOf('تفاصيل الأصناف:') === -1 &&
            (c.text||'').indexOf('نتيجة التفتيش سلبية:') === -1;
   });
-  var isAdmin = currentUser && (currentUser.role==='admin' || currentUser.username.toLowerCase()==='kmonthiry');
+  var isAdmin = currentUser && (_isFullRole(currentUser.role) || currentUser.username.toLowerCase()==='kmonthiry');
   if(!comments.length){
     list.innerHTML = '<div style="text-align:center;color:#bbb;font-size:12px;padding:16px 0;">لا توجد ملاحظات أو تعليقات بعد</div>';
     return;
@@ -18338,7 +18441,7 @@ window.filterTransferHist = function(){
     var _privNames = ['عبدالسلام الصبيحي','يحيى هروبي'];
     var _privUsers = ['alsabihi','harubi'];
     var isAdmin = currentUser && (
-      currentUser.role==='admin' ||
+      _isFullRole(currentUser.role) ||
       currentUser.id===t.createdBy ||
       _privNames.indexOf(currentUser.name) > -1 ||
       _privUsers.indexOf((currentUser.username||'').toLowerCase()) > -1
@@ -18357,7 +18460,7 @@ window.filterTransferHist = function(){
       '<td>'+((function(){
         if(!currentUser) return '<span style="color:#ccc;">—</span>';
         var _canDel = (
-          currentUser.role === 'admin' ||
+          _isFullRole(currentUser.role) ||
           ['عبدالسلام الصبيحي','يحيى هروبي'].indexOf(currentUser.name) > -1 ||
           ['alsabihi','harubi'].indexOf((currentUser.username||'').toLowerCase()) > -1 ||
           !t.createdBy ||
@@ -18964,7 +19067,65 @@ function uiAlert(icon, title, msg, btnColor){
   btn.style.background = btnColor || 'linear-gradient(135deg,var(--pr),#083558)';
   btn.onclick = function(){ document.getElementById('ui-alert-modal').classList.remove('open'); };
   document.getElementById('ui-alert-modal').classList.add('open');
+  window._uiAlertAt = Date.now();
 }
+
+// ✅ زر Enter (أو Esc) يغلق رسائل «حسناً» — دون الحاجة للماوس
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter' && e.key !== 'Escape' && e.keyCode !== 13) return;
+  var am = document.getElementById('ui-alert-modal');
+  var sm = document.getElementById('success-modal');
+  var target = null;
+  var cm = document.getElementById('ui-confirm-modal');
+  if(am && am.classList.contains('open')) target = 'alert';
+  else if(sm && sm.classList.contains('open')) target = 'success';
+  else if(cm && cm.classList.contains('open')) target = 'confirm';
+  if(!target) return;
+  // نتجاهل نفس ضغطة Enter التي أظهرت الرسالة
+  if(e.repeat || (window._uiAlertAt && Date.now() - window._uiAlertAt < 300)) { e.preventDefault(); e.stopPropagation(); return; }
+  e.preventDefault(); e.stopPropagation();
+  if(target === 'alert'){ var b = document.getElementById('ui-alert-ok'); if(b && typeof b.onclick === 'function') b.onclick(); else am.classList.remove('open'); }
+  else if(target === 'confirm'){
+    if(e.key === 'Escape'){ cm.classList.remove('open'); }
+    else { var y = document.getElementById('ui-confirm-yes'); if(y && typeof y.onclick === 'function') y.onclick(); }
+  }
+  else { sm.classList.remove('open'); }
+}, true);
+
+// ✅ زر Enter داخل النماذج = الضغط على زر الحفظ في نفس النموذج
+var _ENTER_SAVE_RX = /^\s*(save[A-Z]\w*|saveReexportDetails|confirmSave\w*|confirmApply\w*|doRegister\w*|doTransfer|sigPadSave)\s*\(/;
+function _enterVisible(el){ return !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length)) && getComputedStyle(el).visibility !== 'hidden'; }
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter' || e.defaultPrevented || e.repeat || e.isComposing || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+  var el = e.target;
+  if(!el || !el.tagName) return;
+  var tag = el.tagName.toUpperCase();
+  if(tag !== 'INPUT' && tag !== 'SELECT') return;
+  if(tag === 'INPUT'){
+    var tp = (el.type || 'text').toLowerCase();
+    if(['button','submit','reset','checkbox','radio','file','range','color','image','hidden'].indexOf(tp) > -1) return;
+  }
+  // حقول البحث والحقول التي لها معالج Enter خاص لا تُحفظ
+  if(el.hasAttribute('onkeydown') || el.hasAttribute('onkeypress') || el.hasAttribute('data-noenter')) return;
+  var idph = ((el.id||'') + ' ' + (el.getAttribute('placeholder')||'')).toLowerCase();
+  if(el.type === 'search' || /search|بحث|ابحث/.test(idph)) return;
+  // نافذة/صفحة النموذج الحالي
+  var box = el.closest('.ov, [id$="-modal"], .page');
+  if(!box) return;
+  var btns = Array.prototype.filter.call(box.querySelectorAll('button[onclick]'), function(b){
+    return !b.disabled && _ENTER_SAVE_RX.test(b.getAttribute('onclick')||'') && _enterVisible(b);
+  });
+  if(!btns.length) return;
+  // الأقرب: أول زر حفظ بعد الحقل، وإلا آخر زر قبله
+  var pick = null;
+  for(var i=0;i<btns.length;i++){ if(el.compareDocumentPosition(btns[i]) & Node.DOCUMENT_POSITION_FOLLOWING){ pick = btns[i]; break; } }
+  if(!pick) pick = btns[btns.length-1];
+  if(window._enterSaveAt && Date.now() - window._enterSaveAt < 800){ e.preventDefault(); return; }
+  window._enterSaveAt = Date.now();
+  e.preventDefault();
+  try{ el.blur(); }catch(_){ }
+  pick.click();
+});
 
 function uiConfirm(icon, title, msg, yesLabel, onYes, dangerColor){
   var iconEl = document.getElementById('ui-confirm-icon');
@@ -18980,6 +19141,7 @@ function uiConfirm(icon, title, msg, yesLabel, onYes, dangerColor){
     onYes();
   };
   document.getElementById('ui-confirm-modal').classList.add('open');
+  window._uiAlertAt = Date.now();
 }
 
 function showSuccess(icon, title, lines){
@@ -18996,7 +19158,7 @@ function showSuccess(icon, title, lines){
       '<span style="color:#888;font-size:12px;">'+l[0]+'</span>' +
       '<span style="font-weight:700;color:var(--pr);">'+l[1]+'</span></div>';
   }).join('');
-  document.getElementById('success-modal').classList.add('open');
+  window._uiAlertAt = Date.now(); document.getElementById('success-modal').classList.add('open');
 }
 
 function esc(s){
@@ -20151,7 +20313,7 @@ window.addEventListener('load', function appInit(){
         document.getElementById('user-info').style.display='flex';
         document.getElementById('logout-btn').style.display='block';
         var _un=document.getElementById('user-name');if(_un)_un.textContent=sessionUser.name;
-        var roleLabels={admin:'مدير النظام',officer:'موظف',supervisor:'مشرف'};
+        var roleLabels=_csRoleMap();
         var _ur=document.getElementById('user-role-label');if(_ur)_ur.textContent=roleLabels[sessionUser.role]||'';
         applyRolePermissions(sessionUser.role);
         renderDash(); doFilter(); updateNotifBadge(); updateMentionBadge();
@@ -20867,7 +21029,7 @@ async function _rfLoad(refId){
 function _rfRender(loading){
   var box = document.getElementById('ref-files-box'); if(!box) return;
   var fs = _rfState.files || [];
-  var isAdmin = currentUser && currentUser.role === 'admin';
+  var isAdmin = currentUser && _isFullRole(currentUser.role);
   var list = loading ? '<div style="font-size:12px;color:#94a3b8;padding:6px 0;">جارٍ التحميل…</div>'
     : _rfState.err ? '<div style="font-size:12px;color:#b45309;padding:6px 0;">' + esc(_rfState.err) + '</div>'
     : !fs.length ? '<div style="font-size:12px;color:#94a3b8;padding:6px 0;">لا توجد مرفقات — أضف صور الأصناف أو المستندات ليراها مندوب الجهة في رابط الإحالة.</div>'
