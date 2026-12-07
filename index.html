@@ -6808,7 +6808,7 @@ window.refreshAllData = async function(){
         var rr = await sbFetchAll('csims_records','created_at',false);
         if(!rr.error && rr.data){
           records = rr.data.map(dbToRec);
-          localStorage.setItem('csims_r', JSON.stringify(records));
+          _lsCacheSet('csims_r', records);
         }
       }catch(e){}
       // التحويلات
@@ -6816,7 +6816,7 @@ window.refreshAllData = async function(){
         var tr = await sbFetchAll('csims_transfers','created_at',false);
         if(!tr.error && tr.data){
           transfers = tr.data.map(dbToTr);
-          localStorage.setItem('csims_t', JSON.stringify(transfers));
+          _lsCacheSet('csims_t', transfers);
         }
       }catch(e){}
       // الإحالات
@@ -7683,26 +7683,34 @@ function loadData() {
       r.status = 'محجوز'; _fixed = true;
     }
   });
-  if(_fixed) localStorage.setItem('csims_r', JSON.stringify(records));
+  if(_fixed) _lsCacheSet('csims_r', records);
+}
+
+// ✅ كتابة النسخة المحلية (cache) بأمان — البيانات الأصلية محفوظة في قاعدة البيانات
+// على الآيفون (التطبيق من الشاشة الرئيسية) مساحة التخزين المحلية صغيرة؛ امتلاؤها لا يعني فشل الحفظ
+function _lsCacheSet(key, val){
+  var str = (typeof val === 'string') ? val : JSON.stringify(val);
+  try { localStorage.setItem(key, str); return true; } catch(e){}
+  // 1) حذف النسخة القديمة أولاً ثم إعادة المحاولة
+  try { localStorage.removeItem(key); localStorage.setItem(key, str); return true; } catch(e){}
+  // 2) نسخة خفيفة بدون الصور والتواقيع (data:...)
+  var light = str;
+  if(typeof val !== 'string'){
+    try { light = JSON.stringify(val, function(k, v){ return (typeof v === 'string' && v.length > 300 && v.indexOf('data:') === 0) ? undefined : v; }); } catch(e){}
+    try { localStorage.setItem(key, light); return true; } catch(e){}
+  }
+  // 3) تفريغ ذاكرات مؤقتة غير ضرورية ثم المحاولة مرة أخيرة
+  try { ['csims_actlog'].forEach(function(k){ if(k !== key) localStorage.removeItem(k); }); localStorage.setItem(key, light); return true; } catch(e){}
+  // 4) تعذّر — نكتفي بقاعدة البيانات (بدون إزعاج المستخدم)
+  try { localStorage.removeItem(key); } catch(e){}
+  console.warn('[cache] تعذّر حفظ النسخة المحلية لـ', key, '— البيانات محفوظة في قاعدة البيانات');
+  return false;
 }
 
 function saveData() {
-  try {
-    localStorage.setItem('csims_r',  JSON.stringify(records));
-    localStorage.setItem('csims_t',  JSON.stringify(transfers));
-    localStorage.setItem('csims_tc', tcnt);
-  } catch(e) {
-    // مساحة التخزين في المتصفح ممتلئة → نسخة محلية بدون صور التواقيع (تبقى محفوظة في قاعدة البيانات)
-    try {
-      var _light = JSON.stringify(records, function(k, v){
-        return (k === 'img' && typeof v === 'string' && v.indexOf('data:image') === 0) ? undefined : v;
-      });
-      localStorage.setItem('csims_r',  _light);
-      localStorage.setItem('csims_t',  JSON.stringify(transfers));
-      localStorage.setItem('csims_tc', tcnt);
-      console.warn('saveData: تم الحفظ المحلي بدون صور التواقيع بسبب امتلاء مساحة المتصفح');
-    } catch(e2) { uiAlert('zi-x-circle','خطأ في الحفظ',e2.message); }
-  }
+  _lsCacheSet('csims_r', records);
+  _lsCacheSet('csims_t', transfers);
+  _lsCacheSet('csims_tc', String(tcnt));
 }
 
 // ===== TABS =====
