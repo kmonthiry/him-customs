@@ -5135,9 +5135,6 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;" id="fl-chips">
       <button type="button" class="fl-chip active" data-w="next" onclick="flSetWhen('next')">القادمة</button>
       <button type="button" class="fl-chip" data-w="all" onclick="flSetWhen('all')">مع الواصلة (24 ساعة)</button>
-      <span style="width:1px;background:#e2e8f0;margin:0 4px;"></span>
-      <button type="button" class="fl-chip" data-src="kaia" onclick="flSetSource('kaia')">المصدر: موقع المطار (تجريبي)</button>
-      <button type="button" class="fl-chip" data-src="db" onclick="flSetSource('db')">المصدر: AeroDataBox</button>
     </div>
     <div class="sbar" style="margin-bottom:10px;">
       <input type="text" id="fl-search" placeholder="بحث برقم الرحلة / الشركة / مدينة القدوم..." oninput="flRender()" style="flex:1;">
@@ -20651,8 +20648,7 @@ window.addEventListener('load', function appInit(){
 <script>
 // ═══════ الرحلات — رحلات الوصول إلى جدة (صالة 4) ═══════
 // البيانات تجلبها قاعدة البيانات من AeroDataBox (المفتاح محفوظ في القاعدة فقط)
-var _fl = { data: null, scope: 't4', when: 'next', timer: null, loading: false, src: 'kaia' };
-try{ var _flSrcSaved = localStorage.getItem('csims_fl_src'); if(_flSrcSaved === 'db' || _flSrcSaved === 'kaia') _fl.src = _flSrcSaved; }catch(e){}
+var _fl = { data: null, scope: 't4', when: 'next', timer: null, loading: false };
 var _FL_AIRLINES_AR = {
   SV:'السعودية', XY:'طيران ناس', F3:'طيران أديل', RX:'طيران الرياض', W6:'ويز إير', VF:'أجيت', OV:'طيران السلام', '9P':'فلاي جناح',
   NE:'طيران نسما', QP:'أكاسا إير', RB:'السورية للطيران', PC:'بيغاسوس', J2:'الخطوط الأذربيجانية', TU:'الخطوط التونسية',
@@ -20679,10 +20675,6 @@ function _flToast(msg){
 }
 // الرحلات القادمة التي لا تحمل حالة فعلية من الخدمة تظهر «مجدولة»؛ والحالات الفعلية (ملغاة، متأخرة...) كما هي
 function _flStatus(f){
-  if(f.sAr){   // رحلات موقع المطار: النص العربي كما يعرضه المطار، واللون حسب الحالة
-    var c = _FL_STATUS[f.s] || _FL_STATUS.Expected;
-    return [f.sAr, c[1], c[2]];
-  }
   var s = f.s || 'Unknown';
   if(s === 'Unknown' || s === 'Expected'){
     return Date.parse(f.su) > Date.now() ? _FL_STATUS.Expected : _FL_STATUS.Unknown;   // القادمة «مجدولة» — الواصلة «—»
@@ -20764,67 +20756,6 @@ function _flAirline(f){
 }
 function _flTerm(t){ t = String(t||'').toUpperCase(); if(t==='4'||t==='N'||t==='T4') return 'صالة 4'; if(t==='1') return 'صالة 1'; if(t==='H') return 'صالة الحجاج'; return t ? ('صالة '+t) : 'الصالة غير محددة'; }
 
-// ═══ مصدر تجريبي: واجهة موقع مطار الملك عبدالعزيز (kaia.sa) ═══
-// تُجلب مباشرة من متصفح المستخدم. واجهة غير رسمية: قد تتغير أو تُحجب في أي وقت.
-var _FL_KAIA = 'https://www.kaia.sa/ext-api/flightsearch/flights';
-function _flKaiaState(f){
-  var code = String((f.PublicRemark && f.PublicRemark.Code) || '').toUpperCase();
-  var en = String((f.PublicRemark && f.PublicRemark.DescriptionEn) || '').toLowerCase();
-  if(/cancel/.test(en) || code === 'CNL' || code === 'CNX') return 'Canceled';
-  if(/divert/.test(en)) return 'Diverted';
-  if(/arriv|land|bag|deliver|belt/.test(en)) return 'Arrived';
-  if(/approach|final/.test(en)) return 'Approaching';
-  if(/airborne|en ?route|depart/.test(en)) return 'EnRoute';
-  if(/delay|new time/.test(en)) return 'Delayed';
-  if(/on ?time|schedul/.test(en) || code === 'ONT') return 'Expected';
-  var su = Date.parse(f.STODateTime), ed = Date.parse(f.EarlyOrDelayedDateTime);
-  if(!isNaN(su) && !isNaN(ed) && ed - su >= 15*60000) return 'Delayed';
-  return 'Expected';
-}
-function _flKaiaMap(f, t4set){
-  var al = f.Airline || {}, org = f.RouteOriginAirport || {}, rm = f.PublicRemark || {};
-  var g = '', b = '';
-  (f.Resources || []).forEach(function(r){
-    var ty = String(r.ResourceType || '').toUpperCase();
-    if(!g && /GATE/.test(ty)) g = r.Identifier || r.Code || '';
-    if(!b && /BELT|CAROUSEL|RECLAIM|BAG/.test(ty)) b = r.Identifier || r.Code || '';
-  });
-  var ai = String(al.IATA || '').toUpperCase();
-  return {
-    n:  (ai && f.FlightNumber) ? (ai + ' ' + f.FlightNumber) : (f.FullFlightNumber || ''),
-    al: al.Name || '', ai: ai,
-    su: f.STODateTime, sl: f.STODateTime, rl: f.EarlyOrDelayedDateTime,
-    oi: org.IATA || '', on: org.City || org.Name || '',
-    t:  f.Terminal || '', t4: t4set ? t4set.has(ai) : true,
-    g: g, b: b,
-    s: _flKaiaState(f), sAr: rm.DescriptionAr || rm.DescriptionEn || ''
-  };
-}
-async function _flLoadKaia(){
-  var now = Date.now();
-  var from = new Date(now - 24*3600000).toISOString(), to = new Date(now + 24*3600000).toISOString();
-  var filter = '(EarlyOrDelayedDateTime ge ' + from + ' and EarlyOrDelayedDateTime lt ' + to + ')' +
-               " and PublicRemark/Code ne 'NOP' and tolower(FlightNature) eq 'arrival'";
-  var out = [], skip = 0, total = Infinity, guard = 0;
-  while(skip < total && guard++ < 15){
-    var url = _FL_KAIA + '?filter=' + encodeURIComponent(filter) +
-              '&$orderby=EarlyOrDelayedDateTime&$top=100&$skip=' + skip + '&$count=true';
-    var r = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'omit' });
-    if(!r.ok) throw new Error('KAIA HTTP ' + r.status);
-    var j = await r.json();
-    var v = Array.isArray(j.value) ? j.value : [];
-    if(typeof j['@odata.count'] === 'number') total = j['@odata.count'];
-    out = out.concat(v); skip += v.length;
-    if(!v.length) break;
-  }
-  return out;
-}
-window.flSetSource = function(v){
-  _fl.src = v; try{ localStorage.setItem('csims_fl_src', v); }catch(e){}
-  _flSrcChips(); _fl.data = null; flLoad();
-};
-function _flSrcChips(){ document.querySelectorAll('#fl-chips [data-src]').forEach(function(b){ b.classList.toggle('active', b.dataset.src === _fl.src); }); }
-
 async function flLoad(silent){
   if(_fl.loading) return; _fl.loading = true;
   var box = document.getElementById('fl-list');
@@ -20836,25 +20767,8 @@ async function flLoad(silent){
     _fl.data = res.data || {};
   }catch(e){
     console.error('csims_flights_list:', e);
-    if(_fl.src === 'kaia'){ _fl.data = _fl.data || {}; }   // موقع المطار لا يحتاج القاعدة؛ نكمل بدونها
-    else {
     if(!_fl.data && box) box.innerHTML = '<div class="fl-empty">تعذّر تحميل الرحلات. تأكد من تشغيل ملف csims_flights.sql في قاعدة البيانات.</div>';
     _fl.loading = false; return;
-    }
-  }
-  if(_fl.src === 'kaia'){
-    // قائمة شركات صالة 4 من القاعدة (إن وُجدت) — وإلا تُعرض كل الرحلات
-    var codes = String((_fl.data && _fl.data.airlines) || '').toUpperCase().split(/[\s,،;]+/).filter(Boolean);
-    var t4set = codes.length ? new Set(codes) : null;
-    try{
-      var raw = await _flLoadKaia();
-      _fl.data = Object.assign({}, _fl.data, { flights: raw.map(function(f){ return _flKaiaMap(f, t4set); }),
-                                              last_ok: new Date().toISOString(), last_error: null, pending: false, _src: 'kaia' });
-    }catch(e){
-      console.error('KAIA flights:', e);
-      _flToast('تعذّر الجلب من موقع المطار — تم عرض بيانات AeroDataBox');
-      if(_fl.data && _fl.data._src === 'kaia'){ _fl.data.last_error = String(e); }
-    }
   }
   _fl.loading = false;
   flRender();
@@ -20870,7 +20784,6 @@ window.flRender = function(){
     var lo = d.last_ok ? new Date(d.last_ok) : null;
     up.textContent = (lo && !isNaN(lo)) ? ('آخر تحديث للجدول: ' + lo.toLocaleString('ar-SA-u-ca-gregory-nu-latn', {timeZone:'Asia/Riyadh', hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit'})) : (d.pending ? 'جارٍ جلب الجدول…' : 'لم يُجلب الجدول بعد');
     if(d.last_error) up.textContent += ' • تعذّر آخر تحديث';
-    up.textContent += (d._src === 'kaia') ? ' • المصدر: موقع المطار' : ' • المصدر: AeroDataBox';
   }
   var q = (document.getElementById('fl-search')||{}).value || ''; q = q.trim().toLowerCase();
   var now = Date.now();
@@ -21012,7 +20925,6 @@ window.flSaveAirlines = async function(){
 
 // تحميل عند فتح الشاشة + تحديث تلقائي كل 5 دقائق أثناء فتحها
 function _flOnShow(){
-  _flSrcChips();
   var ab = document.getElementById('fl-airlines-btn');
   if(ab) ab.style.display = _flCanEdit() ? '' : 'none';
   var fb = document.getElementById('fl-refresh-btn'); if(fb) fb.style.display = _flCanEdit() ? 'inline-flex' : 'none';
