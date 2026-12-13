@@ -2122,7 +2122,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
           </div>
         </div>
 
-        <button class="login-btn" onclick="doLogin()" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;"><i class="zi zi-lock" style="font-size:16px;"></i> الدخول إلى النظام</button>
+        <button class="login-btn" id="login-btn" onclick="doLogin()" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;"><i class="zi zi-lock" style="font-size:16px;"></i> الدخول إلى النظام</button>
 
         <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;">
           <input type="checkbox" id="l-remember" style="width:16px;height:16px;cursor:pointer;accent-color:#e5b46e;">
@@ -6723,11 +6723,12 @@ async function sbInit(){
     // ⚡ تحميل كل الجداول بالتوازي (بدل واحداً تلو الآخر) — يختصر وقت فتح النظام
     var _pU   = window._csToken ? _csFetchUsers() : Promise.resolve({error:'nosession'});
     var _pMe  = window._csToken ? sbClient.rpc('csims_me').then(function(x){ return x; }, function(e){ return {error:e}; }) : Promise.resolve(null);
-    var _pR   = sbFetchAll('csims_records','created_at',false);
-    var _pT   = sbFetchAll('csims_transfers','created_at',false);
-    var _pRef = sbFetchAll('csims_referrals','created_at',false).catch(function(e){ return {error:e}; });
-    var _pCd  = sbFetchAll('customs_declarations','created_at',false).catch(function(e){ return {error:e}; });
-    var _pAl  = sbClient.from('csims_actlog').select('*').order('created_at',{ascending:false}).limit(300).then(function(x){ return x; }, function(e){ return {error:e}; });
+    var _noS  = !window._csToken, _skip = function(){ return Promise.resolve({error:'nosession'}); };   // بلا جلسة: لا جلب (يُجلب بعد الدخول)
+    var _pR   = _noS ? _skip() : sbFetchAll('csims_records','created_at',false);
+    var _pT   = _noS ? _skip() : sbFetchAll('csims_transfers','created_at',false);
+    var _pRef = _noS ? _skip() : sbFetchAll('csims_referrals','created_at',false).catch(function(e){ return {error:e}; });
+    var _pCd  = _noS ? _skip() : sbFetchAll('customs_declarations','created_at',false).catch(function(e){ return {error:e}; });
+    var _pAl  = _noS ? _skip() : sbClient.from('csims_actlog').select('*').order('created_at',{ascending:false}).limit(300).then(function(x){ return x; }, function(e){ return {error:e}; });
     // تحميل المستخدمين من Supabase
     // 🔒 التحقق من الجلسة لدى الخادم — جلسة منتهية أو مزوّرة ⇒ إعادة تسجيل الدخول
     var _me = await _pMe;
@@ -7002,9 +7003,16 @@ window.refreshAllData = async function(){
   var success = false;
   try {
     if(useSupabase && sbClient){
+      // ⚡ كل الطلبات بالتوازي
+      var _qU  = _csFetchUsers().catch(function(e){ return {error:e}; });
+      var _qR  = sbFetchAll('csims_records','created_at',false).catch(function(e){ return {error:e}; });
+      var _qT  = sbFetchAll('csims_transfers','created_at',false).catch(function(e){ return {error:e}; });
+      var _qRf = sbFetchAll('csims_referrals','created_at',false).catch(function(e){ return {error:e}; });
+      var _qCd = sbFetchAll('customs_declarations','created_at',false).catch(function(e){ return {error:e}; });
+      var _qAl = sbClient.from('csims_actlog').select('*').order('created_at',{ascending:false}).limit(300).then(function(x){ return x; }, function(e){ return {error:e}; });
       // المستخدمون
       try{
-        var ur = await _csFetchUsers();
+        var ur = await _qU;
         if(!ur.error && ur.data && ur.data.length > 0){
           USERS = ur.data.map(dbToUser);
           localStorage.setItem('csims_users', JSON.stringify(USERS));
@@ -7012,7 +7020,7 @@ window.refreshAllData = async function(){
       }catch(e){}
       // السجلات
       try{
-        var rr = await sbFetchAll('csims_records','created_at',false);
+        var rr = await _qR;
         if(!rr.error && rr.data){
           records = _csF(window._csAllRec = rr.data.map(dbToRec));
           _lsCacheSet('csims_r', records);
@@ -7020,7 +7028,7 @@ window.refreshAllData = async function(){
       }catch(e){}
       // التحويلات
       try{
-        var tr = await sbFetchAll('csims_transfers','created_at',false);
+        var tr = await _qT;
         if(!tr.error && tr.data){
           transfers = _csF(window._csAllTr = tr.data.map(dbToTr));
           _lsCacheSet('csims_t', transfers);
@@ -7028,7 +7036,15 @@ window.refreshAllData = async function(){
       }catch(e){}
       // الإحالات
       try{
-        var refs = await sbFetchAll('csims_referrals','created_at',false);
+        var cds = await _qCd;
+        if(!cds.error && cds.data){
+          var _sbC = cds.data.map(dbToCd), _ids = {}; _sbC.forEach(function(x){ _ids[x.id]=1; });
+          var _locC = []; try{ _locC = JSON.parse(localStorage.getItem(CD_STORAGE)||'[]'); }catch(e){}
+          try{ localStorage.setItem(CD_STORAGE, JSON.stringify(_sbC.concat(_locC.filter(function(x){ return !_ids[x.id]; })))); }catch(e){}
+        }
+      }catch(e){}
+      try{
+        var refs = await _qRf;
         if(!refs.error && refs.data){
           _refMergeServer(refs.data.map(dbToRef));
           if(typeof syncPendingRefs==='function') syncPendingRefs();
@@ -7036,7 +7052,7 @@ window.refreshAllData = async function(){
       }catch(e){}
       // سجل النشاط
       try{
-        var al = await sbClient.from('csims_actlog').select('*').order('created_at',{ascending:false}).limit(300);
+        var al = await _qAl;
         if(!al.error && al.data){
           _actLog = al.data.map(function(e){
             var d = new Date(e.created_at);
@@ -7054,6 +7070,7 @@ window.refreshAllData = async function(){
     }
     // إعادة رسم الواجهة
     try{ doFilter(); }catch(e){}
+    try{ if(typeof renderCustomsDecl==='function' && document.getElementById('page-customs-decl') && document.getElementById('page-customs-decl').classList.contains('active')) renderCustomsDecl(); }catch(e){}
     try{ renderDash(); }catch(e){}
     try{
       if(document.getElementById('page-transfer') && document.getElementById('page-transfer').classList.contains('active')){
@@ -7558,13 +7575,29 @@ window.doResetPassword = async function(){
   setTimeout(function(){ closeResetModal(); }, 2200);
 };
 
+// حالة زر الدخول: جارٍ التحقق ← جارٍ الدخول
+function _csLoginBtn(state){
+  var b = document.getElementById('login-btn'); if(!b) return;
+  if(!b.dataset.idle) b.dataset.idle = b.innerHTML;
+  var sp = '<span style="width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:spin .7s linear infinite;"></span>';
+  if(state === 'checking'){ b.disabled = true; b.style.cursor = 'wait'; b.style.opacity = '.85'; b.innerHTML = sp + ' جارٍ الدخول...'; }
+  else if(state === 'entering'){ b.disabled = true; b.style.cursor = 'wait'; b.style.opacity = '1'; b.innerHTML = sp + ' جارٍ الدخول...'; }
+  else { b.disabled = false; b.style.cursor = ''; b.style.opacity = ''; b.innerHTML = b.dataset.idle; }
+}
 window.doLogin = async function(){
+  if(window._csLoggingIn) return;
+  window._csLoggingIn = true;
+  try{ await _csDoLogin(); } finally { window._csLoggingIn = false; _csLoginBtn('idle'); }
+};
+async function _csDoLogin(){
   var u = document.getElementById('l-user').value.trim();
   var p = document.getElementById('l-pass').value.trim();
   var remember = document.getElementById('l-remember') ? document.getElementById('l-remember').checked : false;
   var errEl = document.getElementById('login-err');
   function _lerr(m){ if(errEl){ errEl.textContent = m; errEl.style.display='block'; } }
   if(!u || !p){ _lerr('يرجى إدخال اسم المستخدم وكلمة المرور'); return; }
+  if(errEl) errEl.style.display = 'none';
+  _csLoginBtn('checking');
   // انتظار جاهزية الاتصال
   var _w=0; while(!sbClient && _w < 8000){ await new Promise(function(r){ setTimeout(r,200); }); _w+=200; }
   if(!sbClient){ _lerr('تعذّر الاتصال بالخادم. تحقّق من الإنترنت ثم أعد المحاولة.'); return; }
@@ -7581,6 +7614,7 @@ window.doLogin = async function(){
     return;
   }
   _csSetToken(d.token);
+  _csLoginBtn('entering');
   var found = dbToUser(d.user);
   // تحميل المستخدمين والبيانات بصلاحيات الجلسة الجديدة
   try{
@@ -7588,6 +7622,12 @@ window.doLogin = async function(){
     if(!ur.error && ur.data && ur.data.length){ USERS = ur.data.map(dbToUser); saveUsers(); }
   }catch(e){}
   found = USERS.find(function(x){ return String(x.id)===String(found.id); }) || found;
+  // تحميل البيانات قبل فتح لوحة التحكم (حتى لا تظهر أصفار) — بحد أقصى 20 ثانية
+  try{
+    var _w2=0; while(!useSupabase && _w2<10000){ await new Promise(function(r){ setTimeout(r,200); }); _w2+=200; }
+    currentUser = found;
+    if(typeof refreshAllData==='function') await Promise.race([refreshAllData(), new Promise(function(r){ setTimeout(r, 20000); })]);
+  }catch(e){}
   try{ document.getElementById('l-pass').value=''; }catch(e){}
   // «تذكرني»: اسم المستخدم فقط (لا تُحفظ كلمة المرور على الجهاز)
   if(remember){
@@ -7622,8 +7662,6 @@ window.doLogin = async function(){
   if(typeof checkSignatureReminder==='function') checkSignatureReminder();
   if(typeof _openFromUrlAfterLogin==='function') _openFromUrlAfterLogin();
   if(typeof _pushSyncOnLogin==='function') _pushSyncOnLogin();
-  // إعادة تحميل البيانات برمز الجلسة (بعد جاهزية الاتصال)
-  (async function(){ var _w=0; while(!useSupabase && _w<15000){ await new Promise(function(r){ setTimeout(r,300); }); _w+=300; } if(typeof refreshAllData==='function'){ try{ await refreshAllData(); renderDash(); }catch(e){} } })();
 }
 window.doLogout = function(){
   uiConfirm('zi-unlock','تسجيل الخروج','هل تريد الخروج من النظام الآن؟','خروج',function(){ _doLogoutConfirmed(); },'linear-gradient(135deg,var(--pr),#083558)');
