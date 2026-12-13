@@ -6649,23 +6649,51 @@ function userToDb(u){ var o={id:u.id,username:u.username,name:u.name,role:u.role
 // تستخدم range() لتحميل دفعات بحجم 1000، حتى تنتهي البيانات.
 // يحل مشكلة default 1000 row limit في Supabase Data API.
 async function sbFetchAll(tableName, orderCol, ascending){
+  // ⚡ الدفعة الأولى تُرجع العدد الكلي، ثم تُطلب بقية الدفعات معاً بالتوازي (بدل واحدة بعد الأخرى)
   var pageSize = 1000;
-  var page = 0;
-  var all = [];
-  for(var safety = 0; safety < 1000; safety++){  // حماية ضد حلقة لا نهائية
-    var from = page * pageSize;
-    var to   = from + pageSize - 1;
-    var q = sbClient.from(tableName).select('*');
+  function pageQ(from, withCount){
+    var q = withCount ? sbClient.from(tableName).select('*', {count: 'exact'}) : sbClient.from(tableName).select('*');
     if(orderCol) q = q.order(orderCol, {ascending: !!ascending});
-    q = q.range(from, to);
-    var res = await q;
-    if(res.error){ return {error: res.error, data: all}; }
-    if(!res.data || res.data.length === 0) break;
-    all = all.concat(res.data);
-    if(res.data.length < pageSize) break;
-    page++;
+    if(orderCol !== 'id') q = q.order('id', {ascending: true});   // ترتيب ثابت بين الدفعات
+    return q.range(from, from + pageSize - 1);
   }
-  return {data: all, error: null};
+  var first = await pageQ(0, true);
+  if(first.error) return {error: first.error, data: []};
+  var all = first.data || [];
+  if(all.length < pageSize) return {data: all, error: null};
+  var total = (typeof first.count === 'number') ? first.count : null;
+  if(total === null){
+    // العدد غير متاح: الطريقة التسلسلية
+    for(var pg = 1; pg < 1000; pg++){
+      var r = await pageQ(pg * pageSize, false);
+      if(r.error) return {error: r.error, data: all};
+      if(!r.data || !r.data.length) break;
+      all = all.concat(r.data);
+      if(r.data.length < pageSize) break;
+    }
+    return {data: all, error: null};
+  }
+  var reqs = [];
+  for(var from = pageSize; from < total; from += pageSize) reqs.push(pageQ(from, false));
+  var rest = await Promise.all(reqs);
+  for(var k = 0; k < rest.length; k++){
+    if(rest[k].error) return {error: rest[k].error, data: all};
+    all = all.concat(rest[k].data || []);
+  }
+  // احتياط: إن أُضيفت سجلات أثناء الجلب، تُكمَل بقيتها
+  var last = rest.length ? rest[rest.length - 1] : first;
+  if(last.data && last.data.length === pageSize){
+    for(var pg2 = Math.ceil(total / pageSize); pg2 < 1000; pg2++){
+      var r2 = await pageQ(pg2 * pageSize, false);
+      if(r2.error || !r2.data || !r2.data.length) break;
+      all = all.concat(r2.data);
+      if(r2.data.length < pageSize) break;
+    }
+  }
+  // إزالة أي تكرار محتمل عند الحدود
+  var seen = {}, out = [];
+  for(var n = 0; n < all.length; n++){ var key = all[n] && all[n].id; if(key == null || !seen[key]){ if(key != null) seen[key] = 1; out.push(all[n]); } }
+  return {data: out, error: null};
 }
 
 // 🔒 التحديث اللحظي بعد قفل الجداول: الخادم يرسل «إشارة» بلا بيانات (csims_signal)،
@@ -7616,10 +7644,10 @@ async function _csDoLogin(){
   _csSetToken(d.token);
   _csLoginBtn('entering');
   var found = dbToUser(d.user);
-  // تحميل المستخدمين والبيانات بصلاحيات الجلسة الجديدة
+  // المستخدمون يصلون مع نتيجة الدخول (طلب واحد بدل طلبين)
   try{
-    var ur = await _csFetchUsers();
-    if(!ur.error && ur.data && ur.data.length){ USERS = ur.data.map(dbToUser); saveUsers(); }
+    if(Array.isArray(d.users) && d.users.length){ USERS = d.users.map(dbToUser); saveUsers(); }
+    else { var ur = await _csFetchUsers(); if(!ur.error && ur.data && ur.data.length){ USERS = ur.data.map(dbToUser); saveUsers(); } }
   }catch(e){}
   found = USERS.find(function(x){ return String(x.id)===String(found.id); }) || found;
   // تحميل البيانات قبل فتح لوحة التحكم (حتى لا تظهر أصفار) — بحد أقصى 20 ثانية
