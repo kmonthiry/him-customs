@@ -5180,7 +5180,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
 <!-- نافذة شركات صالة 4 -->
 <div id="fl-air-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100050;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#fff;border-radius:14px;max-width:460px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.25);">
-    <div style="font-size:15px;font-weight:900;color:#0e2547;margin-bottom:6px;">شركات الطيران على صالة 4</div>
+    <div id="fl-air-title" style="font-size:15px;font-weight:900;color:#0e2547;margin-bottom:6px;">شركات الطيران على صالة 4</div>
     <div style="font-size:12px;color:#64748b;line-height:1.8;margin-bottom:10px;">
       تعرض الشاشة رحلات الشركات المكتوبة هنا فقط.
       اكتب رمز الشركة (حرفان، مثل W6) وافصل بين الرموز بفاصلة.
@@ -5299,7 +5299,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
         </div>
         <div class="fi" id="u-loc-wrap">
           <label>الموقع التشغيلي<span style="color:#dc2626;font-weight:800;"> *</span></label>
-          <select id="u-loc">
+          <select id="u-loc" onchange="_csSyncUserLocField()">
             <option value="north">صالة رقم 4</option>
             <option value="hall1">صالة رقم 1</option>
             <option value="hall3">صالة رقم 3</option>
@@ -5307,6 +5307,11 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
             <option value="executive">التنفيذي</option>
           </select>
           <div id="u-loc-all-note" style="display:none;font-size:11px;color:#64748b;margin-top:4px;">هذه الصلاحية ترى جميع المواقع</div>
+        </div>
+        <div class="fi" id="u-sup-wrap" style="display:none;">
+          <label>مشرف الوردية المسؤول <span style="color:#64748b;font-weight:600;font-size:11px;">(اختياري)</span></label>
+          <select id="u-sup"><option value="">— بدون مشرف —</option></select>
+          <div style="font-size:11px;color:#64748b;margin-top:4px;">يظهر الموظف في شاشة المستخدمين لدى هذا المشرف ويستطيع إدارته</div>
         </div>
         <div class="fi">
           <label>الرقم الوظيفي<span style="color:#94a3b8;font-weight:500;font-size:11px;"> (اختياري)</span></label>
@@ -7878,7 +7883,7 @@ function renderUsers(){
     html += '<tr>' +
       '<td><strong>'+esc(u.username)+'</strong>'+(isMe?' <span style="font-size:10px;background:#e5b46e;color:#fff;border-radius:10px;padding:1px 7px;">أنت</span>':'')+(isProtected&&!isMe?' <span style="font-size:10px;background:#dc2626;color:#fff;border-radius:10px;padding:1px 7px;"><i class="zi zi-lock"></i> محمي</span>':'')+' </td>' +
       '<td>'+esc(u.name)+(u.empNo?'<div style="font-size:11px;color:#64748b;margin-top:2px;">رقم وظيفي: <span dir="ltr">'+esc(u.empNo)+'</span></div>':'')+'<div style="font-size:11px;color:#0e2547;margin-top:2px;font-weight:700;">'+CS_PIN+_csLocLabel(_csUserLoc(u))+'</div>'+'</td>' +
-      '<td>'+_csRoleBadgeU(u)+'</td>' +
+      '<td>'+_csRoleBadgeU(u)+(_csSupLinkAllowed() && u.role==='custody' ? (function(n){ return n ? '<div style="font-size:11px;color:#0e2547;margin-top:3px;">المشرف: <b>'+esc(n)+'</b></div>' : '<div style="font-size:11px;color:#b45309;margin-top:3px;font-weight:700;">غير مرتبط بمشرف</div>'; })(_csSupName(u)) : '')+'</td>' +
       '<td style="direction:ltr;text-align:right;">'+(u.phone ? '<span style="font-size:12px;"><i class="zi zi-receipt"></i> '+esc(u.phone)+'</span>' : '<span style="color:#ccc;">—</span>')+'</td>' +
       '<td style="direction:ltr;text-align:right;">'+(u.email ? '<span style="font-size:12px;"><i class="zi zi-receipt"></i> '+esc(u.email)+'</span>' : '<span style="color:#ccc;">—</span>')+'</td>' +
       '<td>'+(canEdit?'<button class="btn bsm" style="background:#e0f0ff;color:#0e2547;border:1px solid #b3d4f5;" onclick="editUser('+u.id+')"><i class="zi zi-edit"></i></button>':'<span style="color:#ccc;">—</span>')+'</td>' +
@@ -7901,6 +7906,7 @@ function renderUsers(){
           '</div>' +
           (_csRoleBadgeU(u)||('<span class="role-badge">'+esc(u.role)+'</span>')) +
         '</div>' +
+        (_csSupLinkAllowed() && u.role==='custody' ? (function(n){ return n ? '<div style="font-size:11.5px;color:#0e2547;margin:-4px 0 8px;">المشرف: <b>'+esc(n)+'</b></div>' : '<div style="font-size:11.5px;color:#b45309;margin:-4px 0 8px;font-weight:700;">غير مرتبط بمشرف</div>'; })(_csSupName(u)) : '') +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;font-size:12px;">' +
           '<div style="background:#f8fafc;border-radius:8px;padding:7px 10px;">' +
             '<div style="color:#94a3b8;font-size:10px;font-weight:700;margin-bottom:2px;"><i class="zi zi-receipt"></i> الجوال</div>' +
@@ -7957,6 +7963,7 @@ window.saveUser = function(){
   }
   var _payload = {id: editingUserId || Date.now(), username: username, name: name, role: role, phone: phone, email: email, emp_no: empNo, location: (_csIsAllLocRole(role) ? 'all' : uLoc)};
   if(!editingUserId) delete _payload.id;
+  try{ var _sw = document.getElementById('u-sup-wrap'); if(_sw && _sw.style.display !== 'none' && _csSupLinkAllowed()) _payload.created_by = document.getElementById('u-sup').value || ''; }catch(e){}
   var _wasEdit = !!editingUserId;
   (async function(){
     var r = null;
@@ -7964,7 +7971,7 @@ window.saveUser = function(){
     if(!r || r.error){ uiAlert('zi-alert','تعذّر الحفظ', (r && _csRpcMissing(r.error)) ? 'شغّل ملف csims_security_1_auth.sql في Supabase أولاً.' : 'تعذّر الاتصال بالخادم، أعد المحاولة.'); return; }
     var d = r.data || {};
     if(!d.ok){
-      var msgs = {denied:'ليس لديك صلاحية لهذا الإجراء', username_taken:'اسم المستخدم مستخدم مسبقاً', required:'يرجى تعبئة الحقول الإلزامية', password_required:'يرجى إدخال كلمة المرور', auth:'انتهت الجلسة — سجّل الدخول مرة أخرى'};
+      var msgs = {bad_supervisor:'المشرف المختار ليس «مشرف وردية» في نفس موقع الموظف', denied:'ليس لديك صلاحية لهذا الإجراء', username_taken:'اسم المستخدم مستخدم مسبقاً', required:'يرجى تعبئة الحقول الإلزامية', password_required:'يرجى إدخال كلمة المرور', auth:'انتهت الجلسة — سجّل الدخول مرة أخرى'};
       uiAlert('zi-lock','لم يتم الحفظ', msgs[d.reason] || 'تعذّر الحفظ'); return;
     }
     addLog((_wasEdit ? 'تم تعديل المستخدم: ' : 'تم إضافة مستخدم جديد: ')+username);
@@ -8000,6 +8007,7 @@ window.editUser = function(id){
   document.getElementById('u-empno').value=u.empNo||'';
   try{ var _ul0=_csUserLoc(u); document.getElementById('u-loc').value = (_ul0 && _ul0!=='all') ? _ul0 : 'north'; _csSyncUserLocField(); }catch(e){}
   try{ _csSyncRoleOptions(u); document.getElementById('u-role').value = u.role; }catch(e){}
+  try{ _csSyncSupField(u.createdBy || ''); }catch(e){}
   document.getElementById('u-form-title').innerHTML='<i class="zi zi-edit"></i> تعديل بيانات المستخدم';
   document.getElementById('u-pass').placeholder='اتركها فارغة إذا لم تُرِد تغيير كلمة المرور';
   try{ document.getElementById('u-pass-req').style.display='none'; document.getElementById('u-pass-opt').style.display=''; }catch(e){}
@@ -8051,6 +8059,7 @@ window.resetUserForm = function(){
   try{ document.getElementById('u-loc').value = (_csLoc() && _csLoc()!=='all') ? _csLoc() : 'north'; _csSyncUserLocField(); }catch(e){}
   document.getElementById('u-role').value='custody';
   try{ _csSyncRoleOptions(null); }catch(e){}
+  try{ _csSyncSupField(''); }catch(e){}
   document.getElementById('u-form-title').innerHTML='<i class="zi zi-plus"></i> إضافة مستخدم جديد';
   document.getElementById('u-pass').placeholder='كلمة المرور';
   try{ document.getElementById('u-pass-req').style.display=''; document.getElementById('u-pass-opt').style.display='none'; }catch(e){}
@@ -21084,11 +21093,28 @@ function _flHall(f){
   if(h === 'T1' && _flDomestic(f)) return null;
   return h;
 }
+// قائمة شركات مخصّصة (رموز من حرفين/ثلاثة أو جزء من اسم الشركة) — مثل منطق صالة 4 في قاعدة البيانات
+function _flListMatch(list, code, pref, nm){
+  var parts = String(list||'').split(/[,،\n]/);
+  for(var i=0;i<parts.length;i++){
+    var e = parts[i].trim().toUpperCase(); if(!e) continue;
+    if(e.length <= 3){ if(e === code || e === pref) return true; }
+    else if(String(nm||'').toUpperCase().indexOf(e) > -1) return true;
+  }
+  return false;
+}
 function _flHall0(f){
   if(f.t4) return 'T4';
   var t = String(f.t||'').toUpperCase();
   var code = String(f.ai || String(f.n||'').split(' ')[0] || '').toUpperCase();
   var nm = String(f.al||'');
+  // قوائم صالة 1 وصالة 3 المعدّلة: تعرض الشاشة الشركات المكتوبة فيها فقط
+  var _hl = _fl.halls || {}, _pref = String(f.n||'').split(' ')[0].toUpperCase();
+  if(_hl.h || _hl.t1){
+    if(_hl.h ? _flListMatch(_hl.h, code, _pref, nm) : (t === 'H' || _FL_H.codes.indexOf(code) > -1 || _FL_H.names.test(nm))) return 'H';
+    if(_hl.t1 ? _flListMatch(_hl.t1, code, _pref, nm) : (_FL_T1.codes.indexOf(code) > -1 || _FL_T1.names.test(nm) || t === '1')) return 'T1';
+    return null;
+  }
   if(t === 'H') return 'H';
   if(_FL_H.codes.indexOf(code) > -1 || _FL_H.names.test(nm)) return 'H';
   if(_FL_T1.codes.indexOf(code) > -1 || _FL_T1.names.test(nm)) return 'T1';
@@ -21101,6 +21127,7 @@ window.flSetHall = function(h){
   _fl.hall = h;
   document.querySelectorAll('#fl-halls .fl-hall').forEach(function(b){ b.classList.toggle('active', b.dataset.h === h); });
   var tt = document.getElementById('fl-title'); if(tt) tt.textContent = 'رحلات الوصول — ' + _FL_HALL_LABEL[h];
+  var ab = document.getElementById('fl-airlines-btn'); if(ab) ab.textContent = 'شركات ' + _FL_HALL_LABEL[h];
   flRender();
 };
 var _FL_AIRLINES_AR = {
@@ -21216,9 +21243,12 @@ async function flLoad(silent){
   if(!silent && box && !_fl.data) box.innerHTML = '<div class="fl-empty">جارٍ التحميل…</div>';
   try{
     if(typeof sbClient === 'undefined' || !sbClient) throw new Error('no client');
+    var _hp = sbClient.rpc('csims_flights_hall_lists').then(function(x){ return x; }, function(e){ return {error:e}; });
     var res = await sbClient.rpc('csims_flights_list');
     if(res.error) throw res.error;
     _fl.data = res.data || {};
+    var hr = await _hp;
+    if(hr && !hr.error && hr.data){ _fl.halls = { t1: (hr.data.t1||'').trim() || null, h: (hr.data.h||'').trim() || null }; }
   }catch(e){
     console.error('csims_flights_list:', e);
     if(!_fl.data && box) box.innerHTML = '<div class="fl-empty">تعذّر تحميل الرحلات. تأكد من تشغيل ملف csims_flights.sql في قاعدة البيانات.</div>';
@@ -21369,7 +21399,12 @@ window.flFetchNew = async function(){
 function _flCanEdit(){ return typeof currentUser !== 'undefined' && currentUser && String(currentUser.username||'').toLowerCase() === 'kmonthiry'; }
 window.flEditAirlines = function(){
   if(!_flCanEdit()) return;
-  var t = document.getElementById('fl-air-text'); if(t) t.value = (_fl.data && _fl.data.airlines) || '';
+  var h = _fl.hall || 'T4'; _fl.editHall = h;
+  var cur;
+  if(h === 'T4') cur = (_fl.data && _fl.data.airlines) || '';
+  else { var hl = _fl.halls || {}; cur = (h === 'T1' ? hl.t1 : hl.h) || (h === 'T1' ? _FL_T1.codes : _FL_H.codes).join(', '); }
+  var t = document.getElementById('fl-air-text'); if(t) t.value = cur;
+  var ttl = document.getElementById('fl-air-title'); if(ttl) ttl.textContent = 'شركات الطيران على ' + _FL_HALL_LABEL[h];
   document.getElementById('fl-air-modal').style.display = 'flex';
 };
 window.flSaveAirlines = async function(){
@@ -21377,11 +21412,15 @@ window.flSaveAirlines = async function(){
   try{
     if(!_flCanEdit()) return;
     var me = (Array.isArray(USERS) ? USERS.find(function(x){ return x.id == currentUser.id; }) : null) || currentUser;
-    var res = await sbClient.rpc('csims_flights_set_airlines', { p_list: v, p_user: currentUser.username, p_pass: '' });
-    if(res.error) throw res.error;
+    var h = _fl.editHall || 'T4';
+    if(!v){ uiAlert('zi-alert','القائمة فارغة','اكتب رمز شركة واحدة على الأقل'); return; }
+    var res = (h === 'T4')
+      ? await sbClient.rpc('csims_flights_set_airlines', { p_list: v, p_user: currentUser.username, p_pass: '' })
+      : await sbClient.rpc('csims_flights_set_hall_airlines', { p_hall: h, p_list: v });
+    if(res.error){ if(h !== 'T4' && _csRpcMissing(res.error)){ uiAlert('zi-alert','يلزم تحديث قاعدة البيانات','شغّل ملف csims_flights_halls.sql في Supabase أولاً.'); return; } throw res.error; }
     if(res.data && res.data.ok === false){ alert('لا تملك صلاحية تعديل هذه القائمة'); return; }
     document.getElementById('fl-air-modal').style.display = 'none';
-    _flToast('تم حفظ قائمة شركات صالة 4');
+    _flToast('تم حفظ قائمة شركات ' + _FL_HALL_LABEL[h]);
     flLoad(true);
   }catch(e){ console.error(e); alert('تعذّر الحفظ'); }
 };
@@ -21394,6 +21433,7 @@ function _flOnShow(){
     var _m = {north:'T4', hall1:'T1', hall3:'H'};
     if(_l && _m[_l]) flSetHall(_m[_l]);
   }
+  try{ var _ab0 = document.getElementById('fl-airlines-btn'); if(_ab0) _ab0.textContent = 'شركات ' + _FL_HALL_LABEL[_fl.hall || 'T4']; }catch(e){}
   var ab = document.getElementById('fl-airlines-btn');
   if(ab) ab.style.display = _flCanEdit() ? '' : 'none';
   var fb = document.getElementById('fl-refresh-btn'); if(fb) fb.style.display = _flCanEdit() ? 'inline-flex' : 'none';
@@ -21990,7 +22030,27 @@ window._csSyncUserLocField = function(){
   var all = _csIsAllLocRole(r);
   sel.style.display = all ? 'none' : '';
   if(note) note.style.display = all ? 'block' : 'none';
+  _csSyncSupField();
 };
+// ربط موظف المحجوزات بمشرف الوردية — لمدير النظام فقط
+function _csSupLinkAllowed(){ return !!(currentUser && currentUser.role === 'admin'); }
+window._csSyncSupField = function(keep){
+  var wrap = document.getElementById('u-sup-wrap'), sel = document.getElementById('u-sup'); if(!wrap || !sel) return;
+  var r = (document.getElementById('u-role')||{}).value;
+  var show = _csSupLinkAllowed() && r === 'custody';
+  wrap.style.display = show ? '' : 'none';
+  if(!show) return;
+  var loc = (document.getElementById('u-loc')||{}).value || 'north';
+  var cur = (keep !== undefined) ? String(keep||'') : sel.value;
+  var sups = (USERS||[]).filter(function(u){ return !_csUserDeleted(u) && u.role === 'shift_sup' && _csUserLoc(u) === loc; });
+  sel.innerHTML = '<option value="">— بدون مشرف —</option>' + sups.map(function(u){ return '<option value="'+esc(String(u.id))+'">'+esc(u.name)+'</option>'; }).join('');
+  sel.value = sups.some(function(u){ return String(u.id) === cur; }) ? cur : '';
+};
+function _csSupName(u){
+  if(!u || u.role !== 'custody') return null;
+  var s = (USERS||[]).find(function(x){ return String(x.id) === String(u.createdBy||'') && x.role === 'shift_sup' && !_csUserDeleted(x); });
+  return s ? s.name : '';
+}
 try{ _csSyncUserLocField(); }catch(e){}
 </script>
 </body>
