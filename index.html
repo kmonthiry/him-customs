@@ -1774,6 +1774,12 @@ tr:hover td{background:linear-gradient(90deg,rgba(14,37,71,.03),transparent);}
 /* ═══ الرحلات ═══ */
 .fl-chip{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;}
 .fl-chip.active{background:var(--pr);color:#fff;border-color:var(--pr);}
+.fl-halls{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.fl-hall{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;}
+.fl-hall small{font-weight:600;font-size:11px;opacity:.85;}
+.fl-hall.active{background:var(--pr);color:#fff;border-color:var(--pr);}
+.fl-hc{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#f1f5f9;color:#475569;font-size:11px;line-height:18px;text-align:center;}
+.fl-hall.active .fl-hc{background:rgba(255,255,255,.2);color:#fff;}
 .fl-empty{text-align:center;padding:36px 10px;color:#64748b;font-size:13px;}
 .fl-day{font-size:12px;font-weight:800;color:#64748b;margin:12px 2px 6px;}
 .fl-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;margin-bottom:6px;}
@@ -2292,7 +2298,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
       <div class="fg">
         <div class="fi"><label>القسم</label>
           <select id="rxp-section">
-            <option value="الركاب بصالة 4">الركاب بصالة 4</option>
+            <option value="الركاب بصالة 4">الركاب بصالة 4</option><option value="الركاب بصالة 1">الركاب بصالة 1</option><option value="الركاب بصالة 3">الركاب بصالة 3</option><option value="الركاب بالطيران الخاص">الركاب بالطيران الخاص</option><option value="الركاب بالصالة التنفيذية">الركاب بالصالة التنفيذية</option>
           </select>
         </div>
         <div class="fi"><label>اليوم</label>
@@ -2563,7 +2569,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
   <div style="background:#fff;border-radius:18px;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;margin:auto;">
     <div style="background:linear-gradient(135deg,#0e2547 0%,#051937 100%);padding:16px 20px;text-align:center;border-bottom:3px solid #e5b46e;">
       <div style="font-size:15px;font-weight:900;color:#fff;">مراجعة إحالة واعتمادها</div>
-      <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:3px;">جمرك مطار الملك عبدالعزيز الدولي — التفتيش الجمركي ــــ الركاب بصالة 4</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:3px;">جمرك مطار الملك عبدالعزيز الدولي — التفتيش الجمركي ــــ <span id="dpage-section">الركاب بصالة 4</span></div>
     </div>
     <div id="dpage-body" style="padding:18px;"></div>
     
@@ -2673,7 +2679,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
       <div class="fg">
         <div class="fi"><label>القسم</label>
           <select id="smp-section">
-            <option value="الركاب بصالة 4">الركاب بصالة 4</option>
+            <option value="الركاب بصالة 4">الركاب بصالة 4</option><option value="الركاب بصالة 1">الركاب بصالة 1</option><option value="الركاب بصالة 3">الركاب بصالة 3</option><option value="الركاب بالطيران الخاص">الركاب بالطيران الخاص</option><option value="الركاب بالصالة التنفيذية">الركاب بالصالة التنفيذية</option>
           </select>
         </div>
         <div class="fi"><label>اليوم</label>
@@ -2800,6 +2806,15 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
         <div>
           <div id="user-name" style="font-size:12px;font-weight:800;color:#fff;line-height:1.2;"></div>
           <div id="user-role-label" style="display:none;"></div>
+          <div id="cs-loc-badge" style="display:none;font-size:10.5px;color:#e5b46e;font-weight:700;line-height:1.3;margin-top:2px;"></div>
+          <select id="cs-loc-switch" onchange="_csSwitchLoc(this.value)" style="display:none;margin-top:3px;font-size:11px;font-weight:700;color:#e5b46e;background:rgba(255,255,255,.08);border:1px solid rgba(229,180,110,.45);border-radius:7px;padding:2px 6px;font-family:var(--font);max-width:150px;">
+            <option value="all">جميع المواقع</option>
+            <option value="north">صالة رقم 4</option>
+            <option value="hall1">صالة رقم 1</option>
+            <option value="hall3">صالة رقم 3</option>
+            <option value="private_aviation">الطيران الخاص</option>
+            <option value="executive">التنفيذي</option>
+          </select>
         </div>
         <button type="button" id="push-btn" onclick="openPushSettings()" title="تفعيل إشعارات الجوال" style="position:relative;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);width:30px;height:30px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M14 3.5 17 2M10 3.5 7 2"/></svg>
@@ -2869,6 +2884,16 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
 </header>
 
 <main>
+<!-- تبويبات الموقع التشغيلي (المدير العام / مدير التفتيش / مدير النظام) — بنفس شكل نظام المؤشرات -->
+<style>
+#cs-loc-bar{display:none;align-items:center;gap:8px;margin:0 0 14px;flex-wrap:wrap;}
+#cs-loc-bar .lbl{font-size:12px;font-weight:700;color:#0e2547;white-space:nowrap;}
+#cs-loc-bar .tabs{display:flex;gap:6px;flex-wrap:wrap;}
+.cs-loc-tab{padding:6px 12px;border-radius:8px;border:2px solid rgba(30,58,95,0.4);background:linear-gradient(135deg,#0e2547,#002f87);color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;opacity:.55;}
+.cs-loc-tab.active{opacity:1;border-color:#0e2547;box-shadow:0 4px 12px rgba(30,58,95,0.35);transform:translateY(-1px);}
+@media (max-width:640px){ #cs-loc-bar .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;max-width:100%;} #cs-loc-bar{flex-wrap:nowrap;flex-direction:column;align-items:flex-start;} }
+</style>
+<div id="cs-loc-bar"><span class="lbl"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width:1em;height:1em;display:inline-block;vertical-align:-0.15em;flex-shrink:0;" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg> الموقع التشغيلي:</span><div class="tabs"><button type="button" class="cs-loc-tab" data-loc="all" onclick="_csSwitchLoc('all')">جميع المواقع</button><button type="button" class="cs-loc-tab" data-loc="north" onclick="_csSwitchLoc('north')">صالة رقم 4</button><button type="button" class="cs-loc-tab" data-loc="hall1" onclick="_csSwitchLoc('hall1')">صالة رقم 1</button><button type="button" class="cs-loc-tab" data-loc="hall3" onclick="_csSwitchLoc('hall3')">صالة رقم 3</button><button type="button" class="cs-loc-tab" data-loc="private_aviation" onclick="_csSwitchLoc('private_aviation')">الطيران الخاص</button><button type="button" class="cs-loc-tab" data-loc="executive" onclick="_csSwitchLoc('executive')">التنفيذي</button></div></div>
 
 <!-- DASHBOARD -->
 <div id="page-dashboard" class="page active">
@@ -4682,7 +4707,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
       <div class="fg">
         <div class="fi"><label>القسم <span style="color:#f26652;">*</span></label>
           <select id="ref-section">
-            <option value="الركاب بصالة 4">الركاب بصالة 4</option>
+            <option value="الركاب بصالة 4">الركاب بصالة 4</option><option value="الركاب بصالة 1">الركاب بصالة 1</option><option value="الركاب بصالة 3">الركاب بصالة 3</option><option value="الركاب بالطيران الخاص">الركاب بالطيران الخاص</option><option value="الركاب بالصالة التنفيذية">الركاب بالصالة التنفيذية</option>
           </select>
         </div>
         <div class="fi"><label>مشرف الوردية المناوب</label><input type="text" id="ref-supervisor" list="ref-supervisor-list" placeholder="اختر من القائمة أو اكتب الاسم" autocomplete="off" onfocus="_datalistFocus(this);" onblur="_datalistBlur(this);"><datalist id="ref-supervisor-list"></datalist></div>
@@ -4914,7 +4939,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
       <div class="fg">
         <div class="fi"><label>القسم</label>
           <select id="refp-section">
-            <option value="الركاب بصالة 4">الركاب بصالة 4</option>
+            <option value="الركاب بصالة 4">الركاب بصالة 4</option><option value="الركاب بصالة 1">الركاب بصالة 1</option><option value="الركاب بصالة 3">الركاب بصالة 3</option><option value="الركاب بالطيران الخاص">الركاب بالطيران الخاص</option><option value="الركاب بالصالة التنفيذية">الركاب بالصالة التنفيذية</option>
           </select>
         </div>
         <div class="fi"><label>اليوم</label>
@@ -5122,7 +5147,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
   <div class="card">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
       <div>
-        <div class="card-title" style="margin:0;border:none;padding:0;">رحلات الوصول — صالة 4</div>
+        <div class="card-title" id="fl-title" style="margin:0;border:none;padding:0;">رحلات الوصول — صالة 4</div>
         <div id="fl-updated" style="font-size:11.5px;color:#64748b;margin-top:4px;">—</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -5132,6 +5157,11 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
       </div>
     </div>
 
+    <div class="fl-halls" id="fl-halls">
+      <button type="button" class="fl-hall active" data-h="T4" onclick="flSetHall('T4')">صالة 4 <span class="fl-hc" id="fl-hc-T4"></span></button>
+      <button type="button" class="fl-hall" data-h="T1" onclick="flSetHall('T1')">صالة 1 <span class="fl-hc" id="fl-hc-T1"></span></button>
+      <button type="button" class="fl-hall" data-h="H" onclick="flSetHall('H')">صالة 3 <span class="fl-hc" id="fl-hc-H"></span></button>
+    </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;" id="fl-chips">
       <button type="button" class="fl-chip active" data-w="next" onclick="flSetWhen('next')">القادمة</button>
       <button type="button" class="fl-chip" data-w="all" onclick="flSetWhen('all')">مع الواصلة (24 ساعة)</button>
@@ -5242,40 +5272,52 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
   <div class="tcol">
     <div class="card">
       <div class="card-title" id="u-form-title">&#10133; إضافة مستخدم جديد</div>
+      <div style="font-size:11.5px;color:#64748b;margin:-4px 0 10px;">الحقول المعلّمة بـ <span style="color:#dc2626;font-weight:800;">*</span> إلزامية، وبقية الحقول اختيارية.</div>
       <div class="fg">
         <div class="fi">
-          <label>اسم المستخدم</label>
+          <label>اسم المستخدم<span style="color:#dc2626;font-weight:800;"> *</span></label>
           <input type="text" id="u-username" placeholder="مثال: officer2">
         </div>
         <div class="fi">
-          <label>الاسم الكامل</label>
+          <label>الاسم الكامل<span style="color:#dc2626;font-weight:800;"> *</span></label>
           <input type="text" id="u-name" placeholder="الاسم الظاهر في النظام">
         </div>
         <div class="fi">
-          <label>كلمة المرور</label>
+          <label>كلمة المرور<span id="u-pass-req" style="color:#dc2626;font-weight:800;"> *</span><span id="u-pass-opt" style="display:none;color:#94a3b8;font-weight:500;font-size:11px;"> (اختياري — اتركها فارغة للإبقاء على الحالية)</span></label>
           <div style="position:relative;"><input type="password" id="u-pass" placeholder="كلمة المرور" autocomplete="new-password" style="padding-left:42px;"><button type="button" id="u-pass-eye" onclick="_toggleUserPass()" title="إظهار/إخفاء كلمة المرور" aria-label="إظهار كلمة المرور" style="display:none;position:absolute;left:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:none;background:transparent;color:#5a6a7e;cursor:pointer;align-items:center;justify-content:center;border-radius:8px;padding:0;"><svg id="u-pass-eye-ic" viewBox="0 0 24 24" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         </div>
         <div class="fi">
-          <label>مستوى الصلاحية</label>
-          <select id="u-role">
-            <option value="custody">موظف محجوزات — التسجيل والتسليم وإعادة التصدير والعرض</option>
-            <option value="shift_sup">مشرف وردية — التسجيل والتسليم وإعادة التصدير والعرض</option>
-            <option value="dept_head">رئيس القسم — صلاحيات كاملة</option>
-            <option value="inspector_mgr">مدير التفتيش — صلاحيات كاملة</option>
-            <option value="gm">المدير العام — صلاحيات كاملة</option>
-            <option value="admin">مدير النظام — صلاحيات كاملة وإدارة النظام</option>
+          <label>مستوى الصلاحية<span style="color:#dc2626;font-weight:800;"> *</span></label>
+          <select id="u-role" onchange="_csSyncUserLocField()">
+            <option value="custody">موظف محجوزات</option>
+            <option value="shift_sup">مشرف وردية</option>
+            <option value="dept_head">رئيس قسم الصالة</option>
+            <option value="inspector_mgr">مدير التفتيش</option>
+            <option value="gm">المدير العام</option>
+            <option value="admin">مدير النظام</option>
           </select>
         </div>
+        <div class="fi" id="u-loc-wrap">
+          <label>الموقع التشغيلي<span style="color:#dc2626;font-weight:800;"> *</span></label>
+          <select id="u-loc">
+            <option value="north">صالة رقم 4</option>
+            <option value="hall1">صالة رقم 1</option>
+            <option value="hall3">صالة رقم 3</option>
+            <option value="private_aviation">الطيران الخاص</option>
+            <option value="executive">التنفيذي</option>
+          </select>
+          <div id="u-loc-all-note" style="display:none;font-size:11px;color:#64748b;margin-top:4px;">هذه الصلاحية ترى جميع المواقع</div>
+        </div>
         <div class="fi">
-          <label>الرقم الوظيفي</label>
+          <label>الرقم الوظيفي<span style="color:#94a3b8;font-weight:500;font-size:11px;"> (اختياري)</span></label>
           <input type="text" id="u-empno" placeholder="الرقم الوظيفي" dir="ltr" inputmode="numeric" maxlength="20">
         </div>
         <div class="fi">
-          <label>رقم الجوال</label>
+          <label>رقم الجوال<span style="color:#94a3b8;font-weight:500;font-size:11px;"> (اختياري)</span></label>
           <input type="tel" id="u-phone" placeholder="05xxxxxxxx" dir="ltr">
         </div>
         <div class="fi">
-          <label>البريد الإلكتروني</label>
+          <label>البريد الإلكتروني<span style="color:#94a3b8;font-weight:500;font-size:11px;"> (اختياري)</span></label>
           <input type="email" id="u-email" placeholder="example@email.com" dir="ltr">
         </div>
       </div>
@@ -5285,7 +5327,14 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
       </div>
     </div>
     <div class="card">
-      <div class="card-title">&#128101; قائمة المستخدمين المسجلين</div>
+      <div class="card-title">&#128101; قائمة المستخدمين المسجلين <span id="users-count" style="font-size:12px;font-weight:700;color:#64748b;"></span></div>
+      <!-- فرز وبحث (المدير العام / مدير التفتيش / مدير النظام) -->
+      <div id="users-filter-bar" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <input type="search" id="uf-q" placeholder="بحث: الاسم، اسم المستخدم، الرقم الوظيفي…" oninput="renderUsers()" style="flex:2 1 220px;min-width:0;">
+        <select id="uf-loc" onchange="renderUsers()" style="flex:1 1 140px;min-width:0;"><option value="">كل المواقع</option><option value="all">صلاحية جميع المواقع</option><option value="north">صالة رقم 4</option><option value="hall1">صالة رقم 1</option><option value="hall3">صالة رقم 3</option><option value="private_aviation">الطيران الخاص</option><option value="executive">التنفيذي</option></select>
+        <select id="uf-role" onchange="renderUsers()" style="flex:1 1 140px;min-width:0;"><option value="">كل الصلاحيات</option><option value="admin">مدير النظام</option><option value="gm">المدير العام</option><option value="inspector_mgr">مدير التفتيش</option><option value="dept_head">رئيس قسم الصالة</option><option value="shift_sup">مشرف وردية</option><option value="custody">موظف محجوزات</option></select>
+        <button type="button" class="btn btn-o btn-sm" onclick="['uf-q','uf-loc','uf-role'].forEach(function(i){document.getElementById(i).value='';});renderUsers();" style="flex:0 0 auto;">مسح</button>
+      </div>
       <!-- جدول للشاشات الكبيرة -->
       <div class="tw" id="users-table-wrap">
         <table>
@@ -6211,7 +6260,10 @@ window.showOfficerDropdown = function(input, ddId){
   if(!dd) return;
   var q = (input.value||'').trim();
   if(!q){ dd.style.display='none'; return; }
+  var _vl = _csLoc();
   var filtered = USERS.filter(function(u){
+    if(_csUserDeleted(u) || _csHiddenAdmin(u)) return false;
+    if(_vl && _vl!=='all'){ var _ul=_csUserLoc(u); if(_ul!=='all' && _ul!==_vl) return false; }
     return u.name.indexOf(q) > -1 || (u.username||'').indexOf(q) > -1;
   });
   if(!filtered.length){ dd.style.display='none'; return; }
@@ -6264,7 +6316,10 @@ window.handleMentionInput = function(textarea, dropdownId){
 function showMentionDropdown(dropdownId, query, textarea){
   var dd = document.getElementById(dropdownId);
   if(!dd) return;
+  var _mvl = _csLoc();
   var filtered = USERS.filter(function(u){
+    if(_csUserDeleted(u) || _csHiddenAdmin(u)) return false;
+    if(_mvl && _mvl !== 'all'){ var _mul = _csUserLoc(u); if(_mul !== 'all' && _mul !== _mvl) return false; }
     if(!query) return true;
     return u.name.indexOf(query) > -1 || u.username.indexOf(query) > -1;
   });
@@ -6453,7 +6508,7 @@ var DEFAULT_USERS = [];
   try {
     var stored = JSON.parse(localStorage.getItem('csims_users') || 'null');
     var valid = stored && Array.isArray(stored) && stored.length > 0 &&
-                stored[0].id && stored[0].username && stored[0].password && stored[0].role;
+                stored[0].id && stored[0].username && stored[0].role;
     if(!valid){
       localStorage.removeItem('csims_users');
     }
@@ -6463,9 +6518,49 @@ var DEFAULT_USERS = [];
 })();
 
 var USERS = JSON.parse(localStorage.getItem('csims_users') || 'null') || DEFAULT_USERS.map(function(u){ return Object.assign({},u); });
+USERS.forEach(function(u){ if(u) delete u.password; });   // 🔒 لا تُحفظ كلمات المرور على الجهاز
 localStorage.setItem('csims_users', JSON.stringify(USERS));
+try{ var _rm0 = JSON.parse(localStorage.getItem('csims_remember')||'null'); if(_rm0 && _rm0.password){ localStorage.setItem('csims_remember', JSON.stringify({username:_rm0.username||''})); } }catch(e){}
 
-function saveUsers(){ localStorage.setItem('csims_users', JSON.stringify(USERS)); if(useSupabase && sbClient){ USERS.forEach(function(u){ sbUpsertUser(u); }); } }
+// 🔒 التعديل على المستخدمين يتم عبر دوال قاعدة البيانات (csims_user_save / csims_user_delete) — هنا حفظ النسخة المحلية فقط
+function saveUsers(){ try{ localStorage.setItem('csims_users', JSON.stringify(USERS.map(function(u){ var c=Object.assign({},u); delete c.password; return c; }))); }catch(e){} }
+
+// ═══ 🔒 جلسة الدخول الآمنة: رمز عشوائي يصدره الخادم ويُرسل مع كل طلب ═══
+window._csToken = (function(){ try{ return localStorage.getItem('csims_token') || ''; }catch(e){ return ''; } })();
+function _csSetToken(t){ window._csToken = t || ''; try{ if(t) localStorage.setItem('csims_token', t); else localStorage.removeItem('csims_token'); }catch(e){} }
+function _csFetch(input, init){
+  try{
+    var url = (typeof input === 'string') ? input : (input && input.url) || '';
+    if(window._csToken && url.indexOf('/rest/v1/') >= 0){
+      init = init || {};
+      var h = new Headers(init.headers || (typeof input !== 'string' && input.headers) || {});
+      h.set('x-csims-token', window._csToken);
+      init.headers = h;
+    }
+  }catch(e){}
+  return fetch(input, init);
+}
+function _csRpcMissing(err){ var m = String((err && (err.message||err.code)) || ''); return /PGRST202|Could not find the function|does not exist/i.test(m); }
+// قائمة المستخدمين من الخادم (بدون كلمات مرور)
+async function _csFetchUsers(){
+  if(!sbClient) return {error:'noclient'};
+  try{
+    var r = await sbClient.rpc('csims_users_list');
+    if(r.error) return {error:r.error};
+    return {data: Array.isArray(r.data) ? r.data : []};
+  }catch(e){ return {error:e}; }
+}
+// إنهاء جلسة غير صالحة (منتهية أو مزوّرة) وإظهار شاشة الدخول
+function _csForceRelogin(msg){
+  _csSetToken('');
+  try{ localStorage.removeItem('csims_session'); }catch(e){}
+  currentUser = null;
+  try{ document.getElementById('login-screen').style.display='flex'; }catch(e){}
+  try{ document.getElementById('user-info').style.display='none'; document.getElementById('logout-btn').style.display='none'; }catch(e){}
+  try{ var _lb=document.getElementById('cs-loc-bar'); if(_lb) _lb.style.display='none'; }catch(e){}
+  try{ var er=document.getElementById('login-err'); if(er && msg){ er.textContent=msg; er.style.display='block'; } }catch(e){}
+}
+
 
 var currentUser = null;
 
@@ -6490,12 +6585,65 @@ function _normRole(r, username){
   return r || 'custody';
 }
 function _roleBadge(r){ var cls=_isFullRole(r)?'role-admin':(_isViewRole(r)?'role-supervisor':'role-officer'); return '<span class="role-badge '+cls+'">'+esc(_roleLabel(r))+'</span>'; }
-function dbToUser(d){ if(d && Object.prototype.hasOwnProperty.call(d,'emp_no')) window._csUserEmpCols=true; var _ls={}; try{ _ls=JSON.parse(localStorage.getItem('csims_user_sigs')||'{}')||{}; }catch(e){} return {id:d.id,username:d.username,password:d.password,name:d.name,role:_normRole(d.role,d.username),phone:d.phone||'',email:d.email||'',empNo:d.emp_no||'',shift:d.shift||'',signature:d.signature||_ls[String(d.id)]||''}; }
+// ═══ المواقع التشغيلية (مطابقة لنظام مؤشرات الأداء) ═══
+var CS_LOCATIONS = {north:'صالة رقم 4', hall1:'صالة رقم 1', hall3:'صالة رقم 3', private_aviation:'الطيران الخاص', executive:'التنفيذي'};
+var CS_LOC_ORDER = ['north','hall1','hall3','private_aviation','executive'];
+function _csIsAllLocRole(r){ return r==='admin' || r==='gm' || r==='inspector_mgr'; }
+// الموقع المسجّل للمستخدم ('all' لمن يرى جميع المواقع)
+function _csUserLoc(u){ if(!u) return null; if(_csIsAllLocRole(u.role)) return 'all'; return (u.location && CS_LOCATIONS[u.location]) ? u.location : 'north'; }
+// الموقع المعروض حالياً
+function _csLoc(){
+  if(typeof currentUser==='undefined' || !currentUser) return null;
+  var ul = _csUserLoc(currentUser);
+  if(ul !== 'all') return ul;
+  var v = null; try{ v = localStorage.getItem('csims_view_loc'); }catch(e){}
+  return (v==='all' || CS_LOCATIONS[v]) ? v : 'north';
+}
+function _csLocMatch(x){ var l=_csLoc(); if(!l || l==='all') return true; return ((x && x.location) || 'north') === l; }
+function _csF(arr){ return (arr||[]).filter(_csLocMatch); }
+function _csNewLoc(){ var l=_csLoc(); return (l && l!=='all') ? l : 'north'; }
+var CS_SECTIONS = {north:'الركاب بصالة 4', hall1:'الركاب بصالة 1', hall3:'الركاب بصالة 3', private_aviation:'الركاب بالطيران الخاص', executive:'الركاب بالصالة التنفيذية'};
+// اسم القسم في المحاضر والإحالات حسب الموقع التشغيلي
+function _csSectionFor(loc){
+  try{ if(typeof currentUser!=='undefined' && currentUser){ var ul=_csUserLoc(currentUser); if(ul && ul!=='all') return CS_SECTIONS[ul]; } }catch(e){}
+  return CS_SECTIONS[loc] || CS_SECTIONS[_csNewLoc()] || CS_SECTIONS.north;
+}
+function _csSection(){ return _csSectionFor(_csNewLoc()); }
+// مستخدمو موقع تشغيلي محدد (للقوائم المنسدلة) — عند «جميع المواقع» تُعرض الأسماء كلها
+function _csLocUsers(loc){
+  var all = (typeof USERS !== 'undefined' && Array.isArray(USERS)) ? USERS.filter(function(u){ return !_csUserDeleted(u) && !_csHiddenAdmin(u); }) : [];
+  if(!loc) loc = _csLoc();
+  if(!loc || loc === 'all') return all;
+  var f = all.filter(function(u){ return _csUserLoc(u) === loc; });
+  // إن لم يوجد موظفون مسجَّلون لهذا الموقع بعد: تُعرض كل الأسماء بدل قائمة فارغة
+  return f.length ? f : all;
+}
+// شارة الموقع التشغيلي — تظهر لمن يرى جميع المواقع فقط
+var CS_PIN = '<svg viewBox="0 0 24 24" style="width:1em;height:1em;vertical-align:-0.15em;margin-left:3px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+function _csLB(x){
+  try{
+    if(typeof currentUser==='undefined' || !currentUser || _csUserLoc(currentUser) !== 'all') return '';
+    var l = (x && x.location) || 'north';
+    var c = {north:'#0e2547', hall1:'#00828e', hall3:'#6e3580', private_aviation:'#ac7561', executive:'#156342'}[l] || '#0e2547';
+    return '<span class="cs-lb" style="display:inline-block;margin-top:3px;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700;line-height:1.6;white-space:nowrap;color:'+c+';background:'+c+'14;border:1px solid '+c+'40;">'+CS_PIN+(CS_LOCATIONS[l]||l)+'</span>';
+  }catch(e){ return ''; }
+}
+// التصدير: عمود «الموقع التشغيلي» لمن يرى جميع المواقع، واسم الملف يحمل الموقع المعروض
+function _csXL(){ return !!(typeof currentUser!=='undefined' && currentUser && _csUserLoc(currentUser)==='all'); }
+function _csXLName(){ var l=_csLoc(); return '_' + String(_csLocLabel(l||'north')).replace(/\s+/g,'_'); }
+function _csXLAdd(rows, list, headerIdx){
+  if(!_csXL()) return;
+  var h = headerIdx||0;
+  if(rows[h]) rows[h].push('الموقع التشغيلي');
+  for(var i=0;i<list.length;i++){ if(rows[h+1+i]) rows[h+1+i].push(_csLocLabel((list[i]&&list[i].location)||'north')); }
+}
+function _csLocLabel(l){ return l==='all' ? 'جميع المواقع' : (CS_LOCATIONS[l] || CS_LOCATIONS.north); }
+function dbToUser(d){ if(d && Object.prototype.hasOwnProperty.call(d,'emp_no')) window._csUserEmpCols=true; var _ls={}; try{ _ls=JSON.parse(localStorage.getItem('csims_user_sigs')||'{}')||{}; }catch(e){} return {id:d.id,username:d.username,name:d.name,role:_normRole(d.role,d.username),phone:d.phone||'',email:d.email||'',empNo:d.emp_no||'',shift:d.shift||'',signature:d.signature||_ls[String(d.id)]||''}; }
 function dbToRec(d){ return {id:d.id,rcpt:d.rcpt||'',doc:d.doc||'',cat:d.cat||'',parcels:d.parcels||'',reexp:d.reexp||'لا',reexpDate:d.reexp_date||'',reexpOfficer:d.reexp_officer||'',airline:d.airline||'',flight:d.flight||'',reexpAirline:d.reexp_airline||'',reexpFlight:d.reexp_flight||'',reexpDestination:d.reexp_destination||'',reexpFlightTime:d.reexp_flight_time||'',reexpMeta:(function(m){if(!m)return null;if(typeof m==='string'){try{return JSON.parse(m);}catch(e){return null;}}return m;})(d.reexp_meta),dabt:d.dabt||'لا',dabtNum:d.dabt_num||'',notes:d.notes||'',officer:d.officer||'',seizureDate:d.seizure_date||'',wh:d.wh||'WA',whName:d.wh_name||'',status:d.status||'محجوز',createdBy:d.created_by,date:d.created_at,smugItems:d.smug_items||null,deliveredItems:d.delivered_items||null,editHistory:(function(h){if(!h)return [];if(typeof h==='string'){try{return JSON.parse(h);}catch(e){return [];}}return h;})(d.edit_history)}; }
 function dbToTr(d){ return {id:d.id,doc:d.doc||'',date:d.date||'',opType:d.op_type||'',officer:d.officer||'',receiver:d.receiver||'',sender:d.sender||'',items:d.items||[],notes:d.notes||'',createdBy:d.created_by,smugItems:d.smug_items||null,editHistory:(function(h){if(!h)return [];if(typeof h==='string'){try{return JSON.parse(h);}catch(e){return [];}}return h;})(d.edit_history)}; }
 function recToDb(r){ return {id:r.id,rcpt:r.rcpt,doc:r.doc||null,cat:r.cat,parcels:r.parcels||null,reexp:r.reexp,reexp_date:r.reexpDate||null,reexp_officer:r.reexpOfficer||null,airline:r.airline||null,flight:r.flight||null,reexp_airline:r.reexpAirline||null,reexp_flight:r.reexpFlight||null,reexp_destination:r.reexpDestination||null,reexp_flight_time:r.reexpFlightTime||null,reexp_meta:r.reexpMeta||null,dabt:r.dabt,dabt_num:r.dabtNum||null,notes:r.notes||null,officer:r.officer||null,seizure_date:r.seizureDate||null,wh:r.wh,wh_name:r.whName||null,status:r.status,created_by:r.createdBy||null,smug_items:r.smugItems||null,delivered_items:r.deliveredItems||null,edit_history:r.editHistory||[]}; }
 function trToDb(t){ return {id:t.id,doc:t.doc||null,date:t.date||null,op_type:t.opType||null,officer:t.officer||null,receiver:t.receiver||null,sender:t.sender||null,items:t.items||[],notes:t.notes||null,created_by:t.createdBy||null,smug_items:t.smugItems||null,edit_history:t.editHistory||[]}; }
-function userToDb(u){ var o={id:u.id,username:u.username,password:u.password,name:u.name,role:u.role,phone:u.phone||null,email:u.email||null}; if(window._csUserEmpCols){ o.emp_no=u.empNo||null; } return o; }
+function userToDb(u){ var o={id:u.id,username:u.username,name:u.name,role:u.role,phone:u.phone||null,email:u.email||null}; if(window._csUserEmpCols){ o.emp_no=u.empNo||null; } return o; }
 
 // ── دالة مساعدة: تحميل كل صفوف جدول بصرف النظر عن أي حد مفروض ──
 // تستخدم range() لتحميل دفعات بحجم 1000، حتى تنتهي البيانات.
@@ -6520,6 +6668,46 @@ async function sbFetchAll(tableName, orderCol, ascending){
   return {data: all, error: null};
 }
 
+// 🔒 التحديث اللحظي بعد قفل الجداول: الخادم يرسل «إشارة» بلا بيانات (csims_signal)،
+// فيُعاد جلب الجدول المتغيّر برمز الجلسة. يعمل أيضاً قبل القفل (اشتراكات الجداول المباشرة).
+function _csWrapRealtime(client){
+  if(!client || client.__csWrapped) return; client.__csWrapped = true;
+  var origChannel = client.channel.bind(client);
+  client.channel = function(name, opts){
+    var ch = origChannel(name, opts), handlers = {}, timers = {}, origOn = ch.on.bind(ch), origSub = ch.subscribe.bind(ch);
+    function fire(tbl, payload){
+      var hs = handlers[tbl]; if(!hs) return;
+      if(tbl === 'csims_comments' || tbl === 'csims_mentions'){ hs.forEach(function(h){ try{ h(payload); }catch(e){} }); return; }
+      clearTimeout(timers[tbl]);
+      timers[tbl] = setTimeout(function(){ hs.forEach(function(h){ try{ h(payload || {}); }catch(e){} }); }, 350);
+    }
+    ch.on = function(type, filter, cb){
+      if(type === 'postgres_changes' && filter && filter.table && filter.table !== 'csims_signal'){
+        (handlers[filter.table] = handlers[filter.table] || []).push(cb);
+        origOn(type, filter, function(pl){ fire(filter.table, pl); });
+        return ch;
+      }
+      return origOn(type, filter, cb);
+    };
+    ch.subscribe = function(){
+      origOn('postgres_changes', {event:'INSERT', schema:'public', table:'csims_signal'}, async function(pl){
+        var n = pl && pl.new; if(!n || !n.tbl || !handlers[n.tbl]) return;
+        if((n.tbl === 'csims_comments' || n.tbl === 'csims_mentions') && n.k != null){
+          try{
+            var col = n.tbl === 'csims_comments' ? 'rec_id' : 'user_id';
+            var r = await client.from(n.tbl).select('*').eq(col, n.k).limit(1);
+            if(!r.error && r.data && r.data[0]) fire(n.tbl, {new: r.data[0]});
+          }catch(e){}
+          return;
+        }
+        fire(n.tbl, {});
+      });
+      return origSub.apply(null, arguments);
+    };
+    return ch;
+  };
+}
+
 async function sbInit(){
   try{
     sbClient = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
@@ -6527,33 +6715,52 @@ async function sbInit(){
         persistSession: false,      // لا نستخدم مصادقة Supabase الأصلية
         autoRefreshToken: false,    // لا حاجة لتجديد tokens
         detectSessionInUrl: false   // لا نعالج جلسات من URL
-      }
+      },
+      global: { fetch: _csFetch }   // 🔒 يضيف رمز الجلسة لكل طلب
     });
+    _csWrapRealtime(sbClient);
     setSyncDot('connecting');
+    // ⚡ تحميل كل الجداول بالتوازي (بدل واحداً تلو الآخر) — يختصر وقت فتح النظام
+    var _pU   = window._csToken ? _csFetchUsers() : Promise.resolve({error:'nosession'});
+    var _pMe  = window._csToken ? sbClient.rpc('csims_me').then(function(x){ return x; }, function(e){ return {error:e}; }) : Promise.resolve(null);
+    var _pR   = sbFetchAll('csims_records','created_at',false);
+    var _pT   = sbFetchAll('csims_transfers','created_at',false);
+    var _pRef = sbFetchAll('csims_referrals','created_at',false).catch(function(e){ return {error:e}; });
+    var _pCd  = sbFetchAll('customs_declarations','created_at',false).catch(function(e){ return {error:e}; });
+    var _pAl  = sbClient.from('csims_actlog').select('*').order('created_at',{ascending:false}).limit(300).then(function(x){ return x; }, function(e){ return {error:e}; });
     // تحميل المستخدمين من Supabase
-    var ur = await sbFetchAll('csims_users','id',true);
+    // 🔒 التحقق من الجلسة لدى الخادم — جلسة منتهية أو مزوّرة ⇒ إعادة تسجيل الدخول
+    var _me = await _pMe;
+    if(_me && !_me.error && _me.data && _me.data.ok === false && currentUser){
+      _csForceRelogin('انتهت الجلسة — يرجى تسجيل الدخول مرة أخرى');
+    } else if(_me && !_me.error && _me.data && _me.data.ok && _me.data.user && currentUser){
+      var _srv = dbToUser(_me.data.user);
+      if(String(_srv.id) !== String(currentUser.id)) _csForceRelogin('يرجى تسجيل الدخول مرة أخرى');
+      else { currentUser = Object.assign(currentUser, _srv); }
+    }
+    var ur = await _pU;
     if(!ur.error && ur.data && ur.data.length > 0){
       USERS = ur.data.map(dbToUser);
       localStorage.setItem('csims_users', JSON.stringify(USERS));
     }
     // تحميل السجلات والتحويلات
-    var rr = await sbFetchAll('csims_records','created_at',false);
+    var rr = await _pR;
     if(!rr.error && rr.data){
       var sbRecs = rr.data.map(dbToRec);
       // دمج سجلات localStorage مع Supabase — أي سجل في localStorage غير موجود في Supabase يُحتفظ به
       var sbIds = sbRecs.map(function(x){return x.id;});
       var localOnly = records.filter(function(x){return sbIds.indexOf(x.id)===-1;});
-      records = sbRecs.concat(localOnly);
+      records = _csF(window._csAllRec = sbRecs.concat(localOnly));
       // رفع السجلات المحلية الغائبة عن Supabase فوراً
-      if(localOnly.length){
+      if(localOnly.length && window._csToken && currentUser){
         localOnly.forEach(function(r){ sbUpsertRec(r); });
       }
     }
-    var tr = await sbFetchAll('csims_transfers','created_at',false);
-    if(!tr.error && tr.data){ transfers = tr.data.map(dbToTr); }
+    var tr = await _pT;
+    if(!tr.error && tr.data){ transfers = _csF(window._csAllTr = tr.data.map(dbToTr)); }
     // تحميل الإحالات
     try{
-      var refs = await sbFetchAll('csims_referrals','created_at',false);
+      var refs = await _pRef;
       if(!refs.error && refs.data){
         _refMergeServer(refs.data.map(dbToRef));
         // رفع أي إحالات محلية لم تصل لقاعدة البيانات بعد
@@ -6562,7 +6769,7 @@ async function sbInit(){
     }catch(e){ console.warn('sbInit referrals:', e); }
     // تحميل بيانات الترسيم
     try{
-      var cds = await sbFetchAll('customs_declarations','created_at',false);
+      var cds = await _pCd;
       if(!cds.error && cds.data){
         var sbCds = cds.data.map(dbToCd);
         // دمج البيانات المحلية الموجودة في localStorage (الغير متزامنة بعد) مع بيانات Supabase
@@ -6587,7 +6794,7 @@ async function sbInit(){
     }catch(e){ console.warn('sbInit customs_declarations:', e); }
     // تحميل سجل النشاط
     try{
-      var al = await sbClient.from('csims_actlog').select('*').order('created_at',{ascending:false}).limit(300);
+      var al = await _pAl;
       if(!al.error && al.data){
         _actLog = al.data.map(function(e){
           var d = new Date(e.created_at);
@@ -6597,7 +6804,7 @@ async function sbInit(){
             time: d.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:true}),
             date: d.toLocaleDateString('en-GB',{year:'numeric',month:'2-digit',day:'2-digit'}),
             ts:   d.getTime(),
-            user: e.user_name||'—'
+            user: e.user_name||'—', loc: (Object.prototype.hasOwnProperty.call(e,'location') ? (window._csActLocCol = true, e.location || null) : null)
           };
         });
       }
@@ -6613,7 +6820,7 @@ async function sbInit(){
       .on('postgres_changes',{event:'*',schema:'public',table:'csims_records'}, async function(){
         var r=await sbFetchAll('csims_records','created_at',false);
         if(!r.error && r.data){
-          records=r.data.map(dbToRec);
+          records=_csF(window._csAllRec = r.data.map(dbToRec));
           renderDash(); // يشمل تحديث recent-list
           if(document.getElementById('page-records') &&
              document.getElementById('page-records').classList.contains('active')) doFilter();
@@ -6626,7 +6833,7 @@ async function sbInit(){
       .on('postgres_changes',{event:'*',schema:'public',table:'csims_transfers'}, async function(){
         var t=await sbFetchAll('csims_transfers','created_at',false);
         if(!t.error && t.data){
-          transfers=t.data.map(dbToTr);
+          transfers=_csF(window._csAllTr = t.data.map(dbToTr));
           renderDash();
           if(document.getElementById('page-transfer') &&
              document.getElementById('page-transfer').classList.contains('active')) renderTransfer();
@@ -6643,7 +6850,7 @@ async function sbInit(){
         }
       })
       .on('postgres_changes',{event:'*',schema:'public',table:'csims_users'}, async function(){
-        var u=await sbFetchAll('csims_users','id',true);
+        var u=await _csFetchUsers();
         if(!u.error && u.data){
           USERS=u.data.map(dbToUser);
           localStorage.setItem('csims_users',JSON.stringify(USERS));
@@ -6697,7 +6904,7 @@ async function sbInit(){
                 time: d.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:true}),
                 date: d.toLocaleDateString('en-GB',{year:'numeric',month:'2-digit',day:'2-digit'}),
                 ts:   d.getTime(),
-                user: e.user_name||'—'
+                user: e.user_name||'—', loc: (Object.prototype.hasOwnProperty.call(e,'location') ? (window._csActLocCol = true, e.location || null) : null)
               };
             });
             localStorage.setItem('csims_actlog', JSON.stringify(_actLog));
@@ -6797,7 +7004,7 @@ window.refreshAllData = async function(){
     if(useSupabase && sbClient){
       // المستخدمون
       try{
-        var ur = await sbFetchAll('csims_users','id',true);
+        var ur = await _csFetchUsers();
         if(!ur.error && ur.data && ur.data.length > 0){
           USERS = ur.data.map(dbToUser);
           localStorage.setItem('csims_users', JSON.stringify(USERS));
@@ -6807,7 +7014,7 @@ window.refreshAllData = async function(){
       try{
         var rr = await sbFetchAll('csims_records','created_at',false);
         if(!rr.error && rr.data){
-          records = rr.data.map(dbToRec);
+          records = _csF(window._csAllRec = rr.data.map(dbToRec));
           _lsCacheSet('csims_r', records);
         }
       }catch(e){}
@@ -6815,7 +7022,7 @@ window.refreshAllData = async function(){
       try{
         var tr = await sbFetchAll('csims_transfers','created_at',false);
         if(!tr.error && tr.data){
-          transfers = tr.data.map(dbToTr);
+          transfers = _csF(window._csAllTr = tr.data.map(dbToTr));
           _lsCacheSet('csims_t', transfers);
         }
       }catch(e){}
@@ -6837,7 +7044,7 @@ window.refreshAllData = async function(){
               txt: e.txt||'', type: e.type||'info',
               time: d.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:true}),
               date: d.toLocaleDateString('en-GB',{year:'numeric',month:'2-digit',day:'2-digit'}),
-              ts: d.getTime(), user: e.user_name||'—'
+              ts: d.getTime(), user: e.user_name||'—', loc: (Object.prototype.hasOwnProperty.call(e,'location') ? (window._csActLocCol = true, e.location || null) : null)
             };
           });
           localStorage.setItem('csims_actlog', JSON.stringify(_actLog));
@@ -6934,11 +7141,11 @@ async function syncPendingRecords(){
     for(var _pi=0;_pi<_pp.length;_pi++){ await sbUpsertRec(_pp[_pi]); }
   }catch(e){}
 }
-async function sbDelRec(id){if(!useSupabase)return;try{await sbClient.from('csims_records').delete().eq('id',id);}catch(e){}}
+async function sbDelRec(id){ try{ if(window._csAllRec) window._csAllRec = window._csAllRec.filter(function(x){ return x.id !== id; }); }catch(e){}if(!useSupabase)return;try{await sbClient.from('csims_records').delete().eq('id',id);}catch(e){}}
 async function sbUpsertTr(t){if(!useSupabase)return;try{await sbClient.from('csims_transfers').upsert(trToDb(t));}catch(e){}}
-async function sbDelTr(id){if(!useSupabase)return;try{await sbClient.from('csims_transfers').delete().eq('id',id);}catch(e){}}
-async function sbUpsertUser(u){if(!useSupabase)return;try{await sbClient.from('csims_users').upsert(userToDb(u));}catch(e){}}
-async function sbDelUser(id){if(!useSupabase)return;try{await sbClient.from('csims_users').delete().eq('id',id);}catch(e){}}
+async function sbDelTr(id){ try{ if(window._csAllTr) window._csAllTr = window._csAllTr.filter(function(x){ return x.id !== id; }); }catch(e){}if(!useSupabase)return;try{await sbClient.from('csims_transfers').delete().eq('id',id);}catch(e){}}
+async function sbUpsertUser(u){ /* 🔒 أُلغيت الكتابة المباشرة — استخدم csims_user_save */ }
+async function sbDelUser(id){ /* 🔒 أُلغي — استخدم csims_user_delete */ }
 
 // ═══════════════════════════════════════════════════════
 // CUSTOMS DECLARATIONS — مزامنة بيانات الترسيم مع Supabase
@@ -7324,42 +7531,25 @@ window.doResetPassword = async function(){
   // جلب أحدث المستخدمين من Supabase إن أمكن
   if(useSupabase && sbClient){
     try{
-      var ur = await sbFetchAll('csims_users','id',true);
+      var ur = await _csFetchUsers();
       if(!ur.error && ur.data && ur.data.length > 0){
         USERS = ur.data.map(dbToUser);
       }
     }catch(e){}
   }
 
-  // التحقق من اسم المستخدم وكلمة المرور القديمة
-  var found = USERS.find(function(x){
-    return x.username.toLowerCase() === username.toLowerCase() && x.password === oldPass;
-  });
-
-  if(!found){
-    showResetMsg('<i class="zi zi-x-circle"></i> اسم المستخدم أو كلمة المرور الحالية غير صحيحة', 'error');
-    btn.disabled = false; btn.textContent = '<i class="zi zi-check-circle"></i> تأكيد التغيير'; return;
-  }
-
   if(newPass === oldPass){
     showResetMsg('<i class="zi zi-alert"></i> كلمة المرور الجديدة مطابقة للقديمة، الرجاء اختيار كلمة مرور مختلفة', 'error');
-    btn.disabled = false; btn.textContent = '<i class="zi zi-check-circle"></i> تأكيد التغيير'; return;
+    btn.disabled = false; btn.textContent = 'تأكيد التغيير'; return;
   }
-
-  // تحديث في Supabase
-  var sbOk = false;
-  if(useSupabase && sbClient){
-    try{
-      var res = await sbClient.from('csims_users').update({password: newPass}).eq('id', found.id);
-      if(!res.error) sbOk = true;
-    }catch(e){ sbOk = false; }
+  // 🔒 التحقق والتغيير يتمّان في الخادم (كلمة المرور مشفّرة ولا تُرسل للأجهزة)
+  var _cp = null;
+  try{ _cp = await sbClient.rpc('csims_change_password', {p_username: username, p_old: oldPass, p_new: newPass}); }catch(e){ _cp = {error:e}; }
+  if(!_cp || _cp.error || !_cp.data || !_cp.data.ok){
+    var _why = (_cp && _cp.error) ? (_csRpcMissing(_cp.error) ? 'يلزم تحديث قاعدة البيانات (csims_security_1_auth.sql)' : 'تعذّر الاتصال بالخادم') : 'اسم المستخدم أو كلمة المرور الحالية غير صحيحة';
+    showResetMsg('<i class="zi zi-x-circle"></i> '+_why, 'error');
+    btn.disabled = false; btn.textContent = 'تأكيد التغيير'; return;
   }
-
-  // تحديث محلي دائماً
-  var idx = USERS.findIndex(function(x){ return x.id === found.id; });
-  if(idx >= 0) USERS[idx].password = newPass;
-  localStorage.setItem('csims_users', JSON.stringify(USERS));
-
   var msgSuffix = '';
   showResetMsg('<i class="zi zi-check-circle"></i> تم تغيير كلمة المرور بنجاح', 'success');
   btn.disabled = false; btn.textContent = '<i class="zi zi-check-circle"></i> تأكيد التغيير';
@@ -7372,39 +7562,49 @@ window.doLogin = async function(){
   var u = document.getElementById('l-user').value.trim();
   var p = document.getElementById('l-pass').value.trim();
   var remember = document.getElementById('l-remember') ? document.getElementById('l-remember').checked : false;
-  // جلب أحدث المستخدمين من Supabase قبل التحقق
-  // (نحاول حتى لو لم يكتمل sbInit بعد، طالما العميل جاهز)
-  if(sbClient){
-    try{
-      var ur = await sbFetchAll('csims_users','id',true);
-      if(!ur.error && ur.data && ur.data.length > 0){
-        USERS = ur.data.map(dbToUser);
-        localStorage.setItem('csims_users', JSON.stringify(USERS));
-      }
-    }catch(e){}
-  }
-  // لا يوجد أي مستخدم مُحمَّل (تعذّر الاتصال بقاعدة البيانات ولا توجد نسخة محلية)
-  if(!USERS || USERS.length === 0){
-    var errEl0 = document.getElementById('login-err');
-    if(errEl0){
-      errEl0.textContent = 'تعذّر تحميل بيانات المستخدمين من الخادم. تحقّق من الاتصال بالإنترنت ثم أعد المحاولة.';
-      errEl0.style.display = 'block';
-    }
+  var errEl = document.getElementById('login-err');
+  function _lerr(m){ if(errEl){ errEl.textContent = m; errEl.style.display='block'; } }
+  if(!u || !p){ _lerr('يرجى إدخال اسم المستخدم وكلمة المرور'); return; }
+  // انتظار جاهزية الاتصال
+  var _w=0; while(!sbClient && _w < 8000){ await new Promise(function(r){ setTimeout(r,200); }); _w+=200; }
+  if(!sbClient){ _lerr('تعذّر الاتصال بالخادم. تحقّق من الإنترنت ثم أعد المحاولة.'); return; }
+  // 🔒 التحقق من كلمة المرور يتم في الخادم فقط
+  var lr = null;
+  try{ lr = await sbClient.rpc('csims_login', {p_username: u, p_password: p, p_remember: !!remember}); }catch(e){ lr = {error:e}; }
+  if(!lr || lr.error){
+    _lerr(lr && _csRpcMissing(lr.error) ? 'يلزم تحديث قاعدة البيانات: شغّل ملف csims_security_1_auth.sql في Supabase.' : 'تعذّر الاتصال بالخادم. تحقّق من الإنترنت ثم أعد المحاولة.');
     return;
   }
-  var found = USERS.find(function(x){ return x.username.toLowerCase()===u.toLowerCase() && x.password===p; });
-  if(!found){
-    var errEl = document.getElementById('login-err');
-    if(errEl){ errEl.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة'; errEl.style.display='block'; }
+  var d = lr.data || {};
+  if(!d.ok){
+    _lerr(d.reason === 'locked' ? ('تم إيقاف الدخول مؤقتاً بسبب محاولات خاطئة متكررة. حاول بعد '+(d.minutes||15)+' دقيقة.') : 'اسم المستخدم أو كلمة المرور غير صحيحة');
     return;
   }
-  // حفظ أو مسح بيانات "تذكرني" — الاسم وكلمة المرور (بناءً على طلب المستخدم)
+  _csSetToken(d.token);
+  var found = dbToUser(d.user);
+  // تحميل المستخدمين والبيانات بصلاحيات الجلسة الجديدة
+  try{
+    var ur = await _csFetchUsers();
+    if(!ur.error && ur.data && ur.data.length){ USERS = ur.data.map(dbToUser); saveUsers(); }
+  }catch(e){}
+  found = USERS.find(function(x){ return String(x.id)===String(found.id); }) || found;
+  try{ document.getElementById('l-pass').value=''; }catch(e){}
+  // «تذكرني»: اسم المستخدم فقط (لا تُحفظ كلمة المرور على الجهاز)
   if(remember){
-    localStorage.setItem('csims_remember', JSON.stringify({username:u, password:p}));
+    localStorage.setItem('csims_remember', JSON.stringify({username:u}));
   } else {
     localStorage.removeItem('csims_remember');
   }
   currentUser = found;
+  // الموقع الافتراضي عند الدخول: kmonthiry ← صالة 4، المدير العام ومدير التفتيش (ومدير النظام) ← جميع المواقع
+  try{
+    if(_csUserLoc(found) === 'all'){
+      var _defLoc = String(found.username||'').toLowerCase() === 'kmonthiry' ? 'north' : 'all';
+      localStorage.setItem('csims_view_loc', _defLoc);
+      // البيانات الحالية في الذاكرة قد تكون مفلترة لموقع سابق → تُعاد من النسخة الكاملة
+      if(window._csAllRec && window._csAllTr){ records = window._csAllRec.slice(); transfers = window._csAllTr.slice(); window._csLastLoc = undefined; }
+    }
+  }catch(e){}
   localStorage.setItem('csims_session', JSON.stringify({id:found.id, username:found.username, name:found.name, role:found.role}));
   document.getElementById('login-screen').style.display='none';
   document.getElementById('user-info').style.display='flex';
@@ -7422,16 +7622,20 @@ window.doLogin = async function(){
   if(typeof checkSignatureReminder==='function') checkSignatureReminder();
   if(typeof _openFromUrlAfterLogin==='function') _openFromUrlAfterLogin();
   if(typeof _pushSyncOnLogin==='function') _pushSyncOnLogin();
+  // إعادة تحميل البيانات برمز الجلسة (بعد جاهزية الاتصال)
+  (async function(){ var _w=0; while(!useSupabase && _w<15000){ await new Promise(function(r){ setTimeout(r,300); }); _w+=300; } if(typeof refreshAllData==='function'){ try{ await refreshAllData(); renderDash(); }catch(e){} } })();
 }
 window.doLogout = function(){
   uiConfirm('zi-unlock','تسجيل الخروج','هل تريد الخروج من النظام الآن؟','خروج',function(){ _doLogoutConfirmed(); },'linear-gradient(135deg,var(--pr),#083558)');
 }
 
 function _doLogoutConfirmed(){
+  try{ var _lb=document.getElementById('cs-loc-bar'); if(_lb) _lb.style.display='none'; }catch(e){}
   if(typeof _pushUnlinkOnLogout==='function') _pushUnlinkOnLogout();
   if(currentUser) addLog('تسجيل خروج: '+currentUser.name,'logout');
   currentUser = null;
   localStorage.removeItem('csims_session');
+  try{ if(sbClient && window._csToken){ sbClient.rpc('csims_logout').then(function(){ _csSetToken(''); }, function(){ _csSetToken(''); }); } else _csSetToken(''); }catch(e){ _csSetToken(''); }
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('user-info').style.display='none';
   document.getElementById('logout-btn').style.display='none';
@@ -7443,12 +7647,76 @@ function _doLogoutConfirmed(){
 }
 
 // شاشة المستخدمين: kmonthiry و balabbass + مدير النظام والمدير العام ومدير التفتيش
+// ═══ رئيس قسم الصالة: يدير مستخدمي موقعه فقط، ويمنح صلاحيتي «مشرف وردية» و«موظف محجوزات» فقط ═══
+// من يدير مستخدمي موقعه فقط، وما يستطيع منحه من صلاحيات
+var CS_SCOPED_GRANT = { dept_head: ['shift_sup','custody'], shift_sup: ['custody'] };
+var CS_DEPT_GRANTABLE = CS_SCOPED_GRANT.dept_head;
+function _csGrantable(){ return (currentUser && CS_SCOPED_GRANT[currentUser.role]) || []; }
+function _csIsDeptHead(){ return !!(currentUser && CS_SCOPED_GRANT[currentUser.role]); }   // رئيس قسم أو مشرف وردية
+function _csCanManageUser(u){
+  if(!currentUser || !u) return false;
+  if(u.id === currentUser.id) return false;
+  if(_isFullRole(currentUser.role) && currentUser.role !== 'dept_head') return u.username.toLowerCase() !== 'kmonthiry';
+  if(CS_SCOPED_GRANT[currentUser.role]){
+    var ok = _csUserLoc(u) === _csUserLoc(currentUser) && _csGrantable().indexOf(u.role) > -1;
+    // مشرف الوردية: موظفو المحجوزات الذين أضافهم هو فقط
+    if(ok && currentUser.role === 'shift_sup') ok = String(u.createdBy || '') === String(currentUser.id);
+    return ok;
+  }
+  return false;
+}
+function _csRoleBadgeU(u){
+  if(u && u.role === 'dept_head'){
+    return '<span class="role-badge role-admin">رئيس قسم '+esc(_csLocLabel(_csUserLoc(u)))+'</span>';
+  }
+  return _roleBadge(u && u.role);
+}
+// قائمة الصلاحيات في نموذج المستخدم حسب من يُدخل البيانات
+function _csSyncRoleOptions(target){
+  var sel = document.getElementById('u-role'); if(!sel || !currentUser) return;
+  var dept = !!CS_SCOPED_GRANT[currentUser.role];
+  var editingSelf = target && target.id === currentUser.id;
+  Array.prototype.forEach.call(sel.options, function(o){
+    var ok;
+    if(dept) ok = editingSelf ? (o.value === currentUser.role) : (_csGrantable().indexOf(o.value) > -1);
+    else ok = (o.value !== 'admin') || currentUser.role === 'admin';
+    o.hidden = !ok; o.disabled = !ok;
+  });
+  sel.disabled = !!editingSelf && dept;
+  if(sel.selectedOptions[0] && sel.selectedOptions[0].disabled){ var f = Array.prototype.find.call(sel.options, function(o){ return !o.disabled; }); if(f) sel.value = f.value; }
+  var loc = document.getElementById('u-loc');
+  if(loc){
+    if(dept){ loc.value = _csUserLoc(currentUser); loc.disabled = true; loc.title = 'رئيس القسم يضيف مستخدمين لموقعه فقط'; }
+    else { loc.disabled = false; loc.title = ''; }
+  }
+  // خانة الموقع التشغيلي للمدير العام ومدير التفتيش ومدير النظام فقط — رئيس القسم يُضاف مستخدموه لموقعه تلقائياً
+  var lw = document.getElementById('u-loc-wrap'); if(lw) lw.style.display = dept ? 'none' : '';
+  try{ _csSyncUserLocField(); }catch(e){}
+}
+// الحساب المحذوف: يبقى في قاعدة البيانات (الاسم والرقم الوظيفي والتوقيع) حتى تبقى سجلاته وتواقيعه مرتبطة باسمه
+function _csUserDeleted(u){ return !!(u && u.deletedAt); }
+// حساب «مدير النظام» لا يظهر إلا لمدير النظام نفسه
+function _csHiddenAdmin(u){
+  if(!u) return false;
+  var isAdm = u.role === 'admin' || String(u.username||'').toLowerCase() === 'kmonthiry';
+  if(!isAdm) return false;
+  return !(typeof currentUser !== 'undefined' && currentUser && (currentUser.role === 'admin' || currentUser.id === u.id));
+}
 function _canSeeUsersPage(u){
   if(!u) return false;
   var un = String(u.username||'').toLowerCase();
-  return ['kmonthiry','balabbass'].indexOf(un) > -1 || u.role === 'admin' || u.role === 'gm' || u.role === 'inspector_mgr';
+  return ['kmonthiry','balabbass'].indexOf(un) > -1 || u.role === 'admin' || u.role === 'gm' || u.role === 'inspector_mgr' || u.role === 'dept_head' || u.role === 'shift_sup';
 }
 function applyRolePermissions(role){
+  // حساب محذوف وهو ما زال مسجّلاً الدخول على جهاز ما → إنهاء الجلسة
+  try{
+    var _me = currentUser && USERS.find(function(x){ return x.id === currentUser.id; });
+    if(_me && _csUserDeleted(_me)){
+      setTimeout(function(){ try{ _doLogoutConfirmed(); }catch(e){} uiAlert('zi-lock','تم إيقاف الحساب','تم حذف هذا الحساب. للاستفسار راجع رئيس القسم أو مدير النظام.'); }, 0);
+      return;
+    }
+  }catch(e){}
+  try{ _csApplyLoc(); }catch(e){ console.warn('loc',e); }
   var tabUsers  = document.getElementById('tab-users');
   var tabActLog = document.getElementById('tab-actlog');
   var uname = (currentUser && currentUser.username) ? currentUser.username.toLowerCase() : '';
@@ -7505,13 +7773,35 @@ function renderUsers(){
   var roleText=_csRoleMap();
   var html='', cardsHtml='';
   try{ _syncUserPassEye(); }catch(e){}
-  try{ var _ao=document.querySelector('#u-role option[value="admin"]'); if(_ao){ var _isAdm=!!(currentUser&&currentUser.role==='admin'); _ao.hidden=!_isAdm; _ao.disabled=!_isAdm; } }catch(e){}
-  USERS.forEach(function(u){
+  try{ var _eu = editingUserId ? USERS.find(function(x){ return x.id===editingUserId; }) : null; if(editingUserId && (!_eu || (_eu.id!==currentUser.id && !_csCanManageUser(_eu)))){ resetUserForm(); _eu = null; } _csSyncRoleOptions(_eu); }catch(e){}
+  var _list = USERS.filter(function(u){ return !_csUserDeleted(u) && !_csHiddenAdmin(u); });
+  if(_csIsDeptHead()){ _list = _list.filter(function(u){ return u.id === currentUser.id || _csCanManageUser(u); }); }
+  // الفرز والبحث — للمدير العام ومدير التفتيش ومدير النظام
+  var _ufBar = document.getElementById('users-filter-bar');
+  var _ufOn = !!(currentUser && _csIsAllLocRole(currentUser.role));
+  var _ufTotal = _list.length;
+  if(_ufBar) _ufBar.style.display = _ufOn ? 'flex' : 'none';
+  try{ var _ao2 = document.querySelector('#uf-role option[value="admin"]'); if(_ao2){ var _ia = currentUser && currentUser.role === 'admin'; _ao2.hidden = !_ia; _ao2.disabled = !_ia; } }catch(e){}
+  if(_ufOn){
+    var _q = ((document.getElementById('uf-q')||{}).value || '').trim().toLowerCase();
+    var _fl = (document.getElementById('uf-loc')||{}).value || '';
+    var _fr = (document.getElementById('uf-role')||{}).value || '';
+    _list = _list.filter(function(u){
+      if(_fl && _csUserLoc(u) !== _fl) return false;
+      if(_fr && u.role !== _fr) return false;
+      if(_q){
+        var hay = [u.name, u.username, u.empNo, u.phone, u.email].map(function(x){ return String(x||'').toLowerCase(); }).join(' ');
+        if(hay.indexOf(_q) < 0) return false;
+      }
+      return true;
+    });
+  }
+  try{ var _uc = document.getElementById('users-count'); if(_uc) _uc.textContent = _ufOn && _list.length !== _ufTotal ? '('+_list.length+' من '+_ufTotal+')' : '('+_list.length+')'; }catch(e){}
+  _list.forEach(function(u){
     var isMe         = currentUser && currentUser.id===u.id;
-    var isAdmin      = currentUser && _isFullRole(currentUser.role);
     var isProtected  = u.username.toLowerCase()==='kmonthiry';
-    var canEdit = isMe || (isAdmin && !isProtected);
-    var canDel  = isAdmin && !isMe && !isProtected;
+    var canEdit = isMe || _csCanManageUser(u);
+    var canDel  = _csCanManageUser(u);
     var editBtn = canEdit
       ? '<button class="btn bsm" style="background:#e0f0ff;color:#0e2547;border:1px solid #b3d4f5;" onclick="editUser('+u.id+')"><i class="zi zi-edit"></i> تعديل</button>'
       : '';
@@ -7521,8 +7811,8 @@ function renderUsers(){
     // صف الجدول
     html += '<tr>' +
       '<td><strong>'+esc(u.username)+'</strong>'+(isMe?' <span style="font-size:10px;background:#e5b46e;color:#fff;border-radius:10px;padding:1px 7px;">أنت</span>':'')+(isProtected&&!isMe?' <span style="font-size:10px;background:#dc2626;color:#fff;border-radius:10px;padding:1px 7px;"><i class="zi zi-lock"></i> محمي</span>':'')+' </td>' +
-      '<td>'+esc(u.name)+(u.empNo?'<div style="font-size:11px;color:#64748b;margin-top:2px;">رقم وظيفي: <span dir="ltr">'+esc(u.empNo)+'</span></div>':'<div style="font-size:11px;color:#dc2626;margin-top:2px;">بدون رقم وظيفي</div>')+'</td>' +
-      '<td>'+(roleLabels[u.role]||u.role)+'</td>' +
+      '<td>'+esc(u.name)+(u.empNo?'<div style="font-size:11px;color:#64748b;margin-top:2px;">رقم وظيفي: <span dir="ltr">'+esc(u.empNo)+'</span></div>':'')+'<div style="font-size:11px;color:#0e2547;margin-top:2px;font-weight:700;">'+CS_PIN+_csLocLabel(_csUserLoc(u))+'</div>'+'</td>' +
+      '<td>'+_csRoleBadgeU(u)+'</td>' +
       '<td style="direction:ltr;text-align:right;">'+(u.phone ? '<span style="font-size:12px;"><i class="zi zi-receipt"></i> '+esc(u.phone)+'</span>' : '<span style="color:#ccc;">—</span>')+'</td>' +
       '<td style="direction:ltr;text-align:right;">'+(u.email ? '<span style="font-size:12px;"><i class="zi zi-receipt"></i> '+esc(u.email)+'</span>' : '<span style="color:#ccc;">—</span>')+'</td>' +
       '<td>'+(canEdit?'<button class="btn bsm" style="background:#e0f0ff;color:#0e2547;border:1px solid #b3d4f5;" onclick="editUser('+u.id+')"><i class="zi zi-edit"></i></button>':'<span style="color:#ccc;">—</span>')+'</td>' +
@@ -7543,7 +7833,7 @@ function renderUsers(){
               '</div>' +
             '</div>' +
           '</div>' +
-          (roleLabels[u.role]||('<span class="role-badge">'+esc(u.role)+'</span>')) +
+          (_csRoleBadgeU(u)||('<span class="role-badge">'+esc(u.role)+'</span>')) +
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;font-size:12px;">' +
           '<div style="background:#f8fafc;border-radius:8px;padding:7px 10px;">' +
@@ -7563,9 +7853,9 @@ function renderUsers(){
         : '') +
       '</div>';
   });
-  document.getElementById('users-body').innerHTML = html || '<tr><td colspan="7" style="text-align:center;padding:20px;color:#999;">لم يتم إضافة أي مستخدمين بعد</td></tr>';
+  document.getElementById('users-body').innerHTML = html || (_ufOn && _ufTotal ? '<tr><td colspan="7" style="text-align:center;padding:20px;color:#999;">لا توجد نتائج مطابقة للفرز أو البحث</td></tr>' : '') || '<tr><td colspan="7" style="text-align:center;padding:20px;color:#999;">لم يتم إضافة أي مستخدمين بعد</td></tr>';
   var cardsEl = document.getElementById('users-cards');
-  if(cardsEl) cardsEl.innerHTML = cardsHtml || '<div style="text-align:center;padding:30px;color:#999;">لم يتم إضافة أي مستخدمين بعد</div>';
+  if(cardsEl) cardsEl.innerHTML = cardsHtml || (_ufOn && _ufTotal ? '<div style="text-align:center;padding:30px;color:#999;">لا توجد نتائج مطابقة للفرز أو البحث</div>' : '') || '<div style="text-align:center;padding:30px;color:#999;">لم يتم إضافة أي مستخدمين بعد</div>';
 }
 
 window.saveUser = function(){
@@ -7575,35 +7865,49 @@ window.saveUser = function(){
   var role     = document.getElementById('u-role').value;
   var phone    = document.getElementById('u-phone').value.trim();
   var email    = document.getElementById('u-email').value.trim();
+  var uLoc     = (document.getElementById('u-loc')||{}).value || 'north';
   var empNo    = (document.getElementById('u-empno').value||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).trim();
   if(empNo && !window._csUserEmpCols){ uiAlert('zi-alert','يلزم تحديث قاعدة البيانات','شغّل ملف csims_kpi_productivity.sql في Supabase أولاً، ثم حدّث الصفحة وأعد المحاولة.'); return; }
   if(empNo){
-    var _dupEmp = USERS.find(function(x){ return x.empNo===empNo && x.id!==editingUserId; });
+    var _dupEmp = USERS.find(function(x){ return !_csUserDeleted(x) && x.empNo===empNo && x.id!==editingUserId; });
     if(_dupEmp){ uiAlert('zi-alert','رقم وظيفي مكرر','الرقم الوظيفي مسجّل للمستخدم: '+_dupEmp.name); return; }
   }
   if(role==='admin' && !(currentUser && currentUser.role==='admin')){ uiAlert('zi-lock','غير مسموح','صلاحية «مدير النظام» يمنحها مدير النظام فقط'); return; }
+  if(_csIsDeptHead()){
+    if(editingUserId === currentUser.id){ role = currentUser.role; uLoc = _csUserLoc(currentUser); }
+    else {
+      if(currentUser.role === 'shift_sup' && !editingUserId && useSupabase && !window._csUserCreatorCol){ uiAlert('zi-alert','يلزم تحديث قاعدة البيانات','لإضافة موظفين من حساب مشرف الوردية شغّل ملف csims_users_creator.sql في Supabase أولاً.'); return; }
+      if(_csGrantable().indexOf(role) < 0){ uiAlert('zi-lock','غير مسموح', currentUser.role==='shift_sup' ? 'مشرف الوردية يضيف «موظف محجوزات» فقط' : 'رئيس القسم يمنح صلاحية «مشرف وردية» أو «موظف محجوزات» فقط'); return; }
+      uLoc = _csUserLoc(currentUser);
+      if(editingUserId){ var _t = USERS.find(function(x){ return x.id===editingUserId; }); if(!_csCanManageUser(_t)){ uiAlert('zi-lock','غير مسموح','لا يمكنك تعديل مستخدم من خارج موقعك أو بصلاحية أعلى'); return; } }
+    }
+  }
   if(!username){ uiAlert('zi-alert','حقل إلزامي','يرجى إدخال اسم المستخدم'); return; }
   if(!name)    { uiAlert('zi-alert','حقل إلزامي','يرجى إدخال الاسم الكامل'); return; }
-  if(editingUserId){
-    USERS.forEach(function(u){
-      if(u.id===editingUserId){
-        u.username=username; u.name=name; u.role=role;
-        u.phone=phone; u.email=email;
-        u.empNo=empNo;
-        if(pass) u.password=pass;
-      }
-    });
-    addLog('تم تعديل المستخدم: '+username);
-  } else {
+  if(!editingUserId){
     if(!pass){ uiAlert('zi-key','حقل إلزامي','يرجى إدخال كلمة المرور'); return; }
-    var exists = USERS.find(function(u){ return u.username===username; });
+    var exists = USERS.find(function(u){ return !_csUserDeleted(u) && u.username.toLowerCase()===username.toLowerCase(); });
     if(exists){ uiAlert('zi-alert','مستخدم موجود','اسم المستخدم مستخدم مسبقاً، يرجى اختيار اسم آخر'); return; }
-    USERS.push({id:Date.now(), username:username, name:name, password:pass, role:role, phone:phone, email:email, empNo:empNo});
-    addLog('تم إضافة مستخدم جديد: '+username);
   }
-  saveUsers();
-  resetUserForm();
-  renderUsers();
+  var _payload = {id: editingUserId || Date.now(), username: username, name: name, role: role, phone: phone, email: email, emp_no: empNo, location: (_csIsAllLocRole(role) ? 'all' : uLoc)};
+  if(!editingUserId) delete _payload.id;
+  var _wasEdit = !!editingUserId;
+  (async function(){
+    var r = null;
+    try{ r = await sbClient.rpc('csims_user_save', {p_user: _payload, p_password: pass || null}); }catch(e){ r = {error:e}; }
+    if(!r || r.error){ uiAlert('zi-alert','تعذّر الحفظ', (r && _csRpcMissing(r.error)) ? 'شغّل ملف csims_security_1_auth.sql في Supabase أولاً.' : 'تعذّر الاتصال بالخادم، أعد المحاولة.'); return; }
+    var d = r.data || {};
+    if(!d.ok){
+      var msgs = {denied:'ليس لديك صلاحية لهذا الإجراء', username_taken:'اسم المستخدم مستخدم مسبقاً', required:'يرجى تعبئة الحقول الإلزامية', password_required:'يرجى إدخال كلمة المرور', auth:'انتهت الجلسة — سجّل الدخول مرة أخرى'};
+      uiAlert('zi-lock','لم يتم الحفظ', msgs[d.reason] || 'تعذّر الحفظ'); return;
+    }
+    addLog((_wasEdit ? 'تم تعديل المستخدم: ' : 'تم إضافة مستخدم جديد: ')+username);
+    var ur = await _csFetchUsers();
+    if(!ur.error && ur.data){ USERS = ur.data.map(dbToUser); saveUsers(); }
+    if(currentUser){ var me = USERS.find(function(x){ return String(x.id)===String(currentUser.id); }); if(me) currentUser = Object.assign(currentUser, me); }
+    resetUserForm();
+    renderUsers();
+  })();
 }
 
 window.editUser = function(id){
@@ -7614,8 +7918,8 @@ window.editUser = function(id){
     uiAlert('zi-lock','محمي','هذا الحساب محمي ولا يمكن تعديله إلا من صاحبه');
     return;
   }
-  if(!isAdmin && !isMe){
-    uiAlert('zi-x-circle','غير مصرح','ليس لديك صلاحية تعديل بيانات مستخدم آخر');
+  if(!isMe && !_csCanManageUser(target)){
+    uiAlert('zi-x-circle','غير مصرح','ليس لديك صلاحية تعديل بيانات هذا المستخدم');
     return;
   }
   var u=USERS.find(function(x){return x.id===id;});
@@ -7628,14 +7932,18 @@ window.editUser = function(id){
   document.getElementById('u-phone').value=u.phone||'';
   document.getElementById('u-email').value=u.email||'';
   document.getElementById('u-empno').value=u.empNo||'';
+  try{ var _ul0=_csUserLoc(u); document.getElementById('u-loc').value = (_ul0 && _ul0!=='all') ? _ul0 : 'north'; _csSyncUserLocField(); }catch(e){}
+  try{ _csSyncRoleOptions(u); document.getElementById('u-role').value = u.role; }catch(e){}
   document.getElementById('u-form-title').innerHTML='<i class="zi zi-edit"></i> تعديل بيانات المستخدم';
   document.getElementById('u-pass').placeholder='اتركها فارغة إذا لم تُرِد تغيير كلمة المرور';
+  try{ document.getElementById('u-pass-req').style.display='none'; document.getElementById('u-pass-opt').style.display=''; }catch(e){}
   document.getElementById('u-pass').type='password'; _syncUserPassEye();
 }
 
 window.deleteUser = function(id){
-  if(!currentUser || !_isFullRole(currentUser.role)){
-    uiAlert('zi-x-circle','غير مصرح','ليس لديك صلاحية حذف المستخدمين');
+  if(!currentUser || !_csCanManageUser(USERS.find(function(x){return x.id===id;}))){
+    if(currentUser && currentUser.id === id){ uiAlert('zi-alert','تنبيه','لا يمكنك حذف حسابك الخاص'); return; }
+    uiAlert('zi-x-circle','غير مصرح','ليس لديك صلاحية حذف هذا المستخدم');
     return;
   }
   if(currentUser.id === id){
@@ -7649,23 +7957,37 @@ window.deleteUser = function(id){
   }
   var u=USERS.find(function(x){return x.id===id;});
   if(!u) return;
-  uiConfirm('zi-user','حذف المستخدم','هل أنت متأكد من حذف المستخدم: '+u.name+'؟','حذف',function(){ _deleteUserConfirmed(u); });
+  uiConfirm('zi-user','حذف المستخدم','سيُحذف حساب «'+u.name+'» ولن يتمكن من الدخول.\nستبقى سجلاته وتواقيعه في المحاضر محفوظة ومرتبطة باسمه.','حذف',function(){ _deleteUserConfirmed(u); });
 }
 
 function _deleteUserConfirmed(u){
-  USERS=USERS.filter(function(x){return x.id!==u.id;});
-  if(useSupabase) sbDelUser(u.id);
-  saveUsers();
-  addLog('تم حذف المستخدم: '+u.username);
-  renderUsers();
+  // حذف «ناعم»: يُخفى الحساب ويُمنع من الدخول، ويبقى اسمه وتوقيعه ورقمه الوظيفي مرتبطاً بسجلاته
+  if(useSupabase && !window._csUserDelCol){
+    uiAlert('zi-alert','يلزم تحديث قاعدة البيانات','لحذف المستخدم مع الإبقاء على سجلاته وتواقيعه مرتبطة باسمه، شغّل ملف csims_users_softdelete.sql في Supabase أولاً.');
+    return;
+  }
+  var orig = u.username;
+  (async function(){
+    var r = null;
+    try{ r = await sbClient.rpc('csims_user_delete', {p_id: u.id}); }catch(e){ r = {error:e}; }
+    if(!r || r.error || !r.data || !r.data.ok){ uiAlert('zi-lock','لم يتم الحذف', (r && r.data && r.data.reason==='denied') ? 'ليس لديك صلاحية حذف هذا المستخدم' : 'تعذّر الحذف، أعد المحاولة'); return; }
+    addLog('تم حذف المستخدم: '+orig+' (السجلات والتواقيع محفوظة باسمه)');
+    var ur = await _csFetchUsers();
+    if(!ur.error && ur.data){ USERS = ur.data.map(dbToUser); saveUsers(); }
+    renderUsers();
+  if(typeof showSuccess==='function') showSuccess('zi-check-circle','تم حذف المستخدم', [['الاسم', esc(u.name)], ['السجلات والتواقيع', 'محفوظة ومرتبطة باسمه']]);
+  })();
 }
 
 window.resetUserForm = function(){
   editingUserId=null;
   ['u-username','u-name','u-pass','u-phone','u-email','u-empno'].forEach(function(id){ document.getElementById(id).value=''; });
+  try{ document.getElementById('u-loc').value = (_csLoc() && _csLoc()!=='all') ? _csLoc() : 'north'; _csSyncUserLocField(); }catch(e){}
   document.getElementById('u-role').value='custody';
+  try{ _csSyncRoleOptions(null); }catch(e){}
   document.getElementById('u-form-title').innerHTML='<i class="zi zi-plus"></i> إضافة مستخدم جديد';
   document.getElementById('u-pass').placeholder='كلمة المرور';
+  try{ document.getElementById('u-pass-req').style.display=''; document.getElementById('u-pass-opt').style.display='none'; }catch(e){}
   document.getElementById('u-pass').type='password'; _syncUserPassEye();
 }
 
@@ -8814,7 +9136,7 @@ var _rxpCurrentTransfer = null;
 
 // تعبئة قوائم المستخدمين المنسدلة
 function _rxpFillUserSelects(){
-  var users = (typeof USERS !== 'undefined' && Array.isArray(USERS)) ? USERS : [];
+  var users = _csLocUsers((typeof _rxpCurrentTransfer !== 'undefined' && _rxpCurrentTransfer && _rxpCurrentTransfer.location) || null);
   // مشرف الوردية: يبقى <select> كما هو
   var selOpts = '<option value="">— اختر —</option>' +
     users.map(function(u){ return '<option value="'+esc(u.name)+'">'+esc(u.name)+'</option>'; }).join('');
@@ -8971,7 +9293,7 @@ window.openReexportPrint = function(transferId){
   _rxpFillUserSelects();
 
   // القيم الافتراضية المستخرجة تلقائياً
-  document.getElementById('rxp-section').value = 'الركاب بصالة 4';
+  document.getElementById('rxp-section').value = _csSectionFor(t && t.location);
   // التاريخ واليوم: تاريخ الطباعة (اليوم الحالي)
   var _now = new Date();
   var _todayISO = _now.getFullYear() + '-' + String(_now.getMonth()+1).padStart(2,'0') + '-' + String(_now.getDate()).padStart(2,'0');
@@ -9041,7 +9363,7 @@ window.openReexportPrint = function(transferId){
   var _pBtn = document.getElementById('rxp-print-btn');
   if(_savedMeta){
     var _sv = function(id,val){ var el=document.getElementById(id); if(el && val!=null && val!=='') el.value = val; };
-    _sv('rxp-section', _savedMeta.section);
+    _sv('rxp-section', _savedMeta.section); try{ _csLockSections(); }catch(e){}
     _sv('rxp-day', _savedMeta.day);
     _sv('rxp-time', _savedMeta.time);
     _sv('rxp-owner', _savedMeta.owner);
@@ -9562,7 +9884,7 @@ window.renderReferrals = function(){
       var _typeDisplay = _ts.display;
       html += '<tr>' +
         '<td style="font-size:11.5px;"><span style="display:inline-block;padding:3px 8px;background:'+_typeBg+';color:'+_typeColor+';border:1px solid '+_typeBorder+';border-radius:6px;font-weight:700;">'+esc(_typeDisplay)+'</span></td>' +
-        '<td style="font-weight:700;color:#0e2547;">'+esc(r.name||'—')+'</td>' +
+        '<td style="font-weight:700;color:#0e2547;">'+esc(r.name||'—')+(_csLB(r)?'<br>'+_csLB(r):'')+'</td>' +
         '<td>'+esc(r.nationality||'—')+'</td>' +
         '<td>'+esc(r.origin||'—')+'</td>' +
         '<td style="font-size:11.5px;color:#475569;">'+esc(typesTxt)+'</td>' +
@@ -9696,12 +10018,12 @@ window.openNewReferral = function(){
     if(el) el.value = '';
   });
   var _refSec = document.getElementById('ref-section');
-  if(_refSec) _refSec.value = 'الركاب بصالة 4';
+  if(_refSec) _refSec.value = _csSection();
   // تعبئة قائمة المستخدمين لمشرف الوردية (datalist)
   try{
     var supList = document.getElementById('ref-supervisor-list');
     if(supList && Array.isArray(USERS)){
-      supList.innerHTML = USERS.map(function(u){
+      supList.innerHTML = _csLocUsers().map(function(u){
         return '<option value="'+esc(u.name||'')+'"></option>';
       }).join('');
     }
@@ -9737,12 +10059,12 @@ window.openEditReferral = function(id){
   document.getElementById('ref-flight').value = r.flight || '';
   document.getElementById('ref-supervisor').value = r.supervisor || '';
   var _editSec = document.getElementById('ref-section');
-  if(_editSec) _editSec.value = r.section || 'الركاب بصالة 4';
+  if(_editSec) _editSec.value = r.section || _csSectionFor(r.location); try{ _csLockSections(); }catch(e){}
   // تعبئة قائمة المستخدمين (datalist) لمشرف الوردية
   try{
     var supList = document.getElementById('ref-supervisor-list');
     if(supList && Array.isArray(USERS)){
-      supList.innerHTML = USERS.map(function(u){
+      supList.innerHTML = _csLocUsers().map(function(u){
         return '<option value="'+esc(u.name||'')+'"></option>';
       }).join('');
     }
@@ -9858,7 +10180,7 @@ window.saveReferral = function(){
   var airline = document.getElementById('ref-airline').value.trim();
   var flight = document.getElementById('ref-flight').value.trim();
   var supervisor = document.getElementById('ref-supervisor').value.trim();
-  var section    = (document.getElementById('ref-section') ? document.getElementById('ref-section').value : '') || 'الركاب بصالة 4';
+  var section    = (document.getElementById('ref-section') ? document.getElementById('ref-section').value : '') || _csSection();
 
   // دالة مساعدة لعرض التنبيه والتركيز على الحقل
   function _refReq(msg, elId){
@@ -10077,6 +10399,7 @@ window.showReferralDetail = function(id){
       (r.createdByName ? '<div style="display:inline-flex;align-items:center;gap:5px;"><i class="zi zi-user" style="font-size:13px;"></i> بواسطة: <strong style="color:#475569;">'+esc(r.createdByName)+'</strong></div>' : '') +
     '</div>';
 
+  if(typeof _csLB==='function' && _csLB(r)) html = '<div style="margin-bottom:10px;">'+_csLB(r).replace('font-size:10px','font-size:12.5px')+'</div>' + html;
   document.getElementById('ref-detail-body').innerHTML = html;
   // تفعيل قسم التعليقات
   _currentRefId = id;
@@ -10188,7 +10511,7 @@ window.printReferral = function(id){
   var supSel = document.getElementById('refp-supervisor');
   var supList = document.getElementById('refp-supervisor-list');
   if(supList){
-    var users = (typeof USERS !== 'undefined' && Array.isArray(USERS)) ? USERS : [];
+    var users = _csLocUsers((r && r.location) || null);
     supList.innerHTML = users.map(function(u){ return '<option value="'+esc(u.name)+'"></option>'; }).join('');
   }
   if(supSel){
@@ -10198,7 +10521,7 @@ window.printReferral = function(id){
 
   // تعبئة القسم تلقائياً من بيانات الإحالة المحفوظة
   var secSel = document.getElementById('refp-section');
-  if(secSel) secSel.value = (r && r.section) ? r.section : 'الركاب بصالة 4';
+  if(secSel) secSel.value = (r && r.section) ? r.section : _csSectionFor(r && r.location); try{ _csLockSections(); }catch(e){}
 
   // ربط تغيير التاريخ → تحديث اليوم تلقائياً
   var dateInp = document.getElementById('refp-date');
@@ -10640,7 +10963,7 @@ function refToDb(r){
     airline: r.airline,
     flight: r.flight,
     supervisor: r.supervisor || null,
-    section: r.section || 'الركاب بصالة 4',
+    section: r.section || _csSectionFor(r.location),
     delegate_name: r.delegateName || null,
     items: r.items,
     status: r.status || 'غير منتهية',
@@ -10670,7 +10993,7 @@ function dbToRef(d){
     airline: d.airline,
     flight: d.flight,
     supervisor: d.supervisor || null,
-    section: d.section || 'الركاب بصالة 4',
+    section: d.section || _csSectionFor(d.location || 'north'),
     delegateName: d.delegate_name || null,
     items: (typeof d.items === 'string' ? (function(){ try{return JSON.parse(d.items);}catch(e){return [];} })() : (d.items||[])),
     status: d.status || 'غير منتهية',
@@ -10726,9 +11049,9 @@ window._refMergeServer = function(serverRefs){
     if(!serverIds[String(lr.id)] && pending.indexOf(String(lr.id))>-1) merged.push(lr);
   });
   merged.sort(function(a,b){ return new Date(b.createdAt||0) - new Date(a.createdAt||0); });
-  window.referrals = merged;
+  window.referrals = _csF(merged);
   try{ localStorage.setItem('csims_referrals', JSON.stringify(merged)); }catch(e){}
-  return merged;
+  return window.referrals;
 };
 
 var _refSyncErrShown = false;
@@ -10893,6 +11216,7 @@ window.doReferralsExportExcel = function(){
     ]);
   });
 
+  _csXLAdd(rows, filtered);
   var ws = XLSX.utils.aoa_to_sheet(rows);
   // محاذاة RTL
   ws['!cols'] = [
@@ -10906,7 +11230,7 @@ window.doReferralsExportExcel = function(){
   XLSX.utils.book_append_sheet(wb, ws, 'الإحالات');
   var d = new Date();
   var stamp = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  XLSX.writeFile(wb, 'سجل_الإحالات_'+stamp+'.xlsx');
+  XLSX.writeFile(wb, 'سجل_الإحالات'+_csXLName()+'_'+stamp+'.xlsx');
 };
 
 /* ═══════════════════════════════════════════════════════════
@@ -11172,7 +11496,7 @@ async function _saveUserSignature(img){
   try{ var m = _loadUserSigs(); m[String(currentUser.id)] = img; localStorage.setItem(_USER_SIG_KEY, JSON.stringify(m)); }catch(e){}
   if(typeof useSupabase!=='undefined' && useSupabase && sbClient){
     try{
-      var res = await sbClient.from('csims_users').update({signature: img}).eq('id', currentUser.id);
+      var res = await sbClient.rpc('csims_set_my_signature', {p_img: img}); if(!res.error && res.data && res.data.ok === false) res = {error: res.data};
       if(res.error){ console.error('save user signature:', res.error); return false; }
     }catch(e){ console.error('save user signature:', e); return false; }
     return true;
@@ -11964,6 +12288,7 @@ async function _dpRun(id, token){
   var d = res.data || {};
   if(!d.ok){ _dpMessage(d.reason === 'done' || d.reason === 'used', d.reason === 'done' || d.reason === 'used' ? 'تم تسجيل القرار' : 'لا يمكن فتح الرابط', _dlReasonMsg(d.reason, d.decision), null, d.reason === 'used'); return; }
   _dp.ref = d.ref || {}; _dp.exp = d.expires_at;
+  try{ var _ds = document.getElementById('dpage-section'); if(_ds) _ds.textContent = _dp.ref.section || (CS_SECTIONS[_dp.ref.location] || CS_SECTIONS.north); }catch(e){}
   _dpRenderForm();
 }
 
@@ -12064,7 +12389,7 @@ async function _pubvRun(q){
 document.addEventListener('DOMContentLoaded', function(){
   var q = window._rxpVerifyReq; if(!q) return;
   var hasSession = false;
-  try{ hasSession = !!localStorage.getItem('csims_session'); }catch(e){}
+  try{ hasSession = !!localStorage.getItem('csims_session') && !!localStorage.getItem('csims_token'); }catch(e){}
   if(hasSession) return;   // موظف لديه جلسة → التحقق المفصّل بعد استعادة الجلسة
   _pubvRun(q);
 });
@@ -12320,7 +12645,8 @@ window.rxaPrintMinute = function(){
       sender: r.reexpOfficer || r.officer || '',
       officer: '',
       items: [r.rcpt],
-      notes: r.notes || ''
+      notes: r.notes || '',
+      location: r.location
     };
     transfers.push(fake);
     openReexportPrint(fake.id);
@@ -12346,7 +12672,7 @@ var _smpCurrentRecord = null;
 
 // تعبئة قائمة المستخدمين
 function _smpFillUserSelects(){
-  var users = (typeof USERS !== 'undefined' && Array.isArray(USERS)) ? USERS : [];
+  var users = _csLocUsers((typeof _smpCurrentRecord !== 'undefined' && _smpCurrentRecord && _smpCurrentRecord.location) || null);
   // اسم المسلم: <input> + <datalist>
   var dlOpts = users.map(function(u){ return '<option value="'+esc(u.name)+'"></option>'; }).join('');
   var senderList = document.getElementById('smp-sender-list');
@@ -12481,7 +12807,7 @@ window.openSamplesPrint = function(recordId){
   _smpFillUserSelects();
 
   // القيم الافتراضية
-  document.getElementById('smp-section').value = 'الركاب بصالة 4';
+  document.getElementById('smp-section').value = _csSectionFor(r && r.location);
   var _now = new Date();
   var _todayISO = _now.getFullYear() + '-' + String(_now.getMonth()+1).padStart(2,'0') + '-' + String(_now.getDate()).padStart(2,'0');
   document.getElementById('smp-date').value = _todayISO;
@@ -12543,7 +12869,7 @@ window.openSamplesPrintBulk = function(){
   _smpCurrentRecord = null; // وضع مجمع
   _smpFillUserSelects();
 
-  document.getElementById('smp-section').value = 'الركاب بصالة 4';
+  document.getElementById('smp-section').value = _csSection();
   var _now = new Date();
   var _todayISO = _now.getFullYear() + '-' + String(_now.getMonth()+1).padStart(2,'0') + '-' + String(_now.getDate()).padStart(2,'0');
   document.getElementById('smp-date').value = _todayISO;
@@ -13046,12 +13372,22 @@ function loadCdRecords(){
     if(changed){
       try { localStorage.setItem(CD_STORAGE, JSON.stringify(arr)); } catch(e){}
     }
-    return arr;
+    return _csF(arr);
   }
   catch(e){ return []; }
 }
 function saveCdRecords(arr){
-  try { localStorage.setItem(CD_STORAGE, JSON.stringify(arr)); } catch(e){}
+  // البيان الجديد يُنسب لموقع التسجيل فوراً (حتى يظهر في قائمة الموقع قبل المزامنة)
+  try{ arr.forEach(function(x){ if(x && !x.location) x.location = _csNewLoc(); }); }catch(e){}
+  // الإبقاء على بيانات المواقع الأخرى غير المعروضة حالياً
+  // (نسخة منفصلة — لا نغيّر ترتيب المصفوفة الأصلية لأن من يستدعي الدالة يعتمد على آخر عنصر فيها)
+  var _out = arr.slice();
+  try{
+    var _ids = {}; arr.forEach(function(x){ _ids[String(x.id)]=1; });
+    var _old = JSON.parse(localStorage.getItem(CD_STORAGE) || '[]');
+    _old.forEach(function(x){ if(!_ids[String(x.id)] && !_csLocMatch(x)) _out.push(x); });
+  }catch(e){}
+  try { localStorage.setItem(CD_STORAGE, JSON.stringify(_out)); } catch(e){}
 }
 function cdGenId(){
   return 'cd_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
@@ -13239,7 +13575,7 @@ window.renderCustomsDecl = function(){
       : '<span style="color:#ccc;">—</span>';
 
     return '<tr>'
-      + '<td style="text-align:center;font-weight:800;color:#0e2547;">'+(r.num||'-')+'</td>'
+      + '<td style="text-align:center;font-weight:800;color:#0e2547;">'+(r.num||'-')+(_csLB(r)?'<br>'+_csLB(r):'')+'</td>'
       + '<td style="text-align:center;color:#475569;">'+formatHijri(r)+'</td>'
       + '<td style="text-align:center;color:#475569;">'+formatGregorian(r)+'</td>'
       + '<td style="text-align:center;font-weight:800;color:#0e2547;">'+amt+' ر.س</td>'
@@ -13732,6 +14068,7 @@ window.viewCdRecord = function(id){
     +   '<div style="font-size:12px;font-weight:800;color:#0e2547;margin-bottom:8px;">سجل تغيير الحالة</div>'
     +   hist
     + '</div>';
+  if(typeof _csLB==='function' && _csLB(r)) html = '<div style="margin-bottom:10px;">'+_csLB(r).replace('font-size:10px','font-size:12.5px')+'</div>' + html;
   document.getElementById('cd-view-body').innerHTML = html;
   document.getElementById('cd-view-modal').style.display = 'flex';
   // تحميل التعليقات للبيان الحالي
@@ -14043,6 +14380,7 @@ window.exportCdExcel = function(){
       cmtCount
     ];
   });
+  if(_csXL()){ headers = headers.concat(['الموقع التشغيلي']); rows.forEach(function(row, i){ row.push(_csLocLabel((arr[i]&&arr[i].location)||'north')); }); }
   // CSV with BOM for Arabic Excel
   var csv = '\uFEFF' + headers.join(',') + '\n'
           + rows.map(function(row){
@@ -14055,7 +14393,7 @@ window.exportCdExcel = function(){
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
   a.href = url;
-  a.download = 'بيانات_الترسيم_'+(new Date().toISOString().slice(0,10))+'.csv';
+  a.download = 'بيانات_الترسيم'+_csXLName()+'_'+(new Date().toISOString().slice(0,10))+'.csv';
   document.body.appendChild(a); a.click();
   setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
 };
@@ -14168,6 +14506,7 @@ function renderDash() {
       // عمود 2: الرقم — للمهربات نعرض رقم المحضر، وإلا رقم الإيصال
       '<div style="font-size:13px;font-weight:900;color:#0e2547;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+
         esc((r.rcpt||'').indexOf('MH-')===0 ? (r.dabtNum||'—') : (r.rcpt||'—'))+
+        (_csLB(r)?' '+_csLB(r):'')+
       '</div>' +
 
       // عمود 3: الصنف
@@ -15425,7 +15764,7 @@ window.doFilter = function() {
       var notesArr = splitNotesParts(r.notes||'');
       var contents = notesArr.filter(function(n){ return n.indexOf('المحتويات:')>-1; }).map(function(n){ return n.replace('المحتويات:','').trim(); }).join('') || '—';
       html2 += '<tr>' +
-        '<td><strong>'+esc(r.rcpt)+'</strong></td>' +
+        '<td><strong>'+esc(r.rcpt)+'</strong>'+(_csLB(r)?'<br>'+_csLB(r):'')+'</td>' +
         '<td>'+esc(r.doc||'—')+'</td>' +
         '<td>'+esc(r.airline||'—')+'</td>' +
         '<td>'+esc(r.flight||'—')+'</td>' +
@@ -15458,7 +15797,7 @@ window.doFilter = function() {
         } catch(e){}
       }
       html2 += '<tr>' +
-        '<td><strong>'+esc(r.dabtNum||'—')+'</strong></td>' +
+        '<td><strong>'+esc(r.dabtNum||'—')+'</strong>'+(_csLB(r)?'<br>'+_csLB(r):'')+'</td>' +
         '<td>'+esc( (r.rcpt||'').indexOf('MH-')===0 ? '—' : r.rcpt||'—' )+'</td>' +
         '<td>'+esc(r.doc||'—')+'</td>' +
         '<td style="font-size:12px;">'+esc(smugTypes)+'</td>' +
@@ -15474,7 +15813,7 @@ window.doFilter = function() {
         '</tr>';
     } else {
       html2 += '<tr>' +
-        '<td><strong>'+esc(r.rcpt)+'</strong></td>' +
+        '<td><strong>'+esc(r.rcpt)+'</strong>'+(_csLB(r)?'<br>'+_csLB(r):'')+'</td>' +
         '<td>'+esc(r.doc||'—')+'</td>' +
         '<td>'+esc(r.cat)+'</td>' +
         '<td style="text-align:center;">'+esc(r.parcels||'—')+'</td>' +
@@ -16291,7 +16630,7 @@ window.showTransferDetail = function(id){
 
   document.getElementById('transfer-detail-body').innerHTML =
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
-    '<div><strong>رقم العملية:</strong><br><span style="color:var(--pr);font-weight:700;">'+esc(t.doc)+'</span></div>' +
+    '<div><strong>رقم العملية:</strong><br><span style="color:var(--pr);font-weight:700;">'+esc(t.doc)+'</span>'+(_csLB(t)?' '+_csLB(t):'')+'</div>' +
     '<div><strong>نوع العملية:</strong><br>'+opLabel+'</div>' +
     '<div><strong>التاريخ:</strong><br>'+fmtDate(t.date)+'</div>' +
     '<div><strong>'+( t.opType==='reexp' ? 'موظف إعادة التصدير' : 'الموظف المسلم')+':</strong><br>'+esc(t.sender||'—')+'</div>' +
@@ -17127,6 +17466,7 @@ window.showDetail = function(id) {
       '<div><strong>وقت التسجيل:</strong><br>'+(r.date ? (function(){ var _d=new Date(r.date); return isNaN(_d)?'—':_d.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:true}); })() : '—')+'</div>' +
       '<div><strong>المستخدم المدخل:</strong><br><span style="color:var(--pr);font-weight:700;display:inline-flex;align-items:center;gap:4px;"><i class="zi zi-user" style="font-size:12px;"></i>'+esc(createdByName)+'</span></div>' +
       '<div style="grid-column:1/-1;background:#f0f4f8;border-radius:8px;padding:12px;text-align:center;">' +
+        (_csLB(r) ? '<div style="margin-bottom:8px;">'+_csLB(r).replace('font-size:10px','font-size:12.5px')+'</div>' : '') +
         '<div style="font-size:12px;color:#666;margin-bottom:4px;">موقع التخزين</div>' +
         '<span class="loc" style="font-size:16px;">'+esc(r.wh)+'</span>' +
         '<span style="font-size:13px;color:#666;margin-right:10px;">'+esc(r.whName||'')+'</span>' +
@@ -17243,6 +17583,7 @@ window.showDetail = function(id) {
       '<div><strong>المستخدم المدخل للسجل:</strong><br><span style="color:var(--pr);font-weight:700;display:inline-flex;align-items:center;gap:4px;"><i class="zi zi-user" style="font-size:12px;"></i>'+esc(createdByName)+'</span></div>' +
       dabtInfo + reexpInfo +
       '<div style="grid-column:1/-1;background:#f0f4f8;border-radius:8px;padding:12px;text-align:center;">' +
+        (_csLB(r) ? '<div style="margin-bottom:8px;">'+_csLB(r).replace('font-size:10px','font-size:12.5px')+'</div>' : '') +
         '<div style="font-size:12px;color:#666;margin-bottom:4px;">موقع التخزين</div>' +
         '<span class="loc" style="font-size:16px;">'+esc(r.wh)+'</span>' +
         '<span style="font-size:13px;color:#666;margin-right:10px;">'+esc(r.whName||'')+'</span>' +
@@ -17901,6 +18242,7 @@ window.doExportExcel = function() {
     });
   }
 
+  _csXLAdd(data, filtered);
   var ws = XLSX.utils.aoa_to_sheet(data);
   var _colHeaders = data[0] || [];
   ws['!cols'] = _colHeaders.map(function(h,i){
@@ -17967,7 +18309,7 @@ window.doExportExcel = function() {
   ws2['!cols'] = [{wch:28},{wch:16}];
   XLSX.utils.book_append_sheet(wb, ws2, 'ملخص');
 
-  var fname = (isBagTab ? 'بطاقات_العفش_المتخلف_' : 'إيصالات_المحجوزات_') + new Date().toISOString().slice(0,10) + '.xlsx';
+  var fname = (isBagTab ? 'بطاقات_العفش_المتخلف' : 'إيصالات_المحجوزات') + _csXLName() + '_' + new Date().toISOString().slice(0,10) + '.xlsx';
   XLSX.writeFile(wb, fname);
 };
 
@@ -18455,7 +18797,7 @@ window.filterTransferHist = function(){
       _privUsers.indexOf((currentUser.username||'').toLowerCase()) > -1
     );
     hist2 += '<tr>' +
-      '<td><strong>'+esc(t.doc)+'</strong></td>' +
+      '<td><strong>'+esc(t.doc)+'</strong>'+(_csLB(t)?'<br>'+_csLB(t):'')+'</td>' +
       '<td>'+opBadge+'</td>' +
       '<td>'+fmtDate(t.date)+'</td>' +
       '<td style="text-align:center;">'+t.items.length+'</td>' +
@@ -18950,6 +19292,11 @@ window.exportTransferExcel = function(){
     });
   });
 
+  _csXLAdd(summaryRows, list);
+  if(_csXL()){
+    var _dl = []; list.forEach(function(t){ (t.items||[]).forEach(function(){ _dl.push(t); }); });
+    _csXLAdd(detailRows, _dl);
+  }
   var wb = XLSX.utils.book_new();
   var ws1 = XLSX.utils.aoa_to_sheet(summaryRows);
   var ws2 = XLSX.utils.aoa_to_sheet(detailRows);
@@ -18957,7 +19304,7 @@ window.exportTransferExcel = function(){
   ws2['!cols'] = detailRows[0].map(function(){ return {wch:22}; });
   XLSX.utils.book_append_sheet(wb, ws1, 'ملخص العمليات');
   XLSX.utils.book_append_sheet(wb, ws2, 'تفاصيل الطرود');
-  var fname = 'سجل_عمليات_التسليم_' + new Date().toLocaleDateString('en-GB',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\//g,'-') + '.xlsx';
+  var fname = 'سجل_عمليات_التسليم'+_csXLName()+'_' + new Date().toLocaleDateString('en-GB',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\//g,'-') + '.xlsx';
   XLSX.writeFile(wb, fname);
 };
 
@@ -19228,17 +19575,16 @@ function addLog(txt, type){
     time: now.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:true}),
     date: now.toLocaleDateString('en-GB',{year:'numeric',month:'2-digit',day:'2-digit'}),
     ts:   now.getTime(),
-    user: currentUser ? currentUser.name : '—'
+    user: currentUser ? currentUser.name : '—',
+    loc:  (typeof _csLoc === 'function' && _csLoc() && _csLoc() !== 'all') ? _csLoc() : null
   };
   _actLog.unshift(entry);
   if(_actLog.length > 500) _actLog.pop();
   // حفظ في Supabase
   if(useSupabase && sbClient){
-    sbClient.from('csims_actlog').insert({
-      txt: txt,
-      type: entry.type,
-      user_name: entry.user
-    }).then(function(){}).catch(function(){});
+    var _alRow = { txt: txt, type: entry.type, user_name: entry.user };
+    if(window._csActLocCol) _alRow.location = entry.loc;
+    sbClient.from('csims_actlog').insert(_alRow).then(function(){}).catch(function(){});
   }
   // نسخة احتياطية محلية
   try{ localStorage.setItem('csims_actlog', JSON.stringify(_actLog.slice(0,100))); }catch(e){}
@@ -19872,7 +20218,10 @@ function bagAlertCell(r){
 function renderActLog(){
   var q    = (document.getElementById('actlog-search')?document.getElementById('actlog-search').value:'').toLowerCase();
   var type = (document.getElementById('actlog-type')?document.getElementById('actlog-type').value:'');
-  var list = _actLog.filter(function(e){
+  // فرز حسب الموقع التشغيلي المختار (عند «جميع المواقع» يظهر الكل)
+  var _vl = (typeof _csLoc === 'function') ? _csLoc() : null;
+  var _base = (_vl && _vl !== 'all') ? _actLog.filter(function(e){ return e.loc === _vl; }) : _actLog;
+  var list = _base.filter(function(e){
     if(type && e.type!==type) return false;
     if(q && (e.txt||'').toLowerCase().indexOf(q)===-1 && (e.user||'').toLowerCase().indexOf(q)===-1) return false;
     return true;
@@ -19880,7 +20229,7 @@ function renderActLog(){
   // إحصائيات
   var stats = {};
   Object.keys(_actTypeConfig).forEach(function(k){ stats[k]=0; });
-  _actLog.forEach(function(e){ if(stats[e.type]!==undefined) stats[e.type]++; });
+  _base.forEach(function(e){ if(stats[e.type]!==undefined) stats[e.type]++; });
   var statsEl = document.getElementById('actlog-stats');
   if(statsEl) statsEl.innerHTML = Object.keys(_actTypeConfig).map(function(k){
     var cfg=_actTypeConfig[k];
@@ -20302,7 +20651,6 @@ window.addEventListener('load', function appInit(){
         var lp = document.getElementById('l-pass');
         var lc = document.getElementById('l-remember');
         if(lu && rd.username) lu.value = rd.username;
-        if(lp && rd.password) lp.value = rd.password;
         if(lc) lc.checked = true;
       }catch(e){}
     }
@@ -20312,8 +20660,9 @@ window.addEventListener('load', function appInit(){
   if(saved){
     try{
       var s=JSON.parse(saved);
+      if(s && s.id && s.username && !window._csToken){ localStorage.removeItem('csims_session'); s = null; }   // 🔒 جلسة قديمة بلا رمز ⇒ تسجيل دخول جديد
       if(s && s.id && s.username){
-        // استخدم البيانات المحفوظة مباشرةً — لا نحتاج USERS هنا
+        // عرض فوري من الجلسة المحفوظة؛ يتحقق الخادم من الرمز في sbInit
         var found=USERS.find(function(u){return u.id===s.id && u.username===s.username;});
         var sessionUser = found || {id:s.id, username:s.username, name:s.name||s.username, role:s.role||'officer'};
         currentUser = sessionUser;
@@ -20327,6 +20676,7 @@ window.addEventListener('load', function appInit(){
         renderDash(); doFilter(); updateNotifBadge(); updateMentionBadge();
         // تحميل Supabase في الخلفية وتحديث بيانات المستخدم
         sbInit().then(function(){
+          if(!currentUser) return;   // رفض الخادم الجلسة
           var refreshed=USERS.find(function(u){return u.id===s.id && u.username===s.username;});
           if(refreshed){
             currentUser=refreshed;
@@ -20648,7 +20998,45 @@ window.addEventListener('load', function appInit(){
 <script>
 // ═══════ الرحلات — رحلات الوصول إلى جدة (صالة 4) ═══════
 // البيانات تجلبها قاعدة البيانات من AeroDataBox (المفتاح محفوظ في القاعدة فقط)
-var _fl = { data: null, scope: 't4', when: 'next', timer: null, loading: false };
+var _fl = { data: null, scope: 't4', when: 'next', hall: 'T4', timer: null, loading: false };
+// ── تصنيف الرحلات على الصالات (حسب دليل شركات الطيران في مطار الملك عبدالعزيز) ──
+// صالة 1
+var _FL_T1 = { codes:['SV','XY','F3','A3','EY','KC','EK','BI','UZ','TK','QR','KU','KQ','MH','GF','RX','QG','TR','ME','WY','MS','RJ','AT','HU'],
+  names:/saudia|saudi arabian|flynas|flyadeal|aegean|etihad|astana|emirates|royal brunei|buraq|turkish|qatar|kuwait|kenya|malaysia|gulf air|riyadh air|citilink|scoot|middle east|oman air|egyptair|royal jordanian|royal air maroc|hainan/i };
+// صالة 3 — صالة الحج والعمرة (H)
+var _FL_H = { codes:['P4','PA','PF','IR','R5','D7','BG','OD','NB','IY','8U','FG','BS','T5','AH','PK','TG','WB','SD','HC','MU','PR','BJ','D3','ER','2S','SF','IA','GA','FH','HH','XC','RQ','JT','VM','Q2'],
+  names:/air peace|airblue|air sial|airsial|iran air|jordan aviation|airasia x|\bmga\b|umza|biman|batik|berniq|yemenia|afriqiyah|ariana|us-bangla|us bangla|turkmenistan|air alg|pakistan international|thai airways|rwandair|sudan airways|air senegal|china eastern|philippine|nouvelair|daallo|serene|southwind|med sky|medsky|samarkand|tassili|tashkent|al.?alamia|iraqi|garuda|freebird|fly ?one|fly ?oya|\boya\b|qanot|corendon|kam air|lion air|libya express|max air|maldivian/i };
+// المطارات الداخلية (المملكة) — رحلاتها لا تُعرض في صالة 1 (الدولية فقط)
+var _FL_SA_AIRPORTS = ['JED','RUH','DMM','MED','AHB','TIF','TUU','GIZ','ELQ','HAS','ABT','AJF','BHH','EAM','URY','YNB','TUI','WAE','RAE','DWD','AQI','KMX','ULH','RSI','NUM','SHW','EJH','AKH','SLF','ZUL','HOF','RAH','DHA','AWB','QJB','RAZ'];
+function _flDomestic(f){
+  var cc = String(f.oc||'').toUpperCase();
+  if(cc) return cc === 'SA';
+  return _FL_SA_AIRPORTS.indexOf(String(f.oi||'').toUpperCase()) > -1;
+}
+function _flHall(f){
+  var h = _flHall0(f);
+  if(h === 'T1' && _flDomestic(f)) return null;
+  return h;
+}
+function _flHall0(f){
+  if(f.t4) return 'T4';
+  var t = String(f.t||'').toUpperCase();
+  var code = String(f.ai || String(f.n||'').split(' ')[0] || '').toUpperCase();
+  var nm = String(f.al||'');
+  if(t === 'H') return 'H';
+  if(_FL_H.codes.indexOf(code) > -1 || _FL_H.names.test(nm)) return 'H';
+  if(_FL_T1.codes.indexOf(code) > -1 || _FL_T1.names.test(nm)) return 'T1';
+  if(t === '1') return 'T1';
+  if(t === '4' || t === 'N' || t === 'T4') return 'T4';
+  return null;
+}
+var _FL_HALL_LABEL = { T4:'صالة 4', T1:'صالة 1', H:'صالة 3' };
+window.flSetHall = function(h){
+  _fl.hall = h;
+  document.querySelectorAll('#fl-halls .fl-hall').forEach(function(b){ b.classList.toggle('active', b.dataset.h === h); });
+  var tt = document.getElementById('fl-title'); if(tt) tt.textContent = 'رحلات الوصول — ' + _FL_HALL_LABEL[h];
+  flRender();
+};
 var _FL_AIRLINES_AR = {
   SV:'السعودية', XY:'طيران ناس', F3:'طيران أديل', RX:'طيران الرياض', W6:'ويز إير', VF:'أجيت', OV:'طيران السلام', '9P':'فلاي جناح',
   NE:'طيران نسما', QP:'أكاسا إير', RB:'السورية للطيران', PC:'بيغاسوس', J2:'الخطوط الأذربيجانية', TU:'الخطوط التونسية',
@@ -20754,7 +21142,7 @@ function _flAirline(f){
   if(code && _FL_AIRLINES_AR[code]) return _FL_AIRLINES_AR[code];
   return nm || f.ai || '—';
 }
-function _flTerm(t){ t = String(t||'').toUpperCase(); if(t==='4'||t==='N'||t==='T4') return 'صالة 4'; if(t==='1') return 'صالة 1'; if(t==='H') return 'صالة الحجاج'; return t ? ('صالة '+t) : 'الصالة غير محددة'; }
+function _flTerm(t){ t = String(t||'').toUpperCase(); if(t==='4'||t==='N'||t==='T4') return 'صالة 4'; if(t==='1') return 'صالة 1'; if(t==='H') return 'صالة 3'; return t ? ('صالة '+t) : 'الصالة غير محددة'; }
 
 async function flLoad(silent){
   if(_fl.loading) return; _fl.loading = true;
@@ -20788,7 +21176,7 @@ window.flRender = function(){
   var q = (document.getElementById('fl-search')||{}).value || ''; q = q.trim().toLowerCase();
   var now = Date.now();
   var list = all.filter(function(f){
-    if(!f.t4) return false;
+    if(_flHall(f) !== _fl.hall) return false;
     if(_fl.when === 'next'){
       var su = Date.parse(f.su); if(!isNaN(su) && su < now - 45*60000 && f.s !== 'Delayed') return false;
       if(f.s === 'Arrived') return false;
@@ -20800,6 +21188,15 @@ window.flRender = function(){
     return true;
   });
   _fl.shown = list;
+  try{
+    var _cnt = {T4:0,T1:0,H:0};
+    all.forEach(function(f){
+      var h = _flHall(f); if(!h) return;
+      if(_fl.when === 'next'){ var su = Date.parse(f.su); if((!isNaN(su) && su < now - 45*60000 && f.s !== 'Delayed') || f.s === 'Arrived') return; }
+      _cnt[h]++;
+    });
+    ['T4','T1','H'].forEach(function(h){ var e = document.getElementById('fl-hc-'+h); if(e) e.textContent = _cnt[h]; });
+  }catch(e){}
   if(!list.length){
     box.innerHTML = '<div class="fl-empty">' + (all.length ? 'لا توجد رحلات مطابقة' : (d.pending ? 'جارٍ جلب الجدول…' : 'لا توجد رحلات في الجدول حالياً')) + '</div>';
     return;
@@ -20840,7 +21237,7 @@ window.flPrint = function(){
     var rv = _flTime(f.rl); var tt = esc(tm.t) + ((rv && rv.t !== tm.t) ? ' ← ' + esc(rv.t) : '');
     rows += '<tr' + (f.s === 'Canceled' ? ' class="cx"' : '') + '><td>' + (i+1) + '</td><td class="t">' + tt + '</td><td dir="ltr" class="n">' + esc(f.n || '') + '</td><td>' + esc(_flAirline(f)) + '</td><td>' + esc(_flCity(f)) + (f.oi ? ' (' + esc(f.oi) + ')' : '') + '</td><td>' + esc(stx) + '</td></tr>';
   });
-  var title = 'رحلات الوصول — صالة 4';
+  var title = 'رحلات الوصول — ' + (_FL_HALL_LABEL[_fl.hall] || 'صالة 4');
   var lastOk = (_fl.data && _fl.data.last_ok) ? new Date(_fl.data.last_ok).toLocaleString('ar-SA-u-ca-gregory-nu-latn', {timeZone:'Asia/Riyadh', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}) : '';
   var box = document.getElementById('fl-print-area');
   if(!box){ box = document.createElement('div'); box.id = 'fl-print-area'; document.body.appendChild(box); }
@@ -20890,7 +21287,7 @@ window.flFetchNew = async function(){
   var btn = document.getElementById('fl-refresh-btn'); if(btn){ btn.disabled = true; btn.style.opacity = '.6'; }
   try{
     var me = (Array.isArray(USERS) ? USERS.find(function(x){ return x.id == currentUser.id; }) : null) || currentUser;
-    var res = await sbClient.rpc('csims_flights_refresh', { p_user: currentUser.username, p_pass: me.password || '' });
+    var res = await sbClient.rpc('csims_flights_refresh', { p_user: currentUser.username, p_pass: '' });
     if(res.error) throw res.error;
     var r = res.data || {};
     if(r.reason === 'denied'){ _flToast('لا تملك صلاحية جلب جدول جديد'); }
@@ -20914,7 +21311,7 @@ window.flSaveAirlines = async function(){
   try{
     if(!_flCanEdit()) return;
     var me = (Array.isArray(USERS) ? USERS.find(function(x){ return x.id == currentUser.id; }) : null) || currentUser;
-    var res = await sbClient.rpc('csims_flights_set_airlines', { p_list: v, p_user: currentUser.username, p_pass: me.password || '' });
+    var res = await sbClient.rpc('csims_flights_set_airlines', { p_list: v, p_user: currentUser.username, p_pass: '' });
     if(res.error) throw res.error;
     if(res.data && res.data.ok === false){ alert('لا تملك صلاحية تعديل هذه القائمة'); return; }
     document.getElementById('fl-air-modal').style.display = 'none';
@@ -20925,6 +21322,12 @@ window.flSaveAirlines = async function(){
 
 // تحميل عند فتح الشاشة + تحديث تلقائي كل 5 دقائق أثناء فتحها
 function _flOnShow(){
+  if(!_fl.hallSet){
+    _fl.hallSet = true;
+    var _l = (typeof _csLoc === 'function') ? _csLoc() : null;
+    var _m = {north:'T4', hall1:'T1', hall3:'H'};
+    if(_l && _m[_l]) flSetHall(_m[_l]);
+  }
   var ab = document.getElementById('fl-airlines-btn');
   if(ab) ab.style.display = _flCanEdit() ? '' : 'none';
   var fb = document.getElementById('fl-refresh-btn'); if(fb) fb.style.display = _flCanEdit() ? 'inline-flex' : 'none';
@@ -21333,5 +21736,196 @@ window._rfReplace = function(id){
 </script>
 <style>#disclaimerModal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100500;display:none;align-items:center;justify-content:center;background:rgba(5,25,55,.65);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-sizing:border-box;padding:14px;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));}#disclaimerModal .dm-card{background:#fff;border-radius:16px;width:100%;max-width:640px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);color:#334155;font-size:13.5px;line-height:1.85;}#disclaimerModal .dm-head{flex:0 0 auto;background:#0e2547;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;}#disclaimerModal .dm-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}#disclaimerModal .dm-close-end{padding:6px 20px 22px;text-align:center;}@media (max-width:480px){#disclaimerModal .dm-card{font-size:13px;line-height:1.8;}}</style><div id="disclaimerModal" onclick="if(event.target===this)closeDisclaimerModal()"><div class="dm-card" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle"><div class="dm-head"><div id="disclaimerTitle" style="font-weight:900;font-size:15px;">إخلاء المسؤولية · Disclaimer</div><button type="button" onclick="closeDisclaimerModal()" aria-label="إغلاق" style="flex:0 0 auto;background:rgba(255,255,255,.16);border:none;color:#fff;min-width:34px;height:34px;padding:0 10px;border-radius:8px;font-family:inherit;font-size:13px;font-weight:800;line-height:1;cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><span style="font-size:20px;">&times;</span>إغلاق</button></div><div class="dm-body"><div dir="rtl" style="padding:16px 20px 4px;text-align:right;"><p style="margin:0 0 8px;">هذه المنصة مبادرة شخصية مستقلة، تم تطويرها لأغراض تنظيمية، بهدف تنظيم ومتابعة إجراءات المحجوزات وإعداد التقارير التشغيلية.</p><p style="margin:0 0 8px;">لا تمثل هذه المنصة أي نظام أو خدمة رسمية تابعة لهيئة الزكاة والضريبة والجمارك، ولا تعد معتمدة أو مصادقًا عليها من قبل الهيئة، كما أنها لا ترتبط بها بأي صفة رسمية.</p><p style="margin:0 0 8px;">المحتوى والبيانات المعروضة في المنصة مصدرها إدخال المستخدم أو مصادر متاحة ومصرح باستخدامها، ولا تمثل بالضرورة بيانات أو إحصاءات رسمية صادرة عن الهيئة.</p><p style="margin:0 0 8px;">يُحظر استخدام المنصة أو محتوياتها بما يوحي بوجود اعتماد أو تمثيل رسمي للهيئة، أو بما يخالف الأنظمة والسياسات المعمول بها.</p><p style="margin:0 0 8px;"><b>ملكية وتطوير المنصة:</b> مبادرة وتطوير شخصي مستقل.</p></div><div style="height:1px;background:#e2e8f0;margin:6px 20px;"></div><div dir="ltr" style="padding:10px 20px 12px;text-align:left;color:#475569;"><p style="margin:0 0 8px;">This platform is an independent personal initiative developed for organizational purposes, primarily to support the tracking and management of detained items and operational reporting.</p><p style="margin:0 0 8px;">It is not an official system or service of the Zakat, Tax and Customs Authority (ZATCA), nor is it endorsed, approved, or officially affiliated with the Authority.</p><p style="margin:0 0 8px;">The content and data presented on this platform are based on user-provided inputs or sources authorized for use and do not necessarily represent official data, statistics, or positions of ZATCA.</p><p style="margin:0 0 8px;">The platform and its content must not be used in any manner that implies official representation, authorization, or endorsement by ZATCA.</p><p style="margin:0 0 8px;"><b>Platform Ownership and Development:</b> Independently initiated and personally developed.</p></div><div class="dm-close-end"><button type="button" onclick="closeDisclaimerModal()" style="padding:10px 34px;border:none;border-radius:10px;background:#0e2547;color:#fff;font-family:inherit;font-weight:800;font-size:13.5px;cursor:pointer;">إغلاق</button></div></div></div></div>
 <script>(function(){function fit(){var m=document.getElementById("disclaimerModal"),v=window.visualViewport;if(!m||!v||m.style.display!=="flex")return;m.style.top=v.offsetTop+"px";m.style.left=v.offsetLeft+"px";m.style.width=v.width+"px";m.style.height=v.height+"px";m.style.right="auto";m.style.bottom="auto";}window.openDisclaimerModal=function(){var m=document.getElementById("disclaimerModal");if(!m)return;m.style.display="flex";fit();var b=m.querySelector(".dm-body");if(b)b.scrollTop=0;};window.closeDisclaimerModal=function(){var m=document.getElementById("disclaimerModal");if(m)m.style.display="none";};if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit);}window.addEventListener("orientationchange",function(){setTimeout(fit,300);});document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDisclaimerModal();});})();</script>
+<script>
+// ═══ المواقع التشغيلية: ربط الحقول، الفلترة، والتبديل ═══
+(function(){
+  function hasLoc(d){ if(d && Object.prototype.hasOwnProperty.call(d,'location')) window._csLocCol = true; }
+  function wrapFrom(name){ var o = window[name]; if(typeof o!=='function') return; window[name] = function(d){ hasLoc(d); var r = o.apply(this, arguments); if(r && d){ r.location = d.location || 'north'; } return r; }; }
+  function wrapTo(name){ var o = window[name]; if(typeof o!=='function') return; window[name] = function(r){ var x = o.apply(this, arguments); if(r && !r.location) r.location = _csNewLoc(); if(window._csLocCol && x && r){ x.location = r.location; } return x; }; }
+  ['dbToRec','dbToTr','dbToCd','dbToRef'].forEach(wrapFrom);
+  ['recToDb','trToDb','cdToDb','refToDb'].forEach(wrapTo);
+  // المستخدمون
+  var _du = window.dbToUser; if(typeof _du==='function') window.dbToUser = function(d){
+    if(d && Object.prototype.hasOwnProperty.call(d,'location')) window._csUserLocCol = true;
+    if(d && Object.prototype.hasOwnProperty.call(d,'deleted_at')) window._csUserDelCol = true;
+    if(d && Object.prototype.hasOwnProperty.call(d,'created_by')) window._csUserCreatorCol = true;
+    var u = _du.apply(this, arguments);
+    if(u && d){ u.location = d.location || null; u.deletedAt = d.deleted_at || null; u.deletedBy = d.deleted_by || null; u.createdBy = (d.created_by != null ? String(d.created_by) : null); }
+    return u; };
+  var _ud = window.userToDb; if(typeof _ud==='function') window.userToDb = function(u){
+    var o = _ud.apply(this, arguments);
+    if(window._csUserLocCol && o && u) o.location = _csUserLoc(u);
+    if(window._csUserDelCol && o && u){ o.deleted_at = u.deletedAt || null; o.deleted_by = u.deletedBy || null; }
+    if(window._csUserCreatorCol && o && u){ o.created_by = u.createdBy || null; }
+    return o; };
+
+  // منع تسجيل بيانات جديدة أثناء عرض «جميع المواقع»
+  function needLoc(){
+    // قاعدة البيانات لم تُحدَّث بعد (لا يوجد عمود الموقع): يُمنع التسجيل لغير صالة 4 حتى لا يُحفظ بموقع خاطئ
+    if(_csLoc() && _csLoc()!=='all' && _csLoc()!=='north' && !window._csLocCol){
+      uiAlert('zi-alert','قاعدة البيانات غير محدّثة','لم يتم تفعيل المواقع التشغيلية في قاعدة البيانات بعد، لذلك لا يمكن حفظ سجلات «'+_csLocLabel(_csLoc())+'» الآن. يرجى إبلاغ مدير النظام لتشغيل ملف التحديث (csims_locations.sql).');
+      return true;
+    }
+    if(_csLoc()==='all'){ uiAlert('zi-alert','اختر الموقع أولاً','أنت تعرض «جميع المواقع». لتسجيل بيانات جديدة اختر موقعاً محدداً من قائمة المواقع أعلى الشاشة.'); return true; }
+    return false;
+  }
+  ['doRegister','doRegisterSmug','doTransfer'].forEach(function(n){ var o = window[n]; if(typeof o!=='function') return; window[n] = function(){ if(needLoc()) return; return o.apply(this, arguments); }; });
+  var _sc = window.saveCdRecord; if(typeof _sc==='function') window.saveCdRecord = function(){ var e=document.getElementById('cd-edit-id'); if(!(e && e.value) && needLoc()) return; return _sc.apply(this, arguments); };
+  var _sr = window.saveReferral; if(typeof _sr==='function') window.saveReferral = function(){ if(!(typeof _refEditingId!=='undefined' && _refEditingId) && needLoc()) return; return _sr.apply(this, arguments); };
+})();
+
+// تطبيق موقع المستخدم على البيانات المحمّلة
+window._csApplyLoc = function(){
+  var loc = _csLoc();
+  if(!loc) return;
+  var prev = window._csLastLoc;
+  window._csLastLoc = loc;
+  _csRenderLocUI();
+  if(prev !== undefined && prev !== loc && prev !== 'all' && typeof refreshAllData === 'function'){
+    // البيانات الحالية مفلترة لموقع آخر — نعيد التحميل من الخادم
+    refreshAllData();
+    return;
+  }
+  records   = _csF(records);
+  transfers = _csF(transfers);
+  try{ var _rc = JSON.parse(localStorage.getItem('csims_referrals') || 'null'); window.referrals = _csF(_rc || window.referrals || []); }catch(e){ window.referrals = _csF(window.referrals || []); }
+};
+// قوائم الأسماء (موظف إعادة التصدير، المسلِّم، مشرف الوردية): قائمة منسدلة تعمل على الجوال والكمبيوتر
+// تعرض موظفي الموقع التشغيلي (المأخوذين من قائمة الأسماء المعبّأة حسب الموقع)
+(function(){
+  var MAP = { 'rxp-inspector':'rxp-inspector-list', 'smp-sender':'smp-sender-list', 'ref-supervisor':'ref-supervisor-list', 'refp-supervisor':'refp-supervisor-list' };
+  function names(listId){ var dl = document.getElementById(listId); if(!dl) return []; return Array.prototype.map.call(dl.options, function(o){ return o.value; }).filter(Boolean); }
+  Object.keys(MAP).forEach(function(id){
+    var inp = document.getElementById(id); if(!inp) return;
+    var listId = MAP[id];
+    inp.removeAttribute('list');
+    inp.removeAttribute('onfocus'); inp.removeAttribute('onblur');
+    var wrap = inp.parentNode;
+    var box = document.createElement('div'); box.style.position = 'relative';
+    wrap.insertBefore(box, inp); box.appendChild(inp);
+    var dd = document.createElement('div'); dd.className = 'officer-dd'; dd.style.display = 'none'; box.appendChild(dd);
+    function show(){
+      if(inp.disabled || inp.readOnly) return;
+      var q = (inp.value || '').trim();
+      var all = names(listId);
+      var list = all.filter(function(n){ return !q || n.indexOf(q) > -1; });
+      if(!list.length && q) list = all;   // عند تطابق الاسم كاملاً نعرض القائمة كلها للاختيار
+      if(!list.length){ dd.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:#94a3b8;">لا يوجد موظفون مسجّلون لهذا الموقع — اكتب الاسم</div>'; dd.style.display = 'block'; return; }
+      dd.innerHTML = list.map(function(n){
+        return '<div class="officer-dd-item" data-n="'+esc(n)+'"><div class="officer-dd-item-avatar">'+esc(n.charAt(0))+'</div>'+esc(n)+'</div>';
+      }).join('');
+      dd.style.display = 'block';
+    }
+    dd.addEventListener('mousedown', function(e){
+      var it = e.target.closest('.officer-dd-item'); if(!it) return;
+      e.preventDefault();
+      inp.value = it.getAttribute('data-n');
+      dd.style.display = 'none';
+      inp.dispatchEvent(new Event('input', {bubbles:true}));
+      inp.dispatchEvent(new Event('change', {bubbles:true}));
+    });
+    inp.addEventListener('focus', show);
+    inp.addEventListener('click', show);
+    inp.addEventListener('input', function(e){ if(e.isTrusted) show(); });
+    inp.addEventListener('blur', function(){ setTimeout(function(){ dd.style.display = 'none'; }, 150); });
+  });
+})();
+
+// خانات القسم: إن كانت القيمة المحفوظة غير موجودة في القائمة (اسم قديم) تُضاف كخيار
+// حتى لا تظهر الخانة فارغة، ولا تتغير بصمة المحضر الموقّع
+(function(){
+  var desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  ['rxp-section','smp-section','ref-section','refp-section','rxp-supervisor'].forEach(function(id){
+    var el = document.getElementById(id); if(!el || !desc) return;
+    Object.defineProperty(el, 'value', {
+      configurable: true,
+      get: function(){ return desc.get.call(this); },
+      set: function(v){
+        v = (v == null) ? '' : String(v);
+        if(v && !Array.prototype.some.call(this.options, function(o){ return o.value === v; })){
+          var o = document.createElement('option'); o.value = v; o.textContent = v; this.appendChild(o);
+        }
+        desc.set.call(this, v);
+        if(desc.get.call(this) === '' && this.options.length && !v){
+          // قيمة فارغة: خيار «غير محدد» بدل خانة فارغة
+          var ph = Array.prototype.find.call(this.options, function(o){ return o.value === ''; });
+          if(!ph){ ph = document.createElement('option'); ph.value = ''; ph.textContent = '— غير محدد —'; this.insertBefore(ph, this.firstChild); }
+          desc.set.call(this, '');
+        }
+      }
+    });
+  });
+})();
+// موظف الموقع الواحد: القسم في الإحالات والمحاضر يُحدَّد تلقائياً بموقعه ولا يُغيَّر
+window._csLockSections = function(){
+  var fixed = currentUser && _csUserLoc(currentUser) !== 'all';
+  ['rxp-section','smp-section','ref-section','refp-section'].forEach(function(id){
+    var el = document.getElementById(id); if(!el) return;
+    el.disabled = !!fixed;
+    el.title = fixed ? 'يُحدَّد تلقائياً حسب موقعك التشغيلي' : '';
+    el.style.background = fixed ? '#f1f5f9' : '';
+    if(fixed) el.value = _csSectionFor(_csUserLoc(currentUser));
+  });
+};
+window._csRenderLocUI = function(){
+  try{ _csLockSections(); }catch(e){}
+  try{ if(window._fl){ _fl.hallSet = false; } }catch(e){}   // تبويب الرحلات يعود لصالة المستخدم الحالي
+  var b = document.getElementById('cs-loc-badge'), sw = document.getElementById('cs-loc-switch');
+  if(!b || !sw) return;
+  if(!currentUser){ b.style.display='none'; sw.style.display='none'; var _bb=document.getElementById('cs-loc-bar'); if(_bb) _bb.style.display='none'; return; }
+  var bar = document.getElementById('cs-loc-bar');
+  if(_csUserLoc(currentUser) === 'all'){
+    b.style.display='none'; sw.style.display='none'; sw.value = _csLoc();
+    var _noBar = ['page-users','page-flights','page-services'].some(function(id){ var e=document.getElementById(id); return e && e.classList.contains('active'); });
+    if(bar){ bar.style.display = _noBar ? 'none' : 'flex'; Array.prototype.forEach.call(bar.querySelectorAll('.cs-loc-tab'), function(t){ t.classList.toggle('active', t.dataset.loc === _csLoc()); }); }
+  }
+  else { sw.style.display='none'; if(bar) bar.style.display='none'; b.style.display='block'; b.innerHTML = CS_PIN + _csLocLabel(_csLoc()); }
+};
+// دمج التغييرات المحلية (إضافة/تعديل) في النسخة الكاملة المحفوظة في الذاكرة
+function _csMergeMaster(key, cur){
+  var m = window[key]; if(!Array.isArray(m)) return null;
+  var idx = {}; m.forEach(function(x, i){ idx[String(x.id)] = i; });
+  (cur||[]).forEach(function(x){ var k = String(x.id); if(k in idx) m[idx[k]] = x; else { m.push(x); idx[k] = m.length-1; } });
+  return m;
+}
+function _csRerenderActive(){
+  var act = function(id){ var e = document.getElementById(id); return e && e.classList.contains('active'); };
+  try{ doFilter(); }catch(e){}
+  try{ renderDash(); }catch(e){}
+  try{ if(act('page-transfer')) renderTransferHist(); }catch(e){}
+  try{ if(act('page-customs-decl')) renderCustomsDecl(); }catch(e){}
+  try{ if(act('page-referrals')) renderReferrals(); }catch(e){}
+  try{ if(act('page-kpi')) renderKPI(); }catch(e){}
+  try{ if(act('page-users')) renderUsers(); }catch(e){}
+  try{ if(act('page-actlog')) renderActLog(); }catch(e){}
+  try{ if(act('page-flights') && typeof flRender==='function') flRender(); }catch(e){}
+  try{ updateNotifBadge(); }catch(e){}
+}
+// التبديل بين المواقع فوري من البيانات المحمّلة في الذاكرة (بدون إعادة التحميل من الخادم)
+window._csSwitchLoc = function(v){
+  try{ localStorage.setItem('csims_view_loc', v); }catch(e){}
+  var mr = _csMergeMaster('_csAllRec', records), mt = _csMergeMaster('_csAllTr', transfers);
+  window._csLastLoc = v;
+  _csRenderLocUI();
+  if(!mr || !mt){ if(typeof refreshAllData === 'function') refreshAllData(); return; }
+  records   = _csF(mr);
+  transfers = _csF(mt);
+  try{ var _rc = JSON.parse(localStorage.getItem('csims_referrals') || 'null'); if(_rc) window.referrals = _csF(_rc); }catch(e){}
+  _csRerenderActive();
+};
+// إخفاء تبويبات المواقع في صفحات المستخدمين والرحلات والخدمات والأدلة
+(function(){
+  var o = window.showPage; if(typeof o !== 'function') return;
+  window.showPage = function(){ var r = o.apply(this, arguments); try{ _csRenderLocUI(); }catch(e){} return r; };
+})();
+window._csSyncUserLocField = function(){
+  var r = (document.getElementById('u-role')||{}).value, sel = document.getElementById('u-loc'), note = document.getElementById('u-loc-all-note');
+  if(!sel) return;
+  var all = _csIsAllLocRole(r);
+  sel.style.display = all ? 'none' : '';
+  if(note) note.style.display = all ? 'block' : 'none';
+};
+try{ _csSyncUserLocField(); }catch(e){}
+</script>
 </body>
 </html>
