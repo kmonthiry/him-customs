@@ -6615,11 +6615,13 @@ function _csSectionFor(loc){
 }
 function _csSection(){ return _csSectionFor(_csNewLoc()); }
 // مستخدمو موقع تشغيلي محدد (للقوائم المنسدلة) — عند «جميع المواقع» تُعرض الأسماء كلها
+function _csIsKM(u){ return !!u && String(u.username||'').toLowerCase() === 'kmonthiry'; }
 function _csLocUsers(loc){
-  var all = (typeof USERS !== 'undefined' && Array.isArray(USERS)) ? USERS.filter(function(u){ return !_csUserDeleted(u) && !_csHiddenAdmin(u); }) : [];
+  // خالد منذري (kmonthiry) يظهر في قوائم الأسماء لصالة 4 وجميع المواقع (إخفاء حساب المدير في شاشة المستخدمين فقط)
+  var all = (typeof USERS !== 'undefined' && Array.isArray(USERS)) ? USERS.filter(function(u){ return !_csUserDeleted(u) && (!_csHiddenAdmin(u) || _csIsKM(u)); }) : [];
   if(!loc) loc = _csLoc();
   if(!loc || loc === 'all') return all;
-  var f = all.filter(function(u){ return _csUserLoc(u) === loc; });
+  var f = all.filter(function(u){ return _csUserLoc(u) === loc || (loc === 'north' && _csIsKM(u)); });
   // إن لم يوجد موظفون مسجَّلون لهذا الموقع بعد: تُعرض كل الأسماء بدل قائمة فارغة
   return f.length ? f : all;
 }
