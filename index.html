@@ -22055,5 +22055,745 @@ function _csSupName(u){
 }
 try{ _csSyncUserLocField(); }catch(e){}
 </script>
+<!-- ═══════ وحدة تفتيش الأمتعة المتخلفة ═══════ -->
+<style>
+.bg-chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px;margin-bottom:10px;}
+.bg-chip{flex-shrink:0;border:1.5px solid #e2e8f0;background:#fff;color:#334155;border-radius:999px;padding:6px 13px;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.bg-chip.on{background:#0e2547;color:#fff;border-color:#0e2547;}
+.bg-chip .n{background:rgba(148,163,184,.25);border-radius:999px;padding:0 7px;font-size:11px;}
+.bg-chip.on .n{background:rgba(255,255,255,.2);}
+.bg-list{display:flex;flex-direction:column;gap:8px;}
+.bg-card{border:1.5px solid #e2e8f0;border-radius:12px;padding:11px 13px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s;}
+.bg-card:hover{border-color:#e5b46e;box-shadow:0 4px 14px rgba(14,37,71,.07);}
+.bg-card .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.bg-card .no{font-weight:900;color:#0e2547;font-size:14px;direction:ltr;unicode-bidi:embed;}
+.bg-card .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#64748b;}
+.bg-card .meta b{color:#0e2547;}
+.bg-st{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:800;white-space:nowrap;}
+.bg-act{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;background:#fde8e4;color:#b42318;}
+.bg-empty{text-align:center;color:#94a3b8;padding:36px 10px;font-size:13px;}
+.bg-todo{display:none;align-items:center;gap:10px;background:#fff8ec;border:1.5px solid #f3d9ad;color:#8a5a14;border-radius:12px;padding:10px 13px;margin-bottom:12px;font-size:13px;font-weight:700;cursor:pointer;}
+.bg-ov{display:none;position:fixed;inset:0;background:rgba(5,25,55,.55);z-index:100250;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}
+.bg-box{background:#fff;border-radius:16px;max-width:760px;width:100%;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;}
+.bg-hd{background:linear-gradient(135deg,#0e2547,#051937);color:#fff;padding:14px 18px;border-bottom:3px solid #e5b46e;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.bg-hd b{font-size:15px;font-weight:900;}
+.bg-hd small{display:block;font-size:11px;color:rgba(255,255,255,.65);margin-top:2px;}
+.bg-x{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:9px;width:34px;height:34px;cursor:pointer;font-size:17px;flex-shrink:0;}
+.bg-bd{padding:16px 18px;}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;margin-bottom:12px;}
+.bg-grid div{font-size:12.5px;color:#0e2547;font-weight:700;}
+.bg-grid span{display:block;font-size:11px;color:#64748b;font-weight:600;margin-bottom:2px;}
+.bg-steps{display:flex;align-items:center;gap:4px;margin:4px 0 14px;flex-wrap:wrap;}
+.bg-steps .s{flex:1;min-width:64px;text-align:center;border-radius:10px;padding:7px 4px;font-size:11px;font-weight:800;background:#f1f5f9;color:#94a3b8;}
+.bg-steps .s.on{box-shadow:0 0 0 2px currentColor inset;}
+.bg-tbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+.bg-tbl th{background:#f1f5f9;color:#0e2547;font-weight:800;padding:8px;text-align:right;font-size:11.5px;}
+.bg-tbl td{padding:7px 6px;border-bottom:1px solid #eef2f7;vertical-align:middle;}
+.bg-tbl .tag{direction:ltr;unicode-bidi:embed;font-weight:800;letter-spacing:.5px;}
+.bg-res{display:inline-flex;gap:4px;}
+.bg-res button{border:1.5px solid #e2e8f0;background:#fff;border-radius:8px;padding:5px 10px;font-family:var(--font);font-size:11.5px;font-weight:800;cursor:pointer;color:#475569;}
+.bg-res button.ok.on{background:#156342;border-color:#156342;color:#fff;}
+.bg-res button.hd.on{background:#c2412d;border-color:#c2412d;color:#fff;}
+.bg-note{width:100%;box-sizing:border-box;margin-top:5px;border:1.5px solid #f3c7bd;border-radius:8px;padding:6px 9px;font-family:var(--font);font-size:12px;}
+.bg-items{border:1.5px solid #e2e8f0;border-radius:12px;overflow:hidden;}
+.bg-it{padding:9px 11px;border-bottom:1px solid #eef2f7;}
+.bg-it:last-child{border-bottom:none;}
+.bg-it.held{background:#fff7f5;}
+.bg-it .r1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.bg-it .n{width:24px;height:24px;border-radius:50%;background:#f1f5f9;color:#475569;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bg-it .tag{direction:ltr;unicode-bidi:embed;font-weight:900;color:#0e2547;letter-spacing:.5px;font-size:13.5px;}
+.bg-it .fl{direction:ltr;unicode-bidi:embed;color:#64748b;font-size:12.5px;font-weight:700;}
+.bg-it .rs{margin-inline-start:auto;}
+.bg-r-ok{color:#156342;font-weight:800;} .bg-r-hd{color:#c2412d;font-weight:800;}
+.bg-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;justify-content:flex-start;}
+.bg-btn{border:none;border-radius:10px;padding:10px 16px;font-family:var(--font);font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:7px;}
+.bg-btn.pri{background:linear-gradient(135deg,#0e2547,#1b3a6b);color:#fff;}
+.bg-btn.go{background:linear-gradient(135deg,#156342,#0f4e3a);color:#fff;}
+.bg-btn.pur{background:linear-gradient(135deg,#6e3580,#4f2560);color:#fff;}
+.bg-btn.lt{background:#f1f5f9;color:#0e2547;}
+.bg-btn.dg{background:#fff;color:#b42318;border:1.5px solid #f3c7bd;}
+.bg-btn:disabled{opacity:.55;cursor:default;}
+.bg-sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:12px;}
+.bg-sig{border:1.5px solid #e2e8f0;border-radius:10px;padding:8px;text-align:center;font-size:11.5px;color:#64748b;min-height:92px;}
+.bg-sig b{display:block;color:#0e2547;font-size:12px;}
+.bg-sig img{max-height:46px;max-width:100%;display:block;margin:4px auto;}
+/* صفحة الخدمات الأرضية */
+#bgp-screen{display:none;position:fixed;inset:0;background:linear-gradient(135deg,#051937 0%,#0e2547 100%);z-index:100200;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;}
+#bgp-screen .wrap{background:#fff;border-radius:18px;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;margin:auto;}
+.bgp-sec{font-size:13px;font-weight:900;color:#0e2547;margin:16px 0 8px;display:flex;align-items:center;gap:8px;}
+.bgp-sec:before{content:"";width:3px;height:16px;background:#e5b46e;border-radius:2px;}
+.bgp-in{width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid #e2e8f0;border-radius:12px;font-family:var(--font);font-size:15px;outline:none;}
+.bgp-in:focus{border-color:#e5b46e;}
+.bgp-item{display:flex;align-items:center;gap:10px;border:1.5px solid #e2e8f0;border-radius:12px;padding:9px 11px;margin-bottom:7px;}
+.bgp-item .i{width:26px;height:26px;border-radius:50%;background:#0e2547;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bgp-item .t{flex:1;min-width:0;}
+.bgp-item .t b{display:block;direction:ltr;text-align:right;font-size:14px;color:#0e2547;letter-spacing:.5px;}
+.bgp-item .t span{font-size:12px;color:#64748b;}
+.bgp-item .d{border:none;background:#fde8e4;color:#b42318;border-radius:8px;width:32px;height:32px;font-size:16px;cursor:pointer;flex-shrink:0;}
+.bgp-big{width:100%;padding:15px;border:none;border-radius:12px;font-family:var(--font);font-size:15px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+.bgp-fl{display:flex;flex-wrap:wrap;gap:6px;}
+.bgp-fl button{border:2px solid #e2e8f0;background:#fff;border-radius:10px;padding:7px 11px;font-family:var(--font);font-size:13px;font-weight:800;color:#0e2547;cursor:pointer;direction:ltr;}
+.bgp-fl button small{display:block;font-size:10.5px;color:#64748b;font-weight:600;}
+.bgp-fl button.on{background:#0e2547;color:#fff;border-color:#0e2547;}
+.bgp-fl button.on small{color:#e5b46e;}
+#bgp-reader{width:100%;border-radius:12px;overflow:hidden;background:#000;min-height:220px;}
+#bgp-reader video{width:100% !important;object-fit:cover;}
+/* الطباعة */
+#bg-print{display:none;}
+@media print{
+  body.bg-printing > *:not(#bg-print){display:none !important;}
+  body.bg-printing #bg-print{display:block !important;}
+  html,body.bg-printing{background:#fff !important;}
+  @page{size:A4;margin:12mm;}
+}
+#bg-print .pf{font-family:var(--font),'Segoe UI',Tahoma,sans-serif;color:#0e2547;direction:rtl;}
+#bg-print .pf-hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0e2547;padding-bottom:8px;margin-bottom:12px;}
+#bg-print .pf-hd b{font-size:14px;display:block;}
+#bg-print .pf-hd span{font-size:11px;color:#475569;}
+#bg-print h1{font-size:19px;text-align:center;margin:6px 0 12px;}
+#bg-print table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px;}
+#bg-print th,#bg-print td{border:1px solid #94a3b8;padding:6px 7px;text-align:right;}
+#bg-print th{color:#0e2547 !important;font-weight:800;background:#e8edf5 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+#bg-print .ltr{direction:ltr;unicode-bidi:embed;}
+#bg-print .sg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px;}
+#bg-print .sg div{border:1px solid #94a3b8;border-radius:6px;padding:7px;min-height:105px;font-size:11px;text-align:center;}
+#bg-print .sg b{display:block;font-size:11.5px;margin-bottom:3px;}
+#bg-print .sg img{max-height:48px;max-width:100%;display:block;margin:4px auto;}
+#bg-print .qrp{text-align:center;padding-top:10mm;}
+#bg-print .qrp h1{font-size:30px;margin-bottom:6px;}
+#bg-print .qrp .loc{font-size:22px;color:#b9894a;font-weight:800;margin-bottom:10mm;}
+#bg-print .qrp .q{width:120mm;height:120mm;margin:0 auto 10mm;border:3px solid #0e2547;border-radius:8mm;padding:6mm;}
+#bg-print .qrp .q svg{width:100%;height:100%;}
+#bg-print .qrp ol{display:inline-block;text-align:right;font-size:17px;line-height:2.1;margin:0;}
+</style>
+
+<div id="bgp-screen"><div class="wrap">
+  <div style="background:linear-gradient(135deg,#0e2547 0%,#051937 100%);padding:16px 20px;text-align:center;border-bottom:3px solid #e5b46e;">
+    <div style="font-size:16px;font-weight:900;color:#fff;">طلب تفتيش أمتعة متخلفة</div>
+    <div style="font-size:11.5px;color:rgba(255,255,255,.65);margin-top:3px;">جمرك مطار الملك عبدالعزيز الدولي — <span id="bgp-loc">—</span></div>
+  </div>
+  <div id="bgp-body" style="padding:16px 18px;"></div>
+</div></div>
+
+<div class="bg-ov" id="bgp-sheet"><div class="bg-box" style="max-width:480px;">
+  <div class="bg-hd"><div><b id="bgp-sheet-t">إضافة قطعة</b></div><button class="bg-x" onclick="_bgpSheetClose()">✕</button></div>
+  <div class="bg-bd" id="bgp-sheet-b"></div>
+</div></div>
+
+<div class="bg-ov" id="bgp-scan"><div class="bg-box" style="max-width:480px;">
+  <div class="bg-hd"><div><b>مسح ملصق القطعة</b><small>وجّه الكاميرا إلى الباركود في ملصق الأمتعة</small></div><button class="bg-x" onclick="_bgpScanClose()">✕</button></div>
+  <div class="bg-bd"><div id="bgp-reader"></div><div id="bgp-scan-msg" style="font-size:12.5px;color:#64748b;text-align:center;margin-top:10px;line-height:1.7;"></div>
+    <button class="bg-btn lt" style="width:100%;justify-content:center;margin-top:10px;" onclick="_bgpScanClose();_bgpManual()">إدخال الرقم يدوياً</button></div>
+</div></div>
+
+<div class="bg-ov" id="bg-modal"><div class="bg-box">
+  <div class="bg-hd"><div><b id="bg-m-t">طلب تفتيش</b><small id="bg-m-s"></small></div><button class="bg-x" onclick="_bgClose()">✕</button></div>
+  <div class="bg-bd" id="bg-m-b"></div>
+</div></div>
+
+<div class="bg-ov" id="bg-qr"><div class="bg-box" style="max-width:460px;">
+  <div class="bg-hd"><div><b>رمز QR للصالة</b><small>يُثبَّت لدى الخدمات الأرضية لفتح طلب تفتيش بدون حساب</small></div><button class="bg-x" onclick="document.getElementById('bg-qr').style.display='none'">✕</button></div>
+  <div class="bg-bd" id="bg-qr-b"></div>
+</div></div>
+
+<div id="bg-print"></div>
+
+<script>
+(function(){
+// ── ثوابت عامة ──
+var BG_ST = {
+  pending:   {l:'بانتظار الموافقة', c:'#9a6a1f', bg:'#fff4e0'},
+  inspecting:{l:'قيد التفتيش',      c:'#0e2547', bg:'#e7edf7'},
+  done:      {l:'تم إنهاء التفتيش', c:'#6e3580', bg:'#f2eaf6'},
+  closed:    {l:'مغلقة',            c:'#156342', bg:'#e5f3ec'},
+  cancelled: {l:'ملغاة',            c:'#64748b', bg:'#f1f5f9'}
+};
+var BG_LOC = {north:'صالة رقم 4', hall1:'صالة رقم 1', hall3:'صالة رقم 3', private_aviation:'الطيران الخاص', executive:'التنفيذي'};
+var BG_FLHALL = {north:'T4', hall1:'T1', hall3:'H'};
+var SCAN_LIB = 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+function E(s){ return (typeof esc === 'function') ? esc(s == null ? '' : String(s)) : String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function $(id){ return document.getElementById(id); }
+function fmtDT(v){
+  if(!v) return '—';
+  var d = new Date(v); if(isNaN(d)) return String(v);
+  var p = function(n){ return String(n).padStart(2,'0'); };
+  return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function stBadge(s){ var o = BG_ST[s] || {l:s, c:'#64748b', bg:'#f1f5f9'}; return '<span class="bg-st" style="background:'+o.bg+';color:'+o.c+';">'+E(o.l)+'</span>'; }
+function rpcMsg(err, d){
+  var em = String((err && (err.message || err.code)) || '');
+  if(err && typeof _csRpcMissing === 'function' && _csRpcMissing(err)) return 'وحدة تفتيش الأمتعة غير مفعّلة في قاعدة البيانات — يلزم تشغيل ملف csims_bags.sql في Supabase.';
+  var r = d && d.reason;
+  var M = { link:'رابط الصالة غير صالح أو تم تجديده. امسح رمز QR المثبّت حالياً.', name:'اكتب اسمك (حرفان على الأقل).', sig:'التوقيع مطلوب.',
+    items:'أضف قطعة واحدة على الأقل (60 قطعة كحد أقصى).', tag:'رقم القطعة يجب أن يكون 10 أرقام.', dup:'يوجد رقم قطعة مكرر في الطلب.',
+    rate:'عدد الطلبات كبير الآن. حاول بعد دقائق.', auth:'انتهت الجلسة. سجّل الدخول مرة أخرى.', denied:'هذا الإجراء غير متاح لصلاحيتك.',
+    notfound:'الطلب غير موجود.', status:'تغيّرت حالة الطلب. حدّث الصفحة.', results:'حدّد نتيجة كل قطعة.', reason:'اكتب سبب الإلغاء.' };
+  return M[r] || (em ? ('تعذّر الاتصال بالنظام: ' + em.slice(0,160)) : 'تعذّر تنفيذ الطلب.');
+}
+async function rpc(fn, args){
+  if(typeof sbClient === 'undefined' || !sbClient) return {error:{message:'no client'}};
+  var res; try{ res = await sbClient.rpc(fn, args || {}); }catch(e){ res = {error:e}; }
+  if(!res.error && res.data && res.data.ok === false) return {fail:res.data, data:res.data};
+  return res;
+}
+function alertErr(t, res){ uiAlert('zi-alert', t, rpcMsg(res.error, res.fail)); }
+function waitClient(ms){
+  return new Promise(function(done){
+    var t0 = Date.now();
+    (function tick(){ if(typeof sbClient !== 'undefined' && sbClient) return done(true); if(Date.now()-t0 > ms) return done(false); setTimeout(tick, 250); })();
+  });
+}
+// توقيع: التوقيع المعتمد المحفوظ إن وجد، وإلا لوحة التوقيع
+function signWith(title, cb){
+  var saved = (typeof getUserSignature === 'function' && typeof currentUser !== 'undefined') ? getUserSignature(currentUser) : '';
+  if(saved && /^data:image\/(png|jpeg);base64,/.test(saved)){
+    uiConfirm('zi-check-circle', title, 'سيُستخدم توقيعك المعتمد المحفوظ في النظام.', 'توقيع', function(){ cb(saved); }, 'linear-gradient(135deg,#156342,#0f4e3a)');
+  } else {
+    openSigPad(title, function(img){ cb(img); }, '', 'وقّع داخل المربع');
+  }
+}
+
+// ══════════════ الطباعة (نموذج مؤقت إلى حين اعتماد النموذج الرسمي) ══════════════
+function printHtml(html){
+  var el = $('bg-print'); el.innerHTML = html;
+  document.body.classList.add('bg-printing');
+  var done = function(){ document.body.classList.remove('bg-printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(function(){ window.print(); }, 120);
+}
+function formHtml(r){
+  var it = r.items || [];
+  var held = it.filter(function(x){ return x.result === 'held'; }).length, clear = it.filter(function(x){ return x.result === 'clear'; }).length;
+  var rows = it.map(function(x, i){
+    var res = x.result === 'held' ? 'محجوزة' : x.result === 'clear' ? 'سليمة' : '—';
+    return '<tr><td style="text-align:center">'+(i+1)+'</td><td class="ltr">'+E(x.tag)+'</td><td>'+E(x.airline||'—')+'</td><td class="ltr">'+E(x.flight||'—')+'</td><td>'+res+'</td><td>'+E(x.note||'')+'</td></tr>';
+  }).join('');
+  var sig = function(t, name, img, at){
+    return '<div><b>'+t+'</b>'+(name ? E(name) : '&nbsp;')+(img ? '<img src="'+E(img)+'">' : '<div style="height:52px"></div>')+'<span>'+(at ? fmtDT(at) : '')+'</span></div>';
+  };
+  return '<div class="pf">' +
+    '<div class="pf-hd"><div><b>جمرك مطار الملك عبدالعزيز الدولي</b><span>التفتيش الجمركي — '+E((typeof CS_SECTIONS!=='undefined' && CS_SECTIONS[r.location]) || r.loc_label || '')+'</span></div>' +
+      '<div style="text-align:left"><b class="ltr">'+E(r.no)+'</b><span>'+fmtDT(r.created_at)+'</span></div></div>' +
+    '<h1>طلب تفتيش أمتعة متخلفة</h1>' +
+    '<table><tr><th style="width:22%">الصالة</th><td>'+E(r.loc_label || BG_LOC[r.location] || '')+'</td><th style="width:22%">الحالة</th><td>'+E((BG_ST[r.status]||{}).l || r.status)+'</td></tr>' +
+    '<tr><th>موظف الخدمات الأرضية</th><td>'+E(r.gh_name)+'</td><th>الموافقة على بدء التفتيش</th><td>'+(r.appr_name ? E(r.appr_name)+' — '+fmtDT(r.appr_at) : '—')+'</td></tr></table>' +
+    '<table><tr><th style="width:6%;text-align:center">م</th><th style="width:20%">رقم القطعة</th><th style="width:11%">الشركة</th><th style="width:15%">الرحلة</th><th style="width:12%">النتيجة</th><th>ملاحظات</th></tr>'+rows+'</table>' +
+    '<div style="font-size:12px;font-weight:700;">عدد القطع: '+it.length+' — سليمة: '+clear+' — محجوزة: '+held+'</div>' +
+    (r.status === 'cancelled' ? '<div style="margin-top:8px;font-size:12px;color:#b42318;font-weight:700;">أُلغي الطلب: '+E(r.cancel_reason||'')+' — '+E(r.cancel_name||'')+'</div>' : '') +
+    '<div class="sg">' + sig('موظف الخدمات الأرضية', r.gh_name, r.gh_sig, r.created_at) + sig('المفتش', r.insp_name, r.insp_sig, r.insp_at) + sig('مشرف الوردية', r.sup_name, r.sup_sig, r.sup_at) + '</div>' +
+    '<div style="margin-top:12px;font-size:10px;color:#64748b;display:flex;justify-content:space-between;"><span>نظام إدارة المحجوزات</span><span>طُبع في '+fmtDT(new Date())+'</span></div>' +
+  '</div>';
+}
+
+// ══════════════ صفحة الخدمات الأرضية (?bag=loc&k=key) ══════════════
+var P = { loc:null, k:null, info:null, name:'', items:[], img:'', flights:null, sheet:null, scanner:null, busy:false };
+var MINE_KEY = 'csims_bag_mine';
+function mine(){ try{ return JSON.parse(localStorage.getItem(MINE_KEY) || '[]') || []; }catch(e){ return []; } }
+function saveMine(x){ var a = mine().filter(function(m){ return m.id !== x.id; }); a.unshift(x); try{ localStorage.setItem(MINE_KEY, JSON.stringify(a.slice(0, 30))); }catch(e){} }
+function airlineOf(tag){
+  var m = P.info && P.info.airlines && P.info.airlines[String(tag).substr(1, 3)];
+  return m ? {i:m.i, n:m.n} : null;
+}
+function normFlight(v){
+  v = String(v||'').toUpperCase().replace(/\s+/g,'');
+  var m = v.match(/^([A-Z0-9]{2})(\d{1,5}[A-Z]?)$/); return m ? m[1]+' '+m[2] : v;
+}
+function hallFlights(iata){
+  var all = (P.flights || []), h = BG_FLHALL[P.loc], now = Date.now();
+  var out = all.filter(function(f){
+    var code = String(f.ai || String(f.n||'').split(' ')[0] || '').toUpperCase();
+    if(iata && code !== iata) return false;
+    if(h && typeof _flHall === 'function'){ try{ if(_flHall(f) !== h) return false; }catch(e){} }
+    var t = Date.parse(f.su || ''); if(isNaN(t)) return true;
+    return t > now - 24*3600e3 && t < now + 3*3600e3;
+  });
+  out.sort(function(a, b){ return Math.abs(now - (Date.parse(a.su)||0)) - Math.abs(now - (Date.parse(b.su)||0)); });
+  return out.slice(0, 8);
+}
+async function loadFlights(){
+  if(P.flights) return;
+  try{
+    var hr = await rpc('csims_flights_hall_lists');
+    if(hr && !hr.error && hr.data && typeof _fl !== 'undefined'){ _fl.halls = { t1:(hr.data.t1||'').trim()||null, h:(hr.data.h||'').trim()||null }; }
+    var r = await rpc('csims_flights_list');
+    P.flights = (r && !r.error && r.data && r.data.flights) || [];
+  }catch(e){ P.flights = []; }
+}
+function pMsg(ok, title, msg){
+  $('bgp-body').innerHTML = '<div style="text-align:center;padding:26px 6px;"><div style="width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:30px;'+
+    (ok ? 'background:#e5f3ec;color:#156342;">✓' : 'background:#fde8e4;color:#b42318;">!')+'</div><div style="font-size:17px;font-weight:900;color:#0e2547;">'+E(title)+'</div>'+
+    '<div style="font-size:13px;color:#64748b;margin-top:8px;line-height:1.8;">'+msg+'</div></div>';
+}
+function pRender(){
+  if(P.done){ return pRenderDone(); }
+  var items = P.items.map(function(x, i){
+    return '<div class="bgp-item"><span class="i">'+(i+1)+'</span><div class="t"><b>'+E(x.tag)+'</b><span>'+E(x.flight || (x.airline ? x.airline+' — بدون رقم رحلة' : 'بدون رحلة'))+'</span></div>'+
+      '<button class="d" title="حذف" onclick="_bgpDel('+i+')">✕</button></div>';
+  }).join('') || '<div style="text-align:center;color:#94a3b8;font-size:13px;padding:12px;border:2px dashed #e2e8f0;border-radius:12px;">لم تُضف أي قطعة بعد</div>';
+  var my = mine().filter(function(m){ return m.loc === P.loc; }).slice(0, 6);
+  $('bgp-body').innerHTML =
+    '<div class="bgp-sec">اسم موظف الخدمات الأرضية</div>' +
+    '<input id="bgp-name" class="bgp-in" autocomplete="name" placeholder="اكتب اسمك الكامل" value="'+E(P.name)+'" oninput="_bgpName(this.value)">' +
+    '<div class="bgp-sec">القطع المتخلفة ('+P.items.length+')</div>' + items +
+    '<div style="display:flex;gap:8px;margin-top:8px;">' +
+      '<button class="bgp-big" style="flex:2;background:linear-gradient(135deg,#00828e,#00666f);color:#fff;" onclick="_bgpScan()">📷 مسح ملصق القطعة</button>' +
+      '<button class="bgp-big" style="flex:1;background:#f1f5f9;color:#0e2547;font-size:13px;" onclick="_bgpManual()">إدخال يدوي</button></div>' +
+    '<div class="bgp-sec">التوقيع</div>' +
+    (P.img ? '<div style="border:2px solid #e2e8f0;border-radius:12px;padding:8px;text-align:center;"><img src="'+P.img+'" style="max-height:80px;max-width:100%;"></div>' +
+             '<button onclick="_bgpSign()" style="margin-top:8px;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#64748b;font-family:var(--font);font-weight:700;cursor:pointer;">إعادة التوقيع</button>'
+           : '<button onclick="_bgpSign()" style="width:100%;padding:14px;border:2px dashed #94a3b8;border-radius:12px;background:#f8fafc;color:#0e2547;font-family:var(--font);font-size:14px;font-weight:800;cursor:pointer;">✍️ اضغط للتوقيع</button>') +
+    '<button id="bgp-submit" class="bgp-big" style="margin-top:18px;background:linear-gradient(135deg,#156342,#0f4e3a);color:#fff;" onclick="_bgpSubmit()">حفظ الطلب وإرساله للجمارك</button>' +
+    '<div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:8px;line-height:1.7;">بعد الحفظ توجّه بالقطع إلى الجمارك. حالة الطلب: «بانتظار الموافقة».</div>' +
+    (my.length ? '<div class="bgp-sec">طلباتي على هذا الجهاز</div>' + my.map(function(m){
+      return '<div class="bgp-item" style="cursor:pointer" onclick="_bgpView('+Number(m.id)+')"><span class="i" style="background:#e5b46e;color:#0e2547">↗</span><div class="t"><b>'+E(m.no)+'</b><span>'+fmtDT(m.at)+' — '+Number(m.n||0)+' قطعة</span></div></div>';
+    }).join('') : '');
+}
+function pRenderDone(){
+  var d = P.done;
+  $('bgp-body').innerHTML = '<div style="text-align:center;padding:18px 4px 6px;">' +
+    '<div style="width:68px;height:68px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:32px;background:#e5f3ec;color:#156342;">✓</div>' +
+    '<div style="font-size:17px;font-weight:900;color:#0e2547;">تم إرسال الطلب</div>' +
+    '<div style="font-size:24px;font-weight:900;color:#b9894a;direction:ltr;margin:8px 0;">'+E(d.no)+'</div>' +
+    '<div style="font-size:13px;color:#64748b;line-height:1.8;">'+d.n+' قطعة — الحالة: بانتظار الموافقة<br>توجّه بالقطع إلى الجمارك لبدء التفتيش.</div></div>' +
+    '<div style="display:flex;gap:8px;margin-top:16px;"><button class="bgp-big" style="background:#0e2547;color:#fff;" onclick="_bgpView('+Number(d.id)+')">عرض الطلب</button>' +
+    '<button class="bgp-big" style="background:#f1f5f9;color:#0e2547;" onclick="_bgpNew()">طلب جديد</button></div>';
+}
+window._bgpName = function(v){ P.name = v; try{ localStorage.setItem('csims_bag_gh_name', v); }catch(e){} };
+window._bgpDel = function(i){ P.items.splice(i, 1); pRender(); };
+window._bgpNew = function(){ P.done = null; P.items = []; P.img = ''; pRender(); };
+window._bgpSign = function(){
+  openSigPad('توقيع موظف الخدمات الأرضية', function(img){ P.img = img; pRender(); }, '', 'وقّع داخل المربع بإصبعك');
+};
+// ورقة إضافة قطعة
+function sheetRender(){
+  var s = P.sheet, al = s.tag && /^\d{10}$/.test(s.tag) ? airlineOf(s.tag) : null;
+  if(al && !s.alTouched) s.airline = al.i;
+  var fl = hallFlights(s.airline || null);
+  var flHtml = fl.length ? '<div class="bgp-fl">' + fl.map(function(f){
+      var n = normFlight(f.n), tm = String(f.rl || f.sl || '').substr(11, 5);
+      return '<button type="button" class="'+(s.flight === n ? 'on' : '')+'" onclick="_bgpPickFl(\''+E(n)+'\')">'+E(n)+'<small>'+E(tm)+'</small></button>';
+    }).join('') + '</div>' : '<div style="font-size:12px;color:#94a3b8;">'+(P.flights ? 'لا توجد رحلات مطابقة الآن — اكتب الرحلة يدوياً.' : 'جارٍ تحميل الرحلات…')+'</div>';
+  $('bgp-sheet-b').innerHTML =
+    '<div class="bgp-sec" style="margin-top:0">رقم القطعة</div>' +
+    '<input id="bgp-s-tag" class="bgp-in" inputmode="numeric" maxlength="10" dir="ltr" placeholder="10 أرقام" value="'+E(s.tag)+'" '+(s.scanned ? 'readonly style="background:#f8fafc;font-weight:800;letter-spacing:1px;"' : '')+' oninput="_bgpTag(this.value)">' +
+    '<div class="bgp-sec">شركة الطيران</div>' +
+    (al && !s.alTouched ? '<div style="display:flex;align-items:center;justify-content:space-between;border:2px solid #e2e8f0;border-radius:12px;padding:10px 14px;"><b style="font-size:15px;color:#0e2547;">'+E(al.i)+' <span style="font-weight:600;color:#64748b;font-size:13px;">'+E(al.n||'')+'</span></b><button onclick="_bgpAlEdit()" style="border:none;background:none;color:#64748b;font-family:var(--font);cursor:pointer;">تغيير</button></div>'
+                        : '<input id="bgp-s-al" class="bgp-in" maxlength="3" dir="ltr" placeholder="رمز الشركة مثل SV" value="'+E(s.airline||'')+'" oninput="_bgpAl(this.value)">') +
+    '<div class="bgp-sec">الرحلة</div>' + flHtml +
+    '<input id="bgp-s-fl" class="bgp-in" style="margin-top:8px;" dir="ltr" maxlength="12" placeholder="أو اكتب رقم الرحلة مثل SV 1234" value="'+E(s.flight||'')+'" oninput="_bgpFl(this.value)">' +
+    '<button class="bgp-big" style="margin-top:16px;background:linear-gradient(135deg,#0e2547,#1b3a6b);color:#fff;" onclick="_bgpAddItem()">إضافة القطعة</button>';
+}
+function openSheet(tag, scanned){
+  P.sheet = {tag:tag||'', scanned:!!scanned, airline:'', flight:'', alTouched:false};
+  $('bgp-sheet-t').textContent = scanned ? 'تأكيد القطعة الممسوحة' : 'إدخال قطعة يدوياً';
+  $('bgp-sheet').style.display = 'flex';
+  sheetRender();
+  loadFlights().then(function(){ if(P.sheet) sheetRender(); });
+}
+window._bgpSheetClose = function(){ $('bgp-sheet').style.display = 'none'; P.sheet = null; };
+window._bgpManual = function(){ openSheet('', false); setTimeout(function(){ var t = $('bgp-s-tag'); if(t) t.focus(); }, 60); };
+window._bgpTag = function(v){
+  var d = String(v).replace(/\D/g,'').slice(0,10); P.sheet.tag = d;
+  if(d.length === 10){ var keep = P.sheet.flight; sheetRender(); P.sheet.flight = keep; var t = $('bgp-s-tag'); if(t){ t.focus(); t.setSelectionRange(10,10); } }
+};
+window._bgpAl = function(v){ P.sheet.airline = String(v).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3); P.sheet.alTouched = true; };
+window._bgpAlEdit = function(){ P.sheet.alTouched = true; sheetRender(); var a = $('bgp-s-al'); if(a) a.focus(); };
+window._bgpFl = function(v){ P.sheet.flight = v; };
+window._bgpPickFl = function(n){ P.sheet.flight = n; var a = $('bgp-s-al'); if(a) P.sheet.airline = a.value.toUpperCase(); sheetRender(); };
+window._bgpAddItem = function(){
+  var s = P.sheet; if(!s) return;
+  var a = $('bgp-s-al'); if(a) s.airline = a.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);
+  var f = $('bgp-s-fl'); if(f) s.flight = f.value;
+  if(!/^\d{10}$/.test(s.tag)){ uiAlert('zi-alert','رقم القطعة','رقم القطعة يجب أن يكون 10 أرقام كما في ملصق الأمتعة.'); return; }
+  if(P.items.some(function(x){ return x.tag === s.tag; })){ uiAlert('zi-alert','قطعة مكررة','هذه القطعة مضافة في الطلب.'); return; }
+  P.items.push({tag:s.tag, airline:(s.airline||'').toUpperCase(), flight:normFlight(s.flight).slice(0,12)});
+  _bgpSheetClose(); pRender();
+};
+// الماسح
+function loadScanLib(){
+  return new Promise(function(ok, no){
+    if(window.Html5Qrcode) return ok();
+    var s = document.createElement('script'); s.src = SCAN_LIB; s.onload = function(){ ok(); }; s.onerror = function(){ no(new Error('lib')); };
+    document.head.appendChild(s);
+  });
+}
+window._bgpScan = async function(){
+  $('bgp-scan').style.display = 'flex';
+  var msg = $('bgp-scan-msg'); msg.textContent = 'جارٍ تشغيل الكاميرا…';
+  try{ await loadScanLib(); }catch(e){ msg.textContent = 'تعذّر تحميل قارئ الباركود. استخدم الإدخال اليدوي.'; return; }
+  try{
+    var F = window.Html5QrcodeSupportedFormats;
+    P.scanner = new Html5Qrcode('bgp-reader', { formatsToSupport:[F.ITF, F.CODE_128, F.CODE_39], experimentalFeatures:{useBarCodeDetectorIfSupported:true}, verbose:false });
+    var last = '';
+    await P.scanner.start({facingMode:'environment'}, { fps:12, qrbox:function(w, h){ return {width:Math.round(Math.min(w*0.9, 360)), height:Math.round(Math.min(h*0.5, 150))}; } },
+      function(txt){
+        var d = String(txt||'').replace(/\D/g,'');
+        if(d.length === 10){
+          if(d === last) return; last = d;
+          if(P.items.some(function(x){ return x.tag === d; })){ msg.textContent = 'القطعة '+d+' مضافة مسبقاً.'; return; }
+          try{ if(navigator.vibrate) navigator.vibrate(80); }catch(e){}
+          _bgpScanClose(); openSheet(d, true);
+        } else if(d.length){ msg.textContent = 'رمز غير مطابق لرقم القطعة (10 أرقام).'; }
+      }, function(){});
+    msg.textContent = 'ضع الباركود داخل الإطار.';
+  }catch(e){
+    console.warn('scan:', e);
+    msg.textContent = 'تعذّر تشغيل الكاميرا. اسمح للمتصفح باستخدام الكاميرا، أو استخدم الإدخال اليدوي.';
+  }
+};
+window._bgpScanClose = function(){
+  $('bgp-scan').style.display = 'none';
+  var sc = P.scanner; P.scanner = null;
+  if(sc){ try{ var p = sc.stop(); if(p && p.then) p.then(function(){ try{ sc.clear(); }catch(e){} }, function(){}); }catch(e){} }
+};
+window._bgpSubmit = function(){
+  var n = $('bgp-name'); P.name = n ? n.value.trim() : P.name.trim();
+  if(P.name.length < 2){ uiAlert('zi-alert','الاسم','اكتب اسمك الكامل.'); return; }
+  if(!P.items.length){ uiAlert('zi-alert','القطع','امسح قطعة واحدة على الأقل.'); return; }
+  if(!P.img){ uiAlert('zi-alert','التوقيع','وقّع قبل حفظ الطلب.'); return; }
+  uiConfirm('zi-check-circle','حفظ الطلب', P.items.length+' قطعة باسم '+P.name+' — هل تريد إرسال الطلب للجمارك؟','حفظ وإرسال', async function(){
+    if(P.busy) return; P.busy = true;
+    var b = $('bgp-submit'); if(b){ b.disabled = true; b.textContent = 'جارٍ الحفظ…'; }
+    var res = await rpc('csims_bag_pub_submit', {p_loc:P.loc, p_k:P.k, p_name:P.name, p_sig:P.img, p_items:P.items});
+    P.busy = false;
+    if(res.error || res.fail){ if(b){ b.disabled = false; b.textContent = 'حفظ الطلب وإرسال للجمارك'; } alertErr('تعذّر الحفظ', res); return; }
+    var d = res.data;
+    saveMine({id:d.id, vk:d.vk, no:d.no, loc:P.loc, at:new Date().toISOString(), n:P.items.length});
+    P.done = {id:d.id, no:d.no, n:P.items.length};
+    P.items = []; P.img = '';
+    pRender();
+  }, 'linear-gradient(135deg,#156342,#0f4e3a)');
+};
+window._bgpView = async function(id){
+  var m = mine().find(function(x){ return Number(x.id) === Number(id); }); if(!m) return;
+  showModal('طلب '+m.no, 'جارٍ التحميل…', '<div class="bg-empty">جارٍ التحميل…</div>');
+  var res = await rpc('csims_bag_pub_get', {p_id:Number(m.id), p_vk:m.vk});
+  if(res.error || res.fail){ $('bg-m-b').innerHTML = '<div class="bg-empty">'+E(rpcMsg(res.error, res.fail))+'</div>'; return; }
+  renderDetail(res.data.req, true);
+};
+async function pRun(loc, k){
+  P.loc = loc; P.k = k;
+  window._bagMode = true; window._delegateMode = true;
+  try{ P.name = localStorage.getItem('csims_bag_gh_name') || ''; }catch(e){}
+  var scr = $('bgp-screen'); scr.style.display = 'flex';
+  try{ document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; document.body.classList.add('dp-mode'); }catch(e){}
+  var ls = $('login-screen'); if(ls) ls.style.visibility = 'hidden';
+  $('bgp-loc').textContent = BG_LOC[loc] || loc;
+  $('bgp-body').innerHTML = '<div class="bg-empty">جارٍ التحميل…</div>';
+  if(!(await waitClient(12000))){ pMsg(false, 'تعذّر الاتصال', 'تحقق من الإنترنت ثم أعد مسح رمز QR.'); return; }
+  var res = await rpc('csims_bag_pub_info', {p_loc:loc, p_k:k});
+  if(res.error || res.fail){ pMsg(false, 'لا يمكن فتح الطلب', E(rpcMsg(res.error, res.fail))); return; }
+  P.info = res.data;
+  $('bgp-loc').textContent = P.info.loc_label || BG_LOC[loc] || loc;
+  pRender();
+  loadFlights();
+}
+(function(){
+  try{
+    var q = new URLSearchParams(location.search);
+    if(q.get('bag') && q.get('k')){
+      window._bagMode = true; window._delegateMode = true;
+      var go = function(){ pRun(q.get('bag'), q.get('k')); };
+      if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    }
+  }catch(e){}
+})();
+
+// ══════════════ صفحة الموظفين ══════════════
+var S = { list:[], loaded:false, tab:'pending', q:'', cur:null, res:{}, loading:false };
+function me(){ return (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null; }
+function isAdm(){ var u = me(); return !!u && (u.role === 'admin' || String(u.username||'').toLowerCase() === 'kmonthiry'); }
+// مرحلة التجربة: الوحدة ظاهرة لمدير النظام (وحسابات «مفتش» التجريبية) فقط
+var BG_TRIAL = true;
+function bgVisible(){ var u = me(); return !!u && (!BG_TRIAL || isAdm() || u.role === 'inspector'); }
+function canFinish(){ var u = me(); return !!u && (u.role === 'inspector' || isAdm()); }
+function canClose(){ var u = me(); return !!u && (['shift_sup','dept_head','gm','inspector_mgr'].indexOf(u.role) > -1 || isAdm()); }
+function canRegen(){ var u = me(); return !!u && (['dept_head','gm','inspector_mgr'].indexOf(u.role) > -1 || isAdm()); }
+function viewLoc(){ try{ return (typeof _csLoc === 'function' && _csLoc()) || 'all'; }catch(e){ return 'all'; } }
+function needsMe(r){
+  if(r.status === 'pending') return true;
+  if(r.status === 'inspecting') return canFinish();
+  if(r.status === 'done') return canClose();
+  return false;
+}
+function injectUi(){
+  if($('page-bags')) return;
+  var ref = document.querySelector('.tab[data-page="referrals"]');
+  if(ref){
+    var b = document.createElement('button');
+    b.className = 'tab'; b.setAttribute('data-page', 'bags'); b.id = 'tab-bags';
+    b.onclick = function(){ showPage('bags'); };
+    b.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3"/><path d="M9 11v5M15 11v5"/></svg> <span class="tab-text">تفتيش الأمتعة</span> <span id="bg-tab-n" style="display:none;background:#e5b46e;color:#0e2547;border-radius:999px;padding:0 6px;font-size:10.5px;font-weight:900;margin-right:3px;"></span>';
+    ref.parentNode.insertBefore(b, ref.nextSibling);
+  }
+  var pref = $('page-referrals');
+  var pg = document.createElement('div'); pg.id = 'page-bags'; pg.className = 'page';
+  pg.innerHTML = '<div class="card">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">' +
+      '<div class="card-title" style="margin:0;border:none;padding:0;">تفتيش الأمتعة المتخلفة</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<button class="bg-btn lt" id="bg-qr-btn" style="display:none" onclick="_bgQr()">▦ رمز QR للصالة</button>' +
+        '<button class="bg-btn lt" onclick="_bgLoad()">↻ تحديث</button></div></div>' +
+    '<div class="bg-todo" id="bg-todo" onclick="_bgTodo()"></div>' +
+    '<div class="bg-chips" id="bg-chips"></div>' +
+    '<div class="sbar"><input type="text" id="bg-q" placeholder="بحث برقم القطعة / رقم الطلب / الرحلة / الاسم..." oninput="_bgSearch(this.value)" style="flex:1;"></div>' +
+    '<div class="bg-list" id="bg-list" style="margin-top:10px;"></div></div>';
+  if(pref && pref.parentNode) pref.parentNode.insertBefore(pg, pref.nextSibling);
+}
+function filtered(){
+  var vl = viewLoc(), q = S.q.trim().toLowerCase();
+  return S.list.filter(function(r){
+    if(vl && vl !== 'all' && r.location !== vl) return false;
+    if(!q) return true;
+    var hay = [r.no, r.gh_name, r.insp_name, r.appr_name].concat((r.items||[]).map(function(x){ return x.tag+' '+(x.flight||'')+' '+(x.airline||''); })).join(' ').toLowerCase();
+    return hay.indexOf(q) > -1;
+  });
+}
+function render(){
+  if(!$('page-bags')) return;
+  var qb = $('bg-qr-btn'); if(qb) qb.style.display = canClose() ? '' : 'none';
+  var arr = filtered(), cnt = {pending:0, inspecting:0, done:0, closed:0};
+  arr.forEach(function(r){ if(r.status in cnt) cnt[r.status]++; else if(r.status === 'cancelled') cnt.closed++; });
+  var tabs = [['pending','بانتظار الموافقة'],['inspecting','قيد التفتيش'],['done','تم إنهاء التفتيش'],['closed','مغلقة'],['all','الكل']];
+  $('bg-chips').innerHTML = tabs.map(function(t){
+    var n = t[0] === 'all' ? arr.length : cnt[t[0]];
+    return '<button class="bg-chip'+(S.tab === t[0] ? ' on' : '')+'" onclick="_bgTab(\''+t[0]+'\')">'+t[1]+' <span class="n">'+n+'</span></button>';
+  }).join('');
+  // ما ينتظرني
+  var todo = $('bg-todo'), u = me();
+  var wait = u && u.role === 'inspector' ? cnt.inspecting : (canClose() ? cnt.done : 0);
+  if(todo){
+    if(wait){ todo.style.display = 'flex'; todo.innerHTML = '✍️ بانتظار توقيعك: '+wait+' طلب'; todo.dataset.tab = u.role === 'inspector' ? 'inspecting' : 'done'; }
+    else todo.style.display = 'none';
+  }
+  var list = arr.filter(function(r){ return S.tab === 'all' || r.status === S.tab || (S.tab === 'closed' && r.status === 'cancelled'); });
+  var box = $('bg-list');
+  if(!S.loaded){ box.innerHTML = '<div class="bg-empty">'+(S.loading ? 'جارٍ التحميل…' : '')+'</div>'; return; }
+  box.innerHTML = list.length ? list.map(function(r){
+    var it = r.items || [], held = it.filter(function(x){ return x.result === 'held'; }).length;
+    var fls = []; it.forEach(function(x){ if(x.flight && fls.indexOf(x.flight) < 0) fls.push(x.flight); });
+    return '<div class="bg-card" onclick="_bgOpen('+Number(r.id)+')"><div class="top"><span class="no">'+E(r.no)+'</span><span style="display:flex;gap:6px;align-items:center;">'+
+      (needsMe(r) && r.status !== 'pending' ? '<span class="bg-act">بانتظار توقيعك</span>' : '')+stBadge(r.status)+'</span></div>'+
+      '<div class="meta"><span>🕑 '+fmtDT(r.created_at)+'</span><span>الخدمات الأرضية: <b>'+E(r.gh_name)+'</b></span><span>القطع: <b>'+it.length+'</b></span>'+
+      (held ? '<span style="color:#c2412d;font-weight:800;">محجوزة: '+held+'</span>' : '')+
+      (fls.length ? '<span>الرحلات: <b dir="ltr">'+E(fls.slice(0,4).join('، '))+(fls.length > 4 ? '…' : '')+'</b></span>' : '')+
+      (viewLoc() === 'all' ? '<span>'+E(BG_LOC[r.location]||r.location)+'</span>' : '')+'</div></div>';
+  }).join('') : '<div class="bg-empty">لا توجد طلبات '+(S.tab === 'all' ? '' : 'بحالة «'+E((BG_ST[S.tab]||{l:''}).l)+'»')+'</div>';
+}
+function badge(){
+  var n = $('bg-tab-n'); if(!n) return;
+  var u = me(), vl = viewLoc();
+  var c = S.list.filter(function(r){ return (vl === 'all' || r.location === vl) && (r.status === 'pending' || (r.status === 'inspecting' && canFinish()) || (r.status === 'done' && canClose())); }).length;
+  n.textContent = c; n.style.display = c ? 'inline-block' : 'none';
+}
+window._bgLoad = async function(silent){
+  if(!me() || S.loading || !bgVisible()) return;
+  S.loading = true; if(!silent) render();
+  var res = await rpc('csims_bag_list', {p_days:60});
+  S.loading = false;
+  if(res.error || res.fail){
+    if(!silent){ S.loaded = true; $('bg-list') && ($('bg-list').innerHTML = '<div class="bg-empty">'+E(rpcMsg(res.error, res.fail))+'</div>'); }
+    return;
+  }
+  S.list = res.data.list || []; S.loaded = true;
+  if(!S.tabSet){
+    var fl = filtered(), has = function(t){ return fl.some(function(r){ return r.status === t; }); };
+    if(!has(S.tab)){ var pick = ['pending','inspecting','done'].filter(has)[0]; if(pick) S.tab = pick; }
+  }
+  render(); badge();
+  if(S.cur && $('bg-modal').style.display === 'flex'){ var f = S.list.find(function(x){ return x.id === S.cur.id; }); if(f && f.status !== S.cur.status) _bgOpen(S.cur.id); }
+};
+window._bgTab = function(t){ S.tab = t; S.tabSet = true; render(); };
+window._bgTodo = function(){ var t = $('bg-todo').dataset.tab; if(t){ S.tab = t; render(); } };
+window._bgSearch = function(v){ S.q = v; render(); };
+function showModal(t, s, body){ $('bg-m-t').textContent = t; $('bg-m-s').textContent = s || ''; $('bg-m-b').innerHTML = body; $('bg-modal').style.display = 'flex'; }
+window._bgClose = function(){ $('bg-modal').style.display = 'none'; S.cur = null; };
+window._bgOpen = async function(id){
+  var cached = S.list.find(function(x){ return x.id === id; });
+  showModal('طلب '+(cached ? cached.no : ''), '', '<div class="bg-empty">جارٍ التحميل…</div>');
+  var res = await rpc('csims_bag_get', {p_id:id});
+  if(res.error || res.fail){ $('bg-m-b').innerHTML = '<div class="bg-empty">'+E(rpcMsg(res.error, res.fail))+'</div>'; return; }
+  S.cur = res.data.req; S.res = {};
+  (S.cur.items||[]).forEach(function(x){ S.res[x.id] = {result:x.result || null, note:x.note || ''}; });
+  renderDetail(S.cur, false);
+};
+function renderDetail(r, pub){
+  var it = r.items || [], editing = !pub && r.status === 'inspecting' && canFinish();
+  var order = ['pending','inspecting','done','closed'], idx = order.indexOf(r.status);
+  var steps = '<div class="bg-steps">' + order.map(function(s, i){
+    var o = BG_ST[s], on = i <= idx && r.status !== 'cancelled';
+    return '<div class="s'+(i === idx ? ' on' : '')+'" style="'+(on ? 'background:'+o.bg+';color:'+o.c+';' : '')+'">'+o.l+'</div>';
+  }).join('<span style="color:#cbd5e1">‹</span>') + '</div>';
+  var rows = it.map(function(x, i){
+    var cell;
+    if(editing){
+      var st = S.res[x.id] || {};
+      cell = '<div class="bg-res"><button class="ok'+(st.result === 'clear' ? ' on' : '')+'" onclick="_bgRes('+x.id+',\'clear\')">سليمة</button><button class="hd'+(st.result === 'held' ? ' on' : '')+'" onclick="_bgRes('+x.id+',\'held\')">محجوزة</button></div>';
+    } else {
+      cell = x.result === 'held' ? '<span class="bg-r-hd">محجوزة</span>' : x.result === 'clear' ? '<span class="bg-r-ok">سليمة</span>' : '<span style="color:#94a3b8">—</span>';
+    }
+    var note = editing ? ((S.res[x.id]||{}).result === 'held' ? '<input class="bg-note" maxlength="200" value="'+E((S.res[x.id]||{}).note || 'حُجزت لدى الجمارك')+'" oninput="_bgNote('+x.id+',this.value)">' : '')
+                       : (x.result === 'held' && x.note ? '<div style="font-size:12px;color:#b42318;margin-top:4px;">'+E(x.note)+'</div>' : '');
+    return '<div class="bg-it'+(x.result === 'held' && !editing ? ' held' : '')+'"><div class="r1"><span class="n">'+(i+1)+'</span><span class="tag">'+E(x.tag)+'</span><span class="fl">'+E(x.flight || x.airline || '—')+'</span><span class="rs">'+cell+'</span></div>'+note+'</div>';
+  }).join('');
+  var sig = function(t, n, img, at){ return '<div class="bg-sig"><b>'+t+'</b>'+(n ? E(n) : '—')+(img ? '<img src="'+E(img)+'">' : '')+'<div>'+(at ? fmtDT(at) : '')+'</div></div>'; };
+  var btns = [];
+  if(!pub){
+    if(r.status === 'pending') btns.push('<button class="bg-btn pri" onclick="_bgApprove()">✔ الموافقة على بدء التفتيش</button>');
+    if(editing) btns.push('<button class="bg-btn pur" onclick="_bgFinish()">✍️ إنهاء التفتيش والتوقيع</button>');
+    if(r.status === 'done' && canClose()) btns.push('<button class="bg-btn go" onclick="_bgSupClose()">✍️ التوقيع وإغلاق الطلب</button>');
+  }
+  btns.push('<button class="bg-btn lt" onclick="_bgPrint()">🖨 طباعة النموذج</button>');
+  if(!pub && r.status === 'pending' && canClose()) btns.push('<button class="bg-btn dg" onclick="_bgCancel()">إلغاء الطلب</button>');
+  S.view = r;
+  showModal('طلب '+r.no, (r.loc_label || BG_LOC[r.location] || '') + ' — ' + fmtDT(r.created_at),
+    steps +
+    (r.status === 'cancelled' ? '<div style="background:#f1f5f9;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#475569;margin-bottom:10px;">أُلغي الطلب بواسطة '+E(r.cancel_name||'')+' — '+E(r.cancel_reason||'')+'</div>' : '') +
+    '<div class="bg-grid"><div><span>موظف الخدمات الأرضية</span>'+E(r.gh_name)+'</div><div><span>الموافقة على بدء التفتيش</span>'+(r.appr_name ? E(r.appr_name)+' — '+fmtDT(r.appr_at) : '—')+'</div>' +
+    '<div><span>عدد القطع</span>'+it.length+'</div></div>' +
+    (editing ? '<div style="background:#f2eaf6;color:#6e3580;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;margin-bottom:8px;">حدّد نتيجة كل قطعة بعد الفحص بالأشعة، ثم وقّع لإنهاء التفتيش.</div>' : '') +
+    '<div class="bg-items">'+rows+'</div>' +
+    '<div class="bg-sigs">'+sig('موظف الخدمات الأرضية', r.gh_name, r.gh_sig, r.created_at)+sig('المفتش', r.insp_name, r.insp_sig, r.insp_at)+sig('مشرف الوردية', r.sup_name, r.sup_sig, r.sup_at)+'</div>' +
+    '<div id="bg-cancel-box"></div>' +
+    '<div class="bg-btns">'+btns.join('')+'</div>');
+}
+window._bgRes = function(id, v){ S.res[id] = S.res[id] || {}; S.res[id].result = v; if(v === 'held' && !S.res[id].note) S.res[id].note = 'حُجزت لدى الجمارك'; renderDetail(S.cur, false); };
+window._bgNote = function(id, v){ S.res[id] = S.res[id] || {}; S.res[id].note = v; };
+window._bgPrint = function(){ if(S.view) printHtml(formHtml(S.view)); };
+async function after(res, title, okMsg){
+  if(res.error || res.fail){ alertErr(title, res); if(res.fail && res.fail.reason === 'status') _bgLoad(true); return false; }
+  await _bgLoad(true);
+  if(S.cur) await _bgOpen(S.cur.id);
+  if(typeof showToast === 'function') try{ showToast(okMsg); }catch(e){}
+  return true;
+}
+window._bgApprove = function(){
+  var r = S.cur; if(!r) return;
+  uiConfirm('zi-check-circle','الموافقة على بدء التفتيش','طلب '+r.no+' — '+(r.items||[]).length+' قطعة. ستتغير الحالة إلى «قيد التفتيش».','موافقة', async function(){
+    after(await rpc('csims_bag_approve', {p_id:r.id}), 'تعذّرت الموافقة', 'بدأ التفتيش');
+  }, 'linear-gradient(135deg,#0e2547,#1b3a6b)');
+};
+window._bgFinish = function(){
+  var r = S.cur; if(!r) return;
+  var it = r.items || [], miss = it.filter(function(x){ return !(S.res[x.id] && S.res[x.id].result); });
+  if(miss.length){ uiAlert('zi-alert','النتيجة','حدّد نتيجة كل قطعة (سليمة أو محجوزة). المتبقي: '+miss.length); return; }
+  var held = it.filter(function(x){ return S.res[x.id].result === 'held'; }).length;
+  var results = it.map(function(x){ var s = S.res[x.id]; return {id:x.id, result:s.result, note:s.result === 'held' ? (String(s.note||'').trim() || 'حُجزت لدى الجمارك') : null}; });
+  signWith('توقيع المفتش — '+held+' محجوزة من '+it.length, async function(img){
+    after(await rpc('csims_bag_finish', {p_id:r.id, p_results:results, p_sig:img}), 'تعذّر إنهاء التفتيش', 'تم إنهاء التفتيش');
+  });
+};
+window._bgSupClose = function(){
+  var r = S.cur; if(!r) return;
+  signWith('توقيع مشرف الوردية — إغلاق الطلب '+r.no, async function(img){
+    after(await rpc('csims_bag_close', {p_id:r.id, p_sig:img}), 'تعذّر الإغلاق', 'أُغلق الطلب');
+  });
+};
+window._bgCancel = function(){
+  var box = $('bg-cancel-box'); if(!box) return;
+  box.innerHTML = '<div style="margin-top:12px;border:1.5px solid #f3c7bd;border-radius:10px;padding:10px;"><div style="font-size:12.5px;font-weight:800;color:#b42318;margin-bottom:6px;">سبب الإلغاء</div>' +
+    '<input id="bg-cancel-r" class="bg-note" style="margin:0 0 8px;" maxlength="200" placeholder="مثال: طلب مكرر"><button class="bg-btn dg" onclick="_bgCancelGo()">تأكيد الإلغاء</button></div>';
+  $('bg-cancel-r').focus();
+};
+window._bgCancelGo = async function(){
+  var r = S.cur, v = ($('bg-cancel-r')||{}).value || '';
+  if(v.trim().length < 2){ uiAlert('zi-alert','سبب الإلغاء','اكتب سبب الإلغاء.'); return; }
+  after(await rpc('csims_bag_cancel', {p_id:r.id, p_reason:v.trim()}), 'تعذّر الإلغاء', 'أُلغي الطلب');
+};
+// ── رمز QR للصالة ──
+var Q = { loc:null, k:null };
+window._bgQr = function(){
+  var u = me(); if(!u) return;
+  var ul = (typeof _csUserLoc === 'function') ? _csUserLoc(u) : 'north';
+  var vl = viewLoc();
+  Q.loc = ul !== 'all' ? ul : (vl && vl !== 'all' ? vl : 'north');
+  $('bg-qr').style.display = 'flex';
+  qrLoad(false);
+};
+async function qrLoad(regen){
+  var b = $('bg-qr-b'); b.innerHTML = '<div class="bg-empty">جارٍ التحميل…</div>';
+  var res = await rpc('csims_bag_hall_key', {p_loc:Q.loc, p_regen:!!regen});
+  if(res.error || res.fail){ b.innerHTML = '<div class="bg-empty">'+E(rpcMsg(res.error, res.fail))+'</div>'; return; }
+  Q.k = res.data.k;
+  var url = qrUrl(), svg = '';
+  try{ var q = qrcode(0, 'M'); q.addData(url); q.make(); svg = q.createSvgTag({cellSize:6, margin:2, scalable:true}); }catch(e){}
+  var u = me(), all = (typeof _csUserLoc === 'function') && _csUserLoc(u) === 'all';
+  b.innerHTML = (all ? '<select class="bgp-in" style="margin-bottom:10px;font-size:14px;" onchange="_bgQrLoc(this.value)">' + Object.keys(BG_LOC).map(function(l){ return '<option value="'+l+'"'+(l === Q.loc ? ' selected' : '')+'>'+BG_LOC[l]+'</option>'; }).join('') + '</select>'
+                     : '<div style="text-align:center;font-weight:900;color:#0e2547;margin-bottom:8px;">'+E(BG_LOC[Q.loc])+'</div>') +
+    '<div style="width:230px;height:230px;margin:0 auto;border:2px solid #e2e8f0;border-radius:14px;padding:8px;">'+svg+'</div>' +
+    '<div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:8px;direction:ltr;word-break:break-all;">'+E(url)+'</div>' +
+    '<div class="bg-btns" style="justify-content:center;"><button class="bg-btn pri" onclick="_bgQrPrint()">🖨 طباعة الملصق</button><button class="bg-btn lt" onclick="_bgQrCopy()">نسخ الرابط</button>' +
+    (canRegen() ? '<button class="bg-btn dg" onclick="_bgQrRegen()">تجديد الرمز</button>' : '') + '</div>';
+}
+// الرابط دائماً على موقع النظام المنشور (حتى لو فُتح النظام من ملف محلي على الجهاز)
+var BG_SITE = 'https://him-customs.netlify.app/';
+function qrUrl(){
+  var base = (location.protocol === 'https:' && !/^(localhost|127\.|192\.168\.)/.test(location.hostname)) ? location.origin + location.pathname : BG_SITE;
+  return base + '?bag=' + encodeURIComponent(Q.loc) + '&k=' + encodeURIComponent(Q.k);
+}
+window._bgQrLoc = function(l){ Q.loc = l; qrLoad(false); };
+window._bgQrCopy = function(){
+  var u = qrUrl();
+  try{ navigator.clipboard.writeText(u).then(function(){ uiAlert('zi-check-circle','تم النسخ','نُسخ رابط الصالة.'); }); }catch(e){ uiAlert('zi-info','الرابط', u); }
+};
+window._bgQrRegen = function(){
+  uiConfirm('zi-alert','تجديد رمز QR','سيتوقف الرمز المطبوع الحالي عن العمل، ويلزم طباعة الملصق الجديد وتثبيته لدى الخدمات الأرضية. هل تريد المتابعة؟','تجديد', function(){ qrLoad(true); });
+};
+window._bgQrPrint = function(){
+  var svg = ''; try{ var q = qrcode(0, 'M'); q.addData(qrUrl()); q.make(); svg = q.createSvgTag({cellSize:8, margin:1, scalable:true}); }catch(e){}
+  printHtml('<div class="pf qrp"><h1>طلب تفتيش الأمتعة المتخلفة</h1><div class="loc">'+E(BG_LOC[Q.loc])+'</div><div class="q">'+svg+'</div>' +
+    '<ol><li>امسح الرمز بكاميرا الجوال.</li><li>اكتب اسمك وامسح ملصقات القطع.</li><li>وقّع واحفظ الطلب، ثم توجّه بالقطع إلى الجمارك.</li></ol>' +
+    '<div style="margin-top:14mm;font-size:12px;color:#64748b;">جمرك مطار الملك عبدالعزيز الدولي — نظام إدارة المحجوزات</div></div>');
+};
+
+// ── الربط بالنظام: الصفحة، الصلاحيات، التحديث اللحظي ──
+['bgp-screen','bgp-sheet','bgp-scan','bg-modal','bg-qr','bg-print'].forEach(function(id){ var e = $(id); if(e && e.parentElement !== document.body) document.body.appendChild(e); });
+injectUi();
+var _sp = window.showPage;
+window.showPage = function(n){
+  var u = me();
+  if(u && u.role === 'inspector' && n !== 'bags') n = 'bags';
+  if(n === 'bags' && !bgVisible()) n = 'dashboard';
+  var r = _sp.apply(this, [n].concat([].slice.call(arguments, 1)));
+  if(n === 'bags'){ if(!S.tabSet){ S.tabSet = true; if(u && u.role === 'inspector') S.tab = 'inspecting'; } render(); _bgLoad(S.loaded); }
+  return r;
+};
+var _arp = window.applyRolePermissions;
+window.applyRolePermissions = function(role){
+  var r = _arp.apply(this, arguments);
+  try{
+    var t = $('tab-bags'); if(t) t.style.display = bgVisible() ? '' : 'none';
+    if(!bgVisible()) return r;
+    if(role === 'inspector'){
+      document.querySelectorAll('.tab[data-page]').forEach(function(x){ x.style.display = x.getAttribute('data-page') === 'bags' ? '' : 'none'; });
+      showPage('bags');
+    }
+    if(!S.sub && typeof sbClient !== 'undefined' && sbClient){
+      S.sub = true;
+      try{ sbClient.channel('csims-bags').on('postgres_changes', {event:'*', schema:'public', table:'csims_bag_requests'}, function(){ if(me()) _bgLoad(true); }).subscribe(); }catch(e){}
+    }
+    setTimeout(function(){ _bgLoad(true); }, 400);
+  }catch(e){ console.warn('bags role:', e); }
+  return r;
+};
+// الصلاحية الجديدة «مفتش»
+try{
+  var _rm = window._csRoleMap;
+  window._csRoleMap = function(){ var m = _rm(); m.inspector = 'مفتش'; return m; };
+  if(typeof _roleLabels === 'object' && _roleLabels) _roleLabels.inspector = 'مفتش';
+  if(typeof CS_SCOPED_GRANT === 'object' && CS_SCOPED_GRANT.dept_head && CS_SCOPED_GRANT.dept_head.indexOf('inspector') < 0) CS_SCOPED_GRANT.dept_head.push('inspector');
+  var addOpt = function(sel, after){
+    var s = $(sel); if(!s || s.querySelector('option[value="inspector"]')) return;
+    var o = document.createElement('option'); o.value = 'inspector'; o.textContent = 'مفتش';
+    var a = s.querySelector('option[value="'+after+'"]'); if(a && a.nextSibling) s.insertBefore(o, a.nextSibling); else s.appendChild(o);
+  };
+  addOpt('u-role', 'custody'); addOpt('uf-role', 'custody');
+}catch(e){ console.warn('bags role map:', e); }
+// إعادة العرض عند تبديل الموقع
+var _sw = window._csSwitchLoc;
+if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.apply(this, arguments); try{ render(); badge(); }catch(e){} return r; };
+})();
+</script>
+
 </body>
 </html>
