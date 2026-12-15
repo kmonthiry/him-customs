@@ -21854,7 +21854,8 @@ window._rfReplace = function(id){
   ['recToDb','trToDb','cdToDb','refToDb'].forEach(wrapTo);
   // المستخدمون
   var _du = window.dbToUser; if(typeof _du==='function') window.dbToUser = function(d){
-    if(d && Object.prototype.hasOwnProperty.call(d,'location')) window._csUserLocCol = true;
+    // عمود الموقع يُضاف للمستخدمين والسجلات معاً (csims_locations.sql)، فوجوده هنا يكفي حتى لو لم تُحمَّل سجلات بعد
+    if(d && Object.prototype.hasOwnProperty.call(d,'location')){ window._csUserLocCol = true; window._csLocCol = true; }
     if(d && Object.prototype.hasOwnProperty.call(d,'deleted_at')) window._csUserDelCol = true;
     if(d && Object.prototype.hasOwnProperty.call(d,'created_by')) window._csUserCreatorCol = true;
     var u = _du.apply(this, arguments);
@@ -21870,6 +21871,7 @@ window._rfReplace = function(id){
   // منع تسجيل بيانات جديدة أثناء عرض «جميع المواقع»
   function needLoc(){
     // قاعدة البيانات لم تُحدَّث بعد (لا يوجد عمود الموقع): يُمنع التسجيل لغير صالة 4 حتى لا يُحفظ بموقع خاطئ
+    if(!window._csLocCol && ((typeof currentUser!=='undefined' && currentUser && currentUser.location) || window._csUserLocCol)) window._csLocCol = true;
     if(_csLoc() && _csLoc()!=='all' && _csLoc()!=='north' && !window._csLocCol){
       uiAlert('zi-alert','قاعدة البيانات غير محدّثة','لم يتم تفعيل المواقع التشغيلية في قاعدة البيانات بعد، لذلك لا يمكن حفظ سجلات «'+_csLocLabel(_csLoc())+'» الآن. يرجى إبلاغ مدير النظام لتشغيل ملف التحديث (csims_locations.sql).');
       return true;
