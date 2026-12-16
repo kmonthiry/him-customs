@@ -3249,7 +3249,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
               <div style="background:linear-gradient(135deg,#eef2f8,#e5ebf3);border:1.5px solid #8ca5d0;border-radius:10px;padding:14px 16px;">
                 <div class="fi">
                   <label>رقم محضر الضبط <span style="color:#f26652;">*</span></label>
-                  <input type="text" id="f-dabt-num" placeholder="أدخل رقم محضر الضبط" oninput="updateReceipt()">
+                  <input type="text" id="f-dabt-num" placeholder="أدخل رقم محضر الضبط (أرقام فقط)" inputmode="numeric" pattern="[0-9]*" autocomplete="off" dir="ltr" style="text-align:right;" oninput="_csDigitsOnly(this);updateReceipt()">
                 </div>
               </div>
             </div>
@@ -15306,8 +15306,9 @@ window.doRegister = function() {
   var parcelsVal = document.getElementById('f-parcels').value.trim();
   if(!parcelsVal || parseInt(parcelsVal) < 1){ uiAlert('zi-alert','حقل إلزامي','يرجى إدخال عدد الطرود'); return; }
   var dabtVal = document.getElementById('f-dabt').value || 'لا';
-  var dabtNumVal = document.getElementById('f-dabt-num').value.trim();
+  var dabtNumVal = _csToDigits(document.getElementById('f-dabt-num').value).trim();
   if(dabtVal==='نعم' && !dabtNumVal){ uiAlert('zi-alert','حقل إلزامي','يرجى إدخال رقم محضر الضبط'); return; }
+  if(dabtVal==='نعم' && !/^[0-9]+$/.test(dabtNumVal)){ uiAlert('zi-alert','رقم محضر الضبط','رقم محضر الضبط يقبل أرقاماً فقط.'); return; }
   var reexpVal = document.getElementById('f-reexp').value;
   if(reexpVal==='نعم'){
     var reexpDateVal = document.getElementById('f-reexp-date').value;
@@ -22057,6 +22058,12 @@ function _csSupName(u){
 }
 try{ _csSyncUserLocField(); }catch(e){}
 </script>
+
+<script>
+// تحويل الأرقام العربية/الفارسية إلى إنجليزية وإبقاء الأرقام فقط
+function _csToDigits(v){ return String(v||'').replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660);}).replace(/[\u06F0-\u06F9]/g,function(c){return String(c.charCodeAt(0)-0x06F0);}); }
+function _csDigitsOnly(el){ var v=_csToDigits(el.value).replace(/[^0-9]/g,''); if(v!==el.value){ var p=el.selectionStart; el.value=v; try{ el.setSelectionRange(v.length,v.length); }catch(e){} } }
+</script>
 <!-- ═══════ وحدة تفتيش الأمتعة المتخلفة ═══════ -->
 <style>
 .bg-chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px;margin-bottom:10px;}
@@ -22227,7 +22234,7 @@ function rpcMsg(err, d){
   if(err && typeof _csRpcMissing === 'function' && _csRpcMissing(err)) return 'وحدة تفتيش الأمتعة غير مفعّلة في قاعدة البيانات — يلزم تشغيل ملف csims_bags.sql في Supabase.';
   var r = d && d.reason;
   var M = { link:'رابط الصالة غير صالح أو تم تجديده. امسح رمز QR المثبّت حالياً.', name:'اكتب اسمك (حرفان على الأقل).', sig:'التوقيع مطلوب.',
-    items:'أضف قطعة واحدة على الأقل (60 قطعة كحد أقصى).', tag:'رقم القطعة يجب أن يكون 10 أرقام.', dup:'يوجد رقم قطعة مكرر في الطلب.',
+    items:'أضف قطعة واحدة على الأقل (60 قطعة كحد أقصى).', tag:'رقم القطعة يجب أن يكون أرقاماً (من 4 إلى 20 رقماً).', dup:'يوجد رقم قطعة مكرر في الطلب.',
     rate:'عدد الطلبات كبير الآن. حاول بعد دقائق.', auth:'انتهت الجلسة. سجّل الدخول مرة أخرى.', denied:'هذا الإجراء غير متاح لصلاحيتك.',
     notfound:'الطلب غير موجود.', status:'تغيّرت حالة الطلب. حدّث الصفحة.', results:'حدّد نتيجة كل قطعة.', reason:'اكتب سبب الإلغاء.' };
   return M[r] || (em ? ('تعذّر الاتصال بالنظام: ' + em.slice(0,160)) : 'تعذّر تنفيذ الطلب.');
@@ -22300,17 +22307,32 @@ function normFlight(v){
   v = String(v||'').toUpperCase().replace(/\s+/g,'');
   var m = v.match(/^([A-Z0-9]{2})(\d{1,5}[A-Z]?)$/); return m ? m[1]+' '+m[2] : v;
 }
-function hallFlights(iata){
+// رحلات الصالة: «قريبة» (±3 ساعات) و«سابقة» (حتى 24 ساعة) — مع تصفية بما يكتبه الموظف
+function hallFlights(iata, q){
   var all = (P.flights || []), h = BG_FLHALL[P.loc], now = Date.now();
-  var out = all.filter(function(f){
+  q = String(q || '').toUpperCase().replace(/\s+/g, '');
+  var seen = {};
+  var list = all.filter(function(f){
     var code = String(f.ai || String(f.n||'').split(' ')[0] || '').toUpperCase();
     if(iata && code !== iata) return false;
     if(h && typeof _flHall === 'function'){ try{ if(_flHall(f) !== h) return false; }catch(e){} }
-    var t = Date.parse(f.su || ''); if(isNaN(t)) return true;
-    return t > now - 24*3600e3 && t < now + 3*3600e3;
+    var n = normFlight(f.n); if(seen[n]) return false;
+    if(q && n.replace(/\s+/g, '').indexOf(q) < 0) return false;
+    var t = Date.parse(f.su || ''); if(!isNaN(t) && !(t > now - 24*3600e3 && t < now + 3*3600e3)) return false;
+    seen[n] = 1; return true;
   });
-  out.sort(function(a, b){ return Math.abs(now - (Date.parse(a.su)||0)) - Math.abs(now - (Date.parse(b.su)||0)); });
-  return out.slice(0, 8);
+  var tOf = function(f){ var t = Date.parse(f.su || ''); return isNaN(t) ? now : t; };
+  var near = list.filter(function(f){ return tOf(f) >= now - 3*3600e3; })
+                 .sort(function(a, b){ return Math.abs(now - tOf(a)) - Math.abs(now - tOf(b)); });
+  var past = list.filter(function(f){ return tOf(f) < now - 3*3600e3; })
+                 .sort(function(a, b){ return tOf(b) - tOf(a); });
+  return { near: near.slice(0, 8), past: past.slice(0, 60) };
+}
+function flChip(f, sel){
+  var n = normFlight(f.n), raw = String(f.rl || f.sl || ''), tm = raw.substr(11, 5), day = raw.substr(0, 10);
+  var today = new Date(), iso = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  var lbl = (day && day !== iso ? 'أمس ' : '') + tm;
+  return '<button type="button" class="'+(sel === n ? 'on' : '')+'" onclick="_bgpPickFl(\''+E(n)+'\')">'+E(n)+'<small>'+E(lbl)+'</small></button>';
 }
 async function loadFlights(){
   if(P.flights) return;
@@ -22370,14 +22392,14 @@ window._bgpSign = function(){
 function sheetRender(){
   var s = P.sheet, al = s.tag && /^\d{10}$/.test(s.tag) ? airlineOf(s.tag) : null;
   if(al && !s.alTouched) s.airline = al.i;
-  var fl = hallFlights(s.airline || null);
-  var flHtml = fl.length ? '<div class="bgp-fl">' + fl.map(function(f){
-      var n = normFlight(f.n), tm = String(f.rl || f.sl || '').substr(11, 5);
-      return '<button type="button" class="'+(s.flight === n ? 'on' : '')+'" onclick="_bgpPickFl(\''+E(n)+'\')">'+E(n)+'<small>'+E(tm)+'</small></button>';
-    }).join('') + '</div>' : '<div style="font-size:12px;color:#94a3b8;">'+(P.flights ? 'لا توجد رحلات مطابقة الآن — اكتب الرحلة يدوياً.' : 'جارٍ تحميل الرحلات…')+'</div>';
+  var fl = hallFlights(s.airline || null, s.flQ || '');
+  var flHtml = (fl.near.length ? '<div class="bgp-fl">' + fl.near.map(function(f){ return flChip(f, s.flight); }).join('') + '</div>'
+               : '<div style="font-size:12px;color:#94a3b8;">'+(P.flights ? (fl.past.length ? 'لا توجد رحلات في الساعات القريبة.' : 'لا توجد رحلات مطابقة — اكتب الرحلة يدوياً.') : 'جارٍ تحميل الرحلات…')+'</div>') +
+    (fl.past.length ? '<button type="button" onclick="_bgpPastToggle()" style="margin-top:8px;width:100%;border:1.5px dashed #cbd5e1;background:#f8fafc;color:#0e2547;border-radius:10px;padding:9px;font-family:var(--font);font-size:13px;font-weight:800;cursor:pointer;">'+(s.showPast ? '▴ إخفاء الرحلات السابقة' : '▾ الرحلات السابقة ('+fl.past.length+')')+'</button>' +
+      (s.showPast ? '<div class="bgp-fl" style="margin-top:8px;max-height:230px;overflow-y:auto;">' + fl.past.map(function(f){ return flChip(f, s.flight); }).join('') + '</div>' : '') : '');
   $('bgp-sheet-b').innerHTML =
     '<div class="bgp-sec" style="margin-top:0">رقم القطعة</div>' +
-    '<input id="bgp-s-tag" class="bgp-in" inputmode="numeric" maxlength="10" dir="ltr" placeholder="10 أرقام" value="'+E(s.tag)+'" '+(s.scanned ? 'readonly style="background:#f8fafc;font-weight:800;letter-spacing:1px;"' : '')+' oninput="_bgpTag(this.value)">' +
+    '<input id="bgp-s-tag" class="bgp-in" inputmode="numeric" maxlength="20" dir="ltr" placeholder="رقم القطعة" value="'+E(s.tag)+'" '+(s.scanned ? 'readonly style="background:#f8fafc;font-weight:800;letter-spacing:1px;"' : '')+' oninput="_bgpTag(this.value)">' +
     '<div class="bgp-sec">شركة الطيران</div>' +
     (al && !s.alTouched ? '<div style="display:flex;align-items:center;justify-content:space-between;border:2px solid #e2e8f0;border-radius:12px;padding:10px 14px;"><b style="font-size:15px;color:#0e2547;">'+E(al.i)+' <span style="font-weight:600;color:#64748b;font-size:13px;">'+E(al.n||'')+'</span></b><button onclick="_bgpAlEdit()" style="border:none;background:none;color:#64748b;font-family:var(--font);cursor:pointer;">تغيير</button></div>'
                         : '<input id="bgp-s-al" class="bgp-in" maxlength="3" dir="ltr" placeholder="رمز الشركة مثل SV" value="'+E(s.airline||'')+'" oninput="_bgpAl(this.value)">') +
@@ -22395,18 +22417,25 @@ function openSheet(tag, scanned){
 window._bgpSheetClose = function(){ $('bgp-sheet').style.display = 'none'; P.sheet = null; };
 window._bgpManual = function(){ openSheet('', false); setTimeout(function(){ var t = $('bgp-s-tag'); if(t) t.focus(); }, 60); };
 window._bgpTag = function(v){
-  var d = String(v).replace(/\D/g,'').slice(0,10); P.sheet.tag = d;
-  if(d.length === 10){ var keep = P.sheet.flight; sheetRender(); P.sheet.flight = keep; var t = $('bgp-s-tag'); if(t){ t.focus(); t.setSelectionRange(10,10); } }
+  var prev = P.sheet.tag || '';
+  var d = (typeof _csToDigits === 'function' ? _csToDigits(v) : String(v)).replace(/\D/g,'').slice(0,20); P.sheet.tag = d;
+  if((d.length === 10) !== (prev.length === 10)){ var keep = P.sheet.flight; sheetRender(); P.sheet.flight = keep; var t = $('bgp-s-tag'); if(t){ t.focus(); t.setSelectionRange(d.length,d.length); } }
 };
 window._bgpAl = function(v){ P.sheet.airline = String(v).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3); P.sheet.alTouched = true; };
 window._bgpAlEdit = function(){ P.sheet.alTouched = true; sheetRender(); var a = $('bgp-s-al'); if(a) a.focus(); };
-window._bgpFl = function(v){ P.sheet.flight = v; };
-window._bgpPickFl = function(n){ P.sheet.flight = n; var a = $('bgp-s-al'); if(a) P.sheet.airline = a.value.toUpperCase(); sheetRender(); };
+window._bgpFl = function(v){
+  P.sheet.flight = v;
+  // التصفية أثناء الكتابة: تحديث قائمة الرحلات دون فقد مكان المؤشر
+  var q = String(v||'').toUpperCase().replace(/\s+/g,'');
+  if(q !== (P.sheet.flQ || '')){ P.sheet.flQ = q; if(q.length >= 2) P.sheet.showPast = true; var a = $('bgp-s-al'); if(a) P.sheet.airline = a.value.toUpperCase(); sheetRender(); var f = $('bgp-s-fl'); if(f){ f.focus(); try{ f.setSelectionRange(f.value.length, f.value.length); }catch(e){} } }
+};
+window._bgpPastToggle = function(){ P.sheet.showPast = !P.sheet.showPast; var a = $('bgp-s-al'); if(a) P.sheet.airline = a.value.toUpperCase(); var f = $('bgp-s-fl'); if(f) P.sheet.flight = f.value; sheetRender(); };
+window._bgpPickFl = function(n){ P.sheet.flight = n; P.sheet.flQ = ''; var a = $('bgp-s-al'); if(a) P.sheet.airline = a.value.toUpperCase(); sheetRender(); };
 window._bgpAddItem = function(){
   var s = P.sheet; if(!s) return;
   var a = $('bgp-s-al'); if(a) s.airline = a.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);
   var f = $('bgp-s-fl'); if(f) s.flight = f.value;
-  if(!/^\d{10}$/.test(s.tag)){ uiAlert('zi-alert','رقم القطعة','رقم القطعة يجب أن يكون 10 أرقام كما في ملصق الأمتعة.'); return; }
+  if(!/^\d{4,20}$/.test(s.tag)){ uiAlert('zi-alert','رقم القطعة','اكتب رقم القطعة كما في ملصق الأمتعة (4 أرقام على الأقل).'); return; }
   if(P.items.some(function(x){ return x.tag === s.tag; })){ uiAlert('zi-alert','قطعة مكررة','هذه القطعة مضافة في الطلب.'); return; }
   P.items.push({tag:s.tag, airline:(s.airline||'').toUpperCase(), flight:normFlight(s.flight).slice(0,12)});
   _bgpSheetClose(); pRender();
@@ -22430,12 +22459,12 @@ window._bgpScan = async function(){
     await P.scanner.start({facingMode:'environment'}, { fps:12, qrbox:function(w, h){ return {width:Math.round(Math.min(w*0.9, 360)), height:Math.round(Math.min(h*0.5, 150))}; } },
       function(txt){
         var d = String(txt||'').replace(/\D/g,'');
-        if(d.length === 10){
+        if(d.length >= 4 && d.length <= 20){
           if(d === last) return; last = d;
           if(P.items.some(function(x){ return x.tag === d; })){ msg.textContent = 'القطعة '+d+' مضافة مسبقاً.'; return; }
           try{ if(navigator.vibrate) navigator.vibrate(80); }catch(e){}
           _bgpScanClose(); openSheet(d, true);
-        } else if(d.length){ msg.textContent = 'رمز غير مطابق لرقم القطعة (10 أرقام).'; }
+        } else if(d.length){ msg.textContent = 'رمز غير مطابق لرقم القطعة.'; }
       }, function(){});
     msg.textContent = 'ضع الباركود داخل الإطار.';
   }catch(e){
@@ -22647,6 +22676,7 @@ function renderDetail(r, pub){
   }
   btns.push('<button class="bg-btn lt" onclick="_bgPrint()">🖨 طباعة النموذج</button>');
   if(!pub && r.status === 'pending' && canClose()) btns.push('<button class="bg-btn dg" onclick="_bgCancel()">إلغاء الطلب</button>');
+  if(!pub && isAdm()) btns.push('<button class="bg-btn dg" onclick="_bgDelete()">🗑 حذف الطلب</button>');
   S.view = r;
   showModal('طلب '+r.no, (r.loc_label || BG_LOC[r.location] || '') + ' — ' + fmtDT(r.created_at),
     steps +
@@ -22696,6 +22726,15 @@ window._bgCancel = function(){
   box.innerHTML = '<div style="margin-top:12px;border:1.5px solid #f3c7bd;border-radius:10px;padding:10px;"><div style="font-size:12.5px;font-weight:800;color:#b42318;margin-bottom:6px;">سبب الإلغاء</div>' +
     '<input id="bg-cancel-r" class="bg-note" style="margin:0 0 8px;" maxlength="200" placeholder="مثال: طلب مكرر"><button class="bg-btn dg" onclick="_bgCancelGo()">تأكيد الإلغاء</button></div>';
   $('bg-cancel-r').focus();
+};
+window._bgDelete = function(){
+  var r = S.cur; if(!r || !isAdm()) return;
+  uiConfirm('zi-alert','حذف الطلب نهائياً','سيُحذف الطلب '+r.no+' وكل قطعه وتواقيعه نهائياً، ولا يمكن استرجاعه. هل تريد المتابعة؟','حذف نهائي', async function(){
+    var res = await rpc('csims_bag_delete', {p_id:r.id});
+    if(res.error || res.fail){ alertErr('تعذّر الحذف', res); return; }
+    _bgClose(); await _bgLoad(true);
+    if(typeof showToast === 'function') try{ showToast('حُذف الطلب'); }catch(e){}
+  });
 };
 window._bgCancelGo = async function(){
   var r = S.cur, v = ($('bg-cancel-r')||{}).value || '';
@@ -22765,7 +22804,10 @@ window.applyRolePermissions = function(role){
   var r = _arp.apply(this, arguments);
   try{
     var t = $('tab-bags'); if(t) t.style.display = bgVisible() ? '' : 'none';
+    var showInsp = !BG_TRIAL || isAdm();
+    ['u-role','uf-role'].forEach(function(id){ var s = $(id), o = s && s.querySelector('option[value="inspector"]'); if(o){ o.hidden = !showInsp; o.disabled = !showInsp; o.style.display = showInsp ? '' : 'none'; } });
     if(!bgVisible()) return r;
+    bgNotifUi(role);
     if(role === 'inspector'){
       document.querySelectorAll('.tab[data-page]').forEach(function(x){ x.style.display = x.getAttribute('data-page') === 'bags' ? '' : 'none'; });
       showPage('bags');
@@ -22778,18 +22820,42 @@ window.applyRolePermissions = function(role){
   }catch(e){ console.warn('bags role:', e); }
   return r;
 };
+// المفتش: لا تظهر له إشعارات سجل المحجوزات (المهملات/المتأخرة/طلبات الاعتماد)
+(function(){
+  var isInsp = function(){ var u = me(); return !!u && u.role === 'inspector'; };
+  var wrapEmpty = function(name){ var f = window[name]; if(typeof f !== 'function') return; window[name] = function(){ return isInsp() ? [] : f.apply(this, arguments); }; };
+  wrapEmpty('buildNotifications'); wrapEmpty('getPendingApprovals');
+  ['checkOverdueReminderOnce','showOverdueReminder'].forEach(function(name){ var f = window[name]; if(typeof f !== 'function') return; window[name] = function(){ if(isInsp()) return; return f.apply(this, arguments); }; });
+})();
+function bgNotifUi(role){
+  var hide = role === 'inspector', w = $('notif-wrapper'); if(w) w.style.display = hide ? 'none' : '';
+  var p = $('notif-panel'); if(p && hide) p.style.display = 'none';
+  if(hide){ var m = document.getElementById('_ovdBackdrop'); if(m) m.remove(); }
+  try{ if(typeof updateNotifBadge === 'function') updateNotifBadge(); }catch(e){}
+}
 // الصلاحية الجديدة «مفتش»
 try{
   var _rm = window._csRoleMap;
   window._csRoleMap = function(){ var m = _rm(); m.inspector = 'مفتش'; return m; };
   if(typeof _roleLabels === 'object' && _roleLabels) _roleLabels.inspector = 'مفتش';
-  if(typeof CS_SCOPED_GRANT === 'object' && CS_SCOPED_GRANT.dept_head && CS_SCOPED_GRANT.dept_head.indexOf('inspector') < 0) CS_SCOPED_GRANT.dept_head.push('inspector');
+  // مرحلة التجربة: صلاحية «مفتش» يمنحها مدير النظام فقط
+  if(!BG_TRIAL && typeof CS_SCOPED_GRANT === 'object' && CS_SCOPED_GRANT.dept_head && CS_SCOPED_GRANT.dept_head.indexOf('inspector') < 0) CS_SCOPED_GRANT.dept_head.push('inspector');
   var addOpt = function(sel, after){
     var s = $(sel); if(!s || s.querySelector('option[value="inspector"]')) return;
     var o = document.createElement('option'); o.value = 'inspector'; o.textContent = 'مفتش';
     var a = s.querySelector('option[value="'+after+'"]'); if(a && a.nextSibling) s.insertBefore(o, a.nextSibling); else s.appendChild(o);
   };
   addOpt('u-role', 'custody'); addOpt('uf-role', 'custody');
+  var _sro = window._csSyncRoleOptions;
+  if(typeof _sro === 'function') window._csSyncRoleOptions = function(target){
+    var r = _sro.apply(this, arguments);
+    try{
+      var show = !BG_TRIAL || isAdm() || (target && target.role === 'inspector');
+      var o = document.querySelector('#u-role option[value="inspector"]');
+      if(o){ o.hidden = !show; o.disabled = !show; o.style.display = show ? '' : 'none'; }
+    }catch(e){}
+    return r;
+  };
 }catch(e){ console.warn('bags role map:', e); }
 // إعادة العرض عند تبديل الموقع
 var _sw = window._csSwitchLoc;
