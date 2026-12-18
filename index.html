@@ -605,7 +605,7 @@ tr:hover td{background:linear-gradient(90deg,rgba(14,37,71,.03),transparent);}
 
   /* ── الخدمات الجمركية ── */
   #page-services .card > div[style*="grid-template-columns"]{grid-template-columns:1fr!important;}
-  #page-services .card > div > div{border-radius:14px!important;padding:16px 14px!important;}
+  #page-services .card > div[style*="grid-template-columns"] > div{border-radius:14px!important;padding:16px 14px!important;}
 
   /* ── مودال الحاسبة على الجوال ── */
   #airline-calc-modal{align-items:flex-end!important;}
@@ -3504,6 +3504,25 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
     </div>
   </div>
 
+  <!-- ═══ المكتبة الإلكترونية ═══ -->
+  <div class="card" id="svc-elibrary" style="margin-bottom:16px;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+      <div style="width:3px;height:20px;background:var(--se);border-radius:2px;"></div>
+      <span style="font-size:15px;font-weight:900;color:var(--pr);">المكتبة الإلكترونية</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+      <!-- بطاقة النماذج التشغيلية -->
+      <div onclick="openLibForms()" style="background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:22px 20px;cursor:pointer;transition:all .25s;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;" onmouseover="this.style.borderColor='#0996D4';this.style.boxShadow='0 6px 24px rgba(9,150,212,.15)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='#e2e8f0';this.style.boxShadow='0 2px 10px rgba(0,0,0,.05)';this.style.transform='none'">
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,#e0f3fb,#b3deef);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#0996D4;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></div>
+        <div style="font-size:15px;font-weight:900;color:var(--pr);margin-bottom:8px;">النماذج التشغيلية</div>
+        <div style="font-size:12px;color:#64748b;line-height:1.7;margin-bottom:14px;">النماذج المعتمدة للعمل اليومي، جاهزة للتنزيل والطباعة.</div>
+        <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:auto;">
+          <span style="font-size:12px;color:#0996D4;font-weight:800;">عرض ←</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ═══ الأدلة الاسترشادية ═══ -->
   <div class="card" style="margin-bottom:16px;">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;">
@@ -3554,6 +3573,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
 
     </div>
   </div>
+</div>
 </div>
 
 </div>
@@ -22128,6 +22148,150 @@ function _csDigitsOnly(el){ var v=_csToDigits(el.value).replace(/[^0-9]/g,''); i
   if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.apply(this, arguments); try{ syncForm(); }catch(e){} return r; };
   var _arp = window.applyRolePermissions;
   if(typeof _arp === 'function') window.applyRolePermissions = function(){ var r = _arp.apply(this, arguments); try{ syncForm(); }catch(e){} return r; };
+})();
+</script>
+<!-- ═══════ المكتبة الإلكترونية — النماذج التشغيلية ═══════ -->
+<style>
+#lib-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:flex-start;justify-content:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:20px;overflow-y:auto;}
+#lib-modal.open{display:flex;}
+#lib-modal .lb-box{background:#fff;border-radius:20px;padding:24px 22px;width:100%;max-width:760px;box-shadow:0 20px 60px rgba(0,0,0,.22);font-family:var(--font);direction:rtl;margin:auto;}
+#lib-modal .lb-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:14px;background:#fff;}
+#lib-modal .lb-row + .lb-row{margin-top:10px;}
+#lib-modal .lb-ic{width:42px;height:42px;flex-shrink:0;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;letter-spacing:.3px;color:#fff;}
+#lib-modal .lb-t{font-size:14px;font-weight:800;color:var(--pr);line-height:1.5;word-break:break-word;}
+#lib-modal .lb-s{font-size:11.5px;color:#94a3b8;margin-top:2px;}
+#lib-modal .lb-btn{border:none;border-radius:10px;padding:9px 14px;font-family:var(--font);font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+#lib-modal .lb-dl{background:#0996D4;color:#fff;}
+#lib-modal .lb-dl:disabled{opacity:.6;cursor:wait;}
+#lib-modal .lb-mini{background:#f1f5f9;color:#475569;padding:8px 10px;}
+#lib-modal .lb-del{background:#fef2f2;color:#b91c1c;padding:8px 10px;}
+#lib-modal .lb-add{border:1.5px dashed #b3deef;background:#f8fbfd;border-radius:14px;padding:14px;margin-bottom:16px;}
+#lib-modal .lb-add input[type=text]{width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:10px;font-family:var(--font);font-size:13px;background:#fff;}
+@media(max-width:600px){ #lib-modal{padding:10px;} #lib-modal .lb-box{padding:18px 14px;} #lib-modal .lb-adm{flex-wrap:wrap;} #lib-modal .lb-adm .lb-acts{width:100%;justify-content:flex-end;} }
+</style>
+<div id="lib-modal" onclick="if(event.target===this)closeLibForms()">
+  <div class="lb-box" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:44px;height:44px;background:linear-gradient(135deg,#e0f3fb,#b3deef);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#0996D4;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+        <div><div style="font-size:15px;font-weight:900;color:var(--pr);">النماذج التشغيلية</div><div style="font-size:11.5px;color:#94a3b8;">المكتبة الإلكترونية</div></div>
+      </div>
+      <button onclick="closeLibForms()" style="background:#f1f5f9;border:none;border-radius:8px;color:#64748b;font-size:16px;cursor:pointer;padding:6px 10px;line-height:1;"><i class="zi zi-x"></i></button>
+    </div>
+    <div id="lib-add" class="lb-add" style="display:none;">
+      <div style="font-size:13px;font-weight:900;color:var(--pr);margin-bottom:10px;">إضافة نموذج <span style="font-size:11px;color:#94a3b8;font-weight:700;">(مدير النظام)</span></div>
+      <input type="text" id="lib-title" maxlength="150" placeholder="اسم النموذج">
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;">
+        <input type="file" id="lib-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg" style="flex:1;min-width:180px;font-family:var(--font);font-size:12px;">
+        <button class="lb-btn lb-dl" id="lib-up" onclick="libUpload()">رفع النموذج</button>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:8px;">PDF أو Word أو Excel أو PowerPoint أو صورة — حتى 8 ميغابايت</div>
+    </div>
+    <input type="text" id="lib-q" placeholder="ابحث في النماذج..." oninput="libRender()" style="width:100%;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:10px;font-family:var(--font);font-size:13px;background:#f8fafc;margin-bottom:14px;">
+    <div id="lib-list"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var LIB_MAX = 8 * 1024 * 1024, items = [], loaded = false;
+  function isAdm(){ try{ return !!currentUser && (currentUser.role === 'admin' || String(currentUser.username||'').toLowerCase() === 'kmonthiry'); }catch(e){ return false; } }
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  async function rpc(fn, args){
+    if(typeof sbClient === 'undefined' || !sbClient) return {error:{message:'no client'}};
+    var r; try{ r = await sbClient.rpc(fn, args || {}); }catch(e){ r = {error:e}; }
+    if(!r.error && r.data && r.data.ok === false) return {fail:r.data};
+    return r;
+  }
+  function why(r){
+    var c = r && r.fail && r.fail.reason;
+    if(c === 'denied') return 'هذه العملية متاحة لمدير النظام فقط.';
+    if(c === 'size') return 'حجم الملف أكبر من 8 ميغابايت.';
+    if(c === 'auth') return 'انتهت الجلسة، سجّل الدخول من جديد.';
+    if(c === 'notfound') return 'النموذج غير موجود، ربما حُذف.';
+    var m = r && r.error && (r.error.message || r.error.code) || '';
+    if(/csims_lib|PGRST202|404|schema cache/i.test(m)) return 'المكتبة غير مفعّلة بعد في قاعدة البيانات. يرجى من مدير النظام تشغيل ملف csims_library.sql.';
+    return 'تعذّر الاتصال، حاول مرة أخرى.';
+  }
+  function kind(n, mime){
+    var e = String(n||'').split('.').pop().toLowerCase();
+    if(e === 'pdf' || /pdf/.test(mime)) return ['PDF', '#dc2626'];
+    if(/^docx?$/.test(e)) return ['WORD', '#2563eb'];
+    if(/^xlsx?$/.test(e)) return ['EXCEL', '#16a34a'];
+    if(/^pptx?$/.test(e)) return ['PPT', '#ea580c'];
+    if(/^(png|jpe?g)$/.test(e)) return ['IMG', '#7c3aed'];
+    return ['FILE', '#64748b'];
+  }
+  function sz(b){ b = +b || 0; return b >= 1048576 ? (b/1048576).toFixed(1) + ' ميغابايت' : Math.max(1, Math.round(b/1024)) + ' كيلوبايت'; }
+  function msg(t, c){ document.getElementById('lib-list').innerHTML = '<div style="text-align:center;padding:36px 16px;color:' + (c||'#94a3b8') + ';font-size:13px;font-weight:700;line-height:1.8;">' + t + '</div>'; }
+  window.libRender = function(){
+    var q = (document.getElementById('lib-q').value || '').trim().toLowerCase();
+    var arr = items.filter(function(f){ return !q || String(f.title).toLowerCase().indexOf(q) > -1 || String(f.file_name).toLowerCase().indexOf(q) > -1; });
+    if(!items.length) return msg('لا توجد نماذج مضافة حتى الآن.' + (isAdm() ? '<br>أضف أول نموذج من الأعلى.' : ''));
+    if(!arr.length) return msg('لا توجد نتائج مطابقة.');
+    var adm = isAdm();
+    document.getElementById('lib-list').innerHTML = arr.map(function(f){
+      var k = kind(f.file_name, f.mime);
+      return '<div class="lb-row' + (adm ? ' lb-adm' : '') + '"><div class="lb-ic" style="background:' + k[1] + ';">' + k[0] + '</div>' +
+        '<div style="flex:1;min-width:0;"><div class="lb-t">' + esc(f.title) + '</div><div class="lb-s">' + kind(f.file_name, f.mime)[0] + ' · ' + sz(f.size) + '</div></div>' +
+        '<div class="lb-acts" style="display:flex;gap:6px;align-items:center;">' +
+          (adm ? '<button class="lb-btn lb-mini" title="تعديل الاسم" onclick="libRename(' + f.id + ')"><i class="zi zi-edit"></i></button><button class="lb-btn lb-del" title="حذف" onclick="libDelete(' + f.id + ')"><i class="zi zi-trash"></i></button>' : '') +
+          '<button class="lb-btn lb-dl" onclick="libDownload(' + f.id + ', this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>تنزيل</button>' +
+        '</div></div>';
+    }).join('');
+  };
+  async function load(){
+    if(!loaded) msg('جاري التحميل...');
+    var r = await rpc('csims_lib_list', {p_section:'forms'});
+    if(r.error || r.fail){ if(!loaded) msg(why(r), '#b91c1c'); return; }
+    items = (r.data && r.data.items) || []; loaded = true; libRender();
+  }
+  window.openLibForms = function(){
+    var m = document.getElementById('lib-modal'); if(m.parentNode !== document.body) document.body.appendChild(m);
+    document.getElementById('lib-add').style.display = isAdm() ? '' : 'none';
+    document.getElementById('lib-q').value = '';
+    m.classList.add('open'); load();
+  };
+  window.closeLibForms = function(){ document.getElementById('lib-modal').classList.remove('open'); };
+  window.libDownload = async function(id, btn){
+    if(btn) btn.disabled = true;
+    var r = await rpc('csims_lib_get', {p_id:id});
+    if(btn) btn.disabled = false;
+    if(r.error || r.fail) return uiAlert('zi-alert', 'تعذّر التنزيل', why(r));
+    var bin = atob(r.data.data), a8 = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) a8[i] = bin.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([a8], {type: r.data.mime || 'application/octet-stream'}));
+    var a = document.createElement('a'); a.href = url; a.download = r.data.file_name || 'نموذج'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  };
+  window.libUpload = async function(){
+    if(!isAdm()) return;
+    var t = document.getElementById('lib-title'), fi = document.getElementById('lib-file'), f = fi.files && fi.files[0];
+    if(!f) return uiAlert('zi-alert', 'اختر ملفاً', 'اختر ملف النموذج أولاً.');
+    if(f.size > LIB_MAX) return uiAlert('zi-alert', 'الملف كبير', 'حجم الملف أكبر من 8 ميغابايت.');
+    var title = (t.value || '').trim() || f.name.replace(/\.[^.]+$/, '');
+    var btn = document.getElementById('lib-up'); btn.disabled = true; btn.textContent = 'جاري الرفع...';
+    var data = await new Promise(function(ok){ var fr = new FileReader(); fr.onload = function(){ ok(String(fr.result).split(',')[1] || ''); }; fr.onerror = function(){ ok(''); }; fr.readAsDataURL(f); });
+    var r = await rpc('csims_lib_add', {p_section:'forms', p_title:title, p_file_name:f.name, p_mime:f.type || '', p_data:data});
+    btn.disabled = false; btn.textContent = 'رفع النموذج';
+    if(r.error || r.fail) return uiAlert('zi-alert', 'تعذّر الرفع', why(r));
+    t.value = ''; fi.value = ''; load();
+  };
+  window.libDelete = function(id){
+    var f = items.find(function(x){ return x.id === id; }); if(!f) return;
+    uiConfirm('zi-trash', 'حذف النموذج', 'سيُحذف «' + f.title + '» نهائياً من المكتبة لجميع المستخدمين.', 'حذف', async function(){
+      var r = await rpc('csims_lib_delete', {p_id:id});
+      if(r.error || r.fail) return uiAlert('zi-alert', 'تعذّر الحذف', why(r));
+      load();
+    }, '#dc2626');
+  };
+  window.libRename = async function(id){
+    var f = items.find(function(x){ return x.id === id; }); if(!f) return;
+    var n = prompt('اسم النموذج', f.title); if(n == null) return; n = n.trim(); if(!n || n === f.title) return;
+    var r = await rpc('csims_lib_rename', {p_id:id, p_title:n});
+    if(r.error || r.fail) return uiAlert('zi-alert', 'تعذّر التعديل', why(r));
+    load();
+  };
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeLibForms(); });
 })();
 </script>
 <!-- ═══════ وحدة تفتيش الأمتعة المتخلفة ═══════ -->
