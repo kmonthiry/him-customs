@@ -6028,10 +6028,15 @@ var WH = {
   H1W: {name:'مستودع الغربي',   cap:150},
   H1B: {name:'مستودع البيسمنت', cap:150},
   H1C: {name:'مستودع المهربات', cap:150},
-  H1A: {name:'خزنة A',          cap:15}
+  H1A: {name:'خزنة A',          cap:15},
+  // صالة رقم 3
+  H3WA: {name:'مستودع A', cap:150},
+  H3SA: {name:'خزنة A',   cap:15},
+  H3WD: {name:'مستودع D', cap:150},
+  H3SD: {name:'خزنة D',   cap:15}
 };
 // مواقع التخزين لكل موقع تشغيلي (غير المذكور يستخدم مواقع صالة رقم 4)
-var WH_LOC = { hall1: ['H1W','H1B','H1C','H1A'] };
+var WH_LOC = { hall1: ['H1W','H1B','H1C','H1A'], hall3: ['H3WA','H3SA','H3WD','H3SD'] };
 var WH_DEFAULT = ['WA','WB','SA','SB','SC'];
 // مفاتيح مواقع التخزين للموقع المعروض (keep: قيمة حالية تُبقى ظاهرة حتى لو كانت لموقع آخر)
 function _whKeys(loc, keep){
