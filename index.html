@@ -6003,8 +6003,33 @@ var WH = {
   WB: {name:'مستودع B', cap:150},
   SA: {name:'خزنة A',   cap:15},
   SB: {name:'خزنة B',   cap:15},
-  SC: {name:'خزنة C',   cap:15}
+  SC: {name:'خزنة C',   cap:15},
+  // صالة رقم 1
+  H1W: {name:'مستودع الغربي',   cap:150},
+  H1B: {name:'مستودع البيسمنت', cap:150},
+  H1C: {name:'مستودع المهربات', cap:150},
+  H1A: {name:'خزنة A',          cap:15}
 };
+// مواقع التخزين لكل موقع تشغيلي (غير المذكور يستخدم مواقع صالة رقم 4)
+var WH_LOC = { hall1: ['H1W','H1B','H1C','H1A'] };
+var WH_DEFAULT = ['WA','WB','SA','SB','SC'];
+// مفاتيح مواقع التخزين للموقع المعروض (keep: قيمة حالية تُبقى ظاهرة حتى لو كانت لموقع آخر)
+function _whKeys(loc, keep){
+  if(!loc){ try{ loc = (typeof _csLoc === 'function') ? _csLoc() : 'north'; }catch(e){ loc = 'north'; } }
+  var ks;
+  if(loc === 'all'){ ks = WH_DEFAULT.slice(); Object.keys(WH_LOC).forEach(function(l){ WH_LOC[l].forEach(function(k){ if(ks.indexOf(k) < 0) ks.push(k); }); }); }
+  else ks = (WH_LOC[loc] || WH_DEFAULT).slice();
+  if(keep && WH[keep] && ks.indexOf(keep) < 0) ks.unshift(keep);
+  return ks;
+}
+// اسم مع تمييز الصالة عند عرض كل المواقع (خزنة A موجودة في صالتين)
+function _whOptLabel(k, loc){
+  var n = WH[k] ? WH[k].name : k;
+  if(!loc){ try{ loc = _csLoc(); }catch(e){} }
+  var LN = {north:'صالة رقم 4', hall1:'صالة رقم 1', hall3:'صالة رقم 3', private_aviation:'الطيران الخاص', executive:'التنفيذي'};
+  if(loc === 'all'){ for(var l in WH_LOC){ if(WH_LOC[l].indexOf(k) > -1) return n + ' — ' + (LN[l] || l); } return n + ' — صالة رقم 4'; }
+  return n;
+}
 
 var records = [];
 var transfers = [];
@@ -6047,7 +6072,7 @@ function renderSmugRows(){
       '</select></td>'+
       '<td style="text-align:center;"><input type="number" min="0" value="'+r.count+'" data-sr-field="count" data-sr-idx="'+i+'" style="font-size:12px;padding:4px 6px;text-align:center;width:80px;"></td>'+
       '<td style="text-align:center;"><select data-sr-field="loc" data-sr-idx="'+i+'" style="font-size:12px;padding:4px 6px;width:100%;border-radius:7px;border:1.5px solid var(--bd);">'+
-        Object.keys(WH).map(function(k){ return '<option value="'+k+'"'+(r.loc===k?' selected':'')+'>'+WH[k].name+'</option>'; }).join('')+
+        _whKeys(null, r.loc).map(function(k){ return '<option value="'+k+'"'+(r.loc===k?' selected':'')+'>'+_whOptLabel(k)+'</option>'; }).join('')+
       '</select></td>'+
       '<td style="text-align:center;"><button onclick="deleteSmugRow('+i+')" style="background:#fee2e2;border:none;border-radius:6px;color:#dc2626;cursor:pointer;padding:3px 8px;font-size:13px;"><i class="zi zi-x"></i></button></td>'+
     '</tr>';
@@ -12173,6 +12198,12 @@ window._refpSendLink = async function(){
   _dlShowLinkModal(r, url, d.expires_at);
 };
 
+// اسم الموقع التشغيلي للإحالة في رسالة المندوب
+function _dlLocName(r){
+  var L = {north:'صالة رقم 4', hall1:'صالة رقم 1', hall3:'صالة رقم 3', private_aviation:'الطيران الخاص', executive:'التنفيذي'};
+  var loc = (r && r.location) || (typeof _csNewLoc==='function' ? _csNewLoc() : 'north');
+  return L[loc] || L.north;
+}
 function _dlShareText(r, url, exp){
   // اسم الجهة حسب نوع الإحالة (الحجر الزراعي والبيطري / الغذاء والدواء / الحياة الفطرية)
   var agency = _refDelegateLabel(r).replace(/^مندوب\s+/, '');
@@ -12189,7 +12220,7 @@ function _dlShareText(r, url, exp){
   return 'السلام عليكم ورحمة الله وبركاته\n' +
     'الزملاء الكرام في ' + agency + '\n\n' +
     '📋 *إحالة ' + toAgency + '*\n' +
-    '🏢 الصالة: 4\n' +
+    '🏢 الموقع: ' + _dlLocName(r) + '\n' +
     '📅 التاريخ: ' + dateTxt + '\n' +
     '📦 الأصناف: ' + items + '\n\n' +
     '🔗 *رابط استكمال الإحالة:*\n' + url + '\n\n' +
@@ -14632,7 +14663,7 @@ function renderDash() {
 
   // نسبة إشغال المستودعات والخزنات
   var totalCap=0, totalUsed=0;
-  Object.keys(WH).forEach(function(wid){
+  _whKeys().forEach(function(wid){
     var w=WH[wid], u=0;
     records.forEach(function(r){ if(r.wh===wid && r.status==='محجوز') u+=(parseInt(r.parcels)||1); });
     totalCap+=w.cap; totalUsed+=u;
@@ -14672,7 +14703,7 @@ function renderDash() {
     '</div>';
 
   // بطاقة لكل مستودع/خزنة
-  Object.keys(WH).forEach(function(wid){
+  _whKeys().forEach(function(wid){
     var w=WH[wid], used=0;
     records.forEach(function(r){ if(r.wh===wid && r.status==='محجوز') used+=(parseInt(r.parcels)||1); });
     var pct=w.cap>0?Math.round(used/w.cap*100):0;
@@ -14682,7 +14713,7 @@ function renderDash() {
       '<div style="background:'+bgCol+';border:1px solid '+col+'22;border-radius:14px;padding:12px 16px;margin-bottom:8px;">'+
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1px;">'+
           '<span style="font-size:14px;font-weight:900;color:'+col+';">'+pct+'%</span>'+
-          '<span style="font-size:13px;font-weight:800;color:#0e2547;">'+w.name+'</span>'+
+          '<span style="font-size:13px;font-weight:800;color:#0e2547;">'+_whOptLabel(wid)+'</span>'+
         '</div>'+
         '<div style="display:flex;align-items:center;gap:8px;">'+
           '<span style="font-size:11px;color:#94a3b8;white-space:nowrap;">'+used+' / '+w.cap+'</span>'+
@@ -15469,11 +15500,11 @@ function renderWhSummary() {
   var el=document.getElementById('wh-summary');
   if(!el) return;
   var totalCap=0,totalUsed=0,whArr=[];
-  Object.keys(WH).forEach(function(wid){
+  _whKeys().forEach(function(wid){
     var w=WH[wid],u=0;
     records.forEach(function(r){ if(r.wh===wid&&r.status==='محجوز') u+=(parseInt(r.parcels)||1); });
     totalCap+=w.cap; totalUsed+=u;
-    whArr.push({name:w.name,used:u,cap:w.cap,pct:w.cap>0?Math.round(u/w.cap*100):0});
+    whArr.push({name:_whOptLabel(wid),used:u,cap:w.cap,pct:w.cap>0?Math.round(u/w.cap*100):0});
   });
   var tPct=totalCap>0?Math.round(totalUsed/totalCap*100):0;
   var tCol=tPct>80?'#f26652':tPct>50?'#f39c12':'#27ae60';
@@ -15544,7 +15575,7 @@ function renderWH() {
     resSec.innerHTML = '';
   }
 
-  Object.keys(WH).forEach(function(wid){
+  _whKeys().forEach(function(wid){
     var w=WH[wid], whRecs=[];
     records.forEach(function(r){ if(r.wh===wid && r.status==='محجوز') whRecs.push(r); });
     var used=whRecs.length;
@@ -15567,7 +15598,7 @@ function renderWH() {
     }
     if(used+3<w.cap) slots+='<div style="font-size:11px;color:#999;padding:4px 8px;">... + '+(w.cap-used-3)+' فارغ</div>';
     cont.innerHTML += '<div class="wp"><div class="wb">' +
-      '<div class="wt">'+w.name+'<span class="badge">'+used+'/'+w.cap+'</span></div>' +
+      '<div class="wt">'+_whOptLabel(wid)+'<span class="badge">'+used+'/'+w.cap+'</span></div>' +
       '<div style="background:#eee;border-radius:10px;height:8px;overflow:hidden;margin-bottom:12px;">' +
       '<div style="width:'+pct+'%;background:'+col+';height:100%;border-radius:10px;"></div></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">'+slots+'</div>' +
@@ -15987,7 +16018,7 @@ function renderEditSmugRows(){
       '</select></td>'+
       '<td style="text-align:center;"><input type="number" min="0" value="'+r.count+'" data-esr-field="count" data-esr-idx="'+i+'" style="font-size:12px;padding:4px 6px;text-align:center;width:70px;border-radius:7px;border:1.5px solid var(--bd);"></td>'+
       '<td><select data-esr-field="loc" data-esr-idx="'+i+'" style="font-size:12px;padding:4px 6px;width:100%;border-radius:7px;border:1.5px solid var(--bd);">'+
-        Object.keys(WH).map(function(k){ return '<option value="'+k+'"'+(r.loc===k?' selected':'')+'>'+WH[k].name+'</option>'; }).join('')+
+        _whKeys(null, r.loc).map(function(k){ return '<option value="'+k+'"'+(r.loc===k?' selected':'')+'>'+_whOptLabel(k)+'</option>'; }).join('')+
       '</select></td>'+
       '<td style="text-align:center;"><button onclick="deleteEditSmugRow('+i+')" style="background:#fee2e2;border:none;border-radius:6px;color:#dc2626;cursor:pointer;padding:3px 8px;font-size:13px;"><i class="zi zi-x"></i></button></td>'+
     '</tr>';
@@ -16127,7 +16158,7 @@ function _doEditRecord(id){
               '<input type="date" id="enr-date" value="'+(_newR.seizureDate||_newR.date||'').substring(0,10)+'" style="border:1.5px solid #b1dfbb;border-radius:8px;padding:8px;font-family:var(--font);font-size:13px;width:100%;box-sizing:border-box;"></div>' +
             '<div class="fi"><label style="font-size:11px;color:#155724;font-weight:700;">موقع التخزين</label>' +
               '<select id="enr-wh" style="border:1.5px solid #b1dfbb;border-radius:8px;padding:8px;font-family:var(--font);font-size:13px;width:100%;box-sizing:border-box;">' +
-                Object.keys(WH).map(function(k){ return '<option value="'+k+'"'+(_newR.wh===k?' selected':'')+'>'+WH[k].name+'</option>'; }).join('') +
+                _whKeys(null, _newR.wh).map(function(k){ return '<option value="'+k+'"'+(_newR.wh===k?' selected':'')+'>'+_whOptLabel(k)+'</option>'; }).join('') +
               '</select></div>' +
           '</div>' +
           '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #b1dfbb;">' +
@@ -19391,19 +19422,19 @@ function renderReports(){
   var stored=0;
   records.forEach(function(r){ if(r.status==='محجوز') stored += (parseInt(r.parcels)||1); });
   var totalCap=0;
-  Object.keys(WH).forEach(function(k){ totalCap+=WH[k].cap; });
+  _whKeys().forEach(function(k){ totalCap+=WH[k].cap; });
   document.getElementById('r-total').textContent = records.length;
   document.getElementById('r-occ').textContent   = totalCap>0?Math.round(stored/totalCap*100)+'%':'0%';
   document.getElementById('r-pend').textContent  = stored;
 
   var occHtml='';
-  Object.keys(WH).forEach(function(wid){
+  _whKeys().forEach(function(wid){
     var w=WH[wid], used=0;
     records.forEach(function(r){ if(r.wh===wid && r.status==='محجوز') used++; });
     var pct=w.cap>0?Math.round(used/w.cap*100):0;
     var col=pct>80?'#9a1f1f':pct>50?'#a67513':'#166342';
     occHtml += '<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;">' +
-      '<span>'+w.name+'</span><span>'+used+'/'+w.cap+' ('+pct+'%)</span></div>' +
+      '<span>'+_whOptLabel(wid)+'</span><span>'+used+'/'+w.cap+' ('+pct+'%)</span></div>' +
       '<div style="background:#eee;border-radius:20px;height:14px;overflow:hidden;">' +
       '<div style="width:'+pct+'%;background:'+col+';height:100%;border-radius:20px;"></div></div></div>';
   });
@@ -21452,10 +21483,10 @@ function _flOnShow(){
 <script>
 // ═══════ مرفقات الإحالات (صور + PDF) ═══════
 // الجمارك يرفق من نافذة «عرض» الإحالة — ومندوب الجهة يراها داخل رابط استكمال الإحالة
-var _RF_MAX_PDF = 3 * 1024 * 1024, _RF_MAX_FILES = 8;
+var _RF_MAX_PDF = 5 * 1024 * 1024, _RF_MAX_FILES = 8;
 function _rfFmtSize(b){ b = +b || 0; return b >= 1048576 ? (b/1048576).toFixed(1) + ' م.ب' : Math.max(1, Math.round(b/1024)) + ' ك.ب'; }
 function _rfReason(r){
-  return ({ type:'نوع الملف غير مدعوم. المسموح: صور أو PDF.', size:'حجم الملف أكبر من 3 ميغابايت.', count:'الحد الأقصى ' + _RF_MAX_FILES + ' مرفقات لكل إحالة.',
+  return ({ type:'نوع الملف غير مدعوم. المسموح: صور أو PDF.', size:'حجم الملف أكبر من 5 ميغابايت.', count:'الحد الأقصى ' + _RF_MAX_FILES + ' مرفقات لكل إحالة.',
             notfound:'لم يتم العثور على الإحالة في قاعدة البيانات. احفظ الإحالة أولاً.', data:'تعذّر قراءة الملف.', invalid:'انتهت صلاحية الرابط.' })[r] || 'تعذّر تنفيذ العملية.';
 }
 function _rfHint(err){
@@ -22064,6 +22095,41 @@ try{ _csSyncUserLocField(); }catch(e){}
 function _csToDigits(v){ return String(v||'').replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660);}).replace(/[\u06F0-\u06F9]/g,function(c){return String(c.charCodeAt(0)-0x06F0);}); }
 function _csDigitsOnly(el){ var v=_csToDigits(el.value).replace(/[^0-9]/g,''); if(v!==el.value){ var p=el.selectionStart; el.value=v; try{ el.setSelectionRange(v.length,v.length); }catch(e){} } }
 </script>
+
+<script>
+// ═══ مواقع التخزين حسب الموقع التشغيلي (القوائم الثابتة) ═══
+(function(){
+  var IDS = ['f-wh','ra-new-wh','ba-receipt-wh','e-wh','e-bag-wh'];
+  function fill(sel, keys){
+    var v = sel.value;
+    sel.innerHTML = keys.map(function(k){ return '<option value="'+k+'">'+(typeof _whOptLabel==='function' ? _whOptLabel(k) : (WH[k]?WH[k].name:k))+'</option>'; }).join('');
+    if(v && keys.indexOf(v) > -1) sel.value = v;
+  }
+  function allKeys(){ return Object.keys(WH); }
+  // افتراضياً كل الرموز موجودة (حتى يُضبط أي سجل بقيمته)، وتُعرض عند الفتح مواقع الصالة فقط
+  function initAll(){ IDS.forEach(function(id){ var s = document.getElementById(id); if(s) fill(s, allKeys()); }); syncForm(); }
+  function onOpen(e){ var s = e.target; if(!s || IDS.indexOf(s.id) < 0) return; fill(s, _whKeys(null, s.value)); }
+  function onClose(e){ var s = e.target; if(!s || IDS.indexOf(s.id) < 0) return; setTimeout(function(){ if(document.activeElement !== s) fill(s, allKeys()); }, 0); }
+  document.addEventListener('focusin', onOpen, true);
+  document.addEventListener('mousedown', onOpen, true);
+  document.addEventListener('touchstart', onOpen, {capture:true, passive:true});
+  document.addEventListener('focusout', onClose, true);
+  // نموذج تسجيل حجز جديد: القيمة الافتراضية من مواقع الصالة الحالية
+  function syncForm(){
+    var s = document.getElementById('f-wh'); if(!s) return;
+    var ks = _whKeys();
+    if(ks.indexOf(s.value) < 0){ s.value = ks[0]; try{ if(typeof updateLoc === 'function') updateLoc(); }catch(e){} }
+  }
+  window._whSyncForm = syncForm;
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll); else initAll();
+  var _sp = window.showPage;
+  if(typeof _sp === 'function') window.showPage = function(n){ var r = _sp.apply(this, arguments); try{ if(n === 'seizure') syncForm(); }catch(e){} return r; };
+  var _sw = window._csSwitchLoc;
+  if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.apply(this, arguments); try{ syncForm(); }catch(e){} return r; };
+  var _arp = window.applyRolePermissions;
+  if(typeof _arp === 'function') window.applyRolePermissions = function(){ var r = _arp.apply(this, arguments); try{ syncForm(); }catch(e){} return r; };
+})();
+</script>
 <!-- ═══════ وحدة تفتيش الأمتعة المتخلفة ═══════ -->
 <style>
 .bg-chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px;margin-bottom:10px;}
@@ -22382,6 +22448,7 @@ function pRenderDone(){
     '<div style="display:flex;gap:8px;margin-top:16px;"><button class="bgp-big" style="background:#0e2547;color:#fff;" onclick="_bgpView('+Number(d.id)+')">عرض الطلب</button>' +
     '<button class="bgp-big" style="background:#f1f5f9;color:#0e2547;" onclick="_bgpNew()">طلب جديد</button></div>';
 }
+window._bgpBusy = function(){ return !!(window._bagMode && P && !P.done && (P.items.length || P.img)); };
 window._bgpName = function(v){ P.name = v; try{ localStorage.setItem('csims_bag_gh_name', v); }catch(e){} };
 window._bgpDel = function(i){ P.items.splice(i, 1); pRender(); };
 window._bgpNew = function(){ P.done = null; P.items = []; P.img = ''; pRender(); };
@@ -22863,5 +22930,58 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
 })();
 </script>
 
+
+<script>
+// ═══ تحديث تلقائي بعد رفع نسخة جديدة من النظام ═══
+// يفحص كل 3 دقائق (وعند العودة للصفحة) هل تغيّر ملف النظام على الخادم.
+// إذا تغيّر: يُحدِّث الصفحة تلقائياً عند العودة إليها إن لم يكن المستخدم في منتصف إدخال،
+// وإلا يظهر شريط «يتوفر تحديث» مع زر للتحديث متى شاء.
+(function(){
+  if(!/^https?:$/.test(location.protocol)) return;
+  var url = location.pathname || '/', base = null, ready = false, hiddenAt = 0, bar = null;
+  function sig(r){ return r.headers.get('etag') || r.headers.get('last-modified') || r.headers.get('content-length') || ''; }
+  function check(){
+    return fetch(url, {method:'HEAD', cache:'no-store', credentials:'same-origin'}).then(function(r){
+      if(!r.ok) return; var v = sig(r); if(!v) return;
+      if(base === null){ base = v; return; }
+      if(v !== base){ ready = true; showBar(); }
+    }).catch(function(){});
+  }
+  function busy(){
+    try{
+      if(typeof window._bgpBusy === 'function' && window._bgpBusy()) return true;
+      var a = document.activeElement;
+      if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) return true;
+      // نافذة مفتوحة (نموذج/تفاصيل/توقيع)
+      var open = Array.prototype.some.call(document.querySelectorAll('.modal-overlay,.modal,.ov,.bg-ov,#sigpad-modal,#ui-confirm-modal'), function(m){
+        var cs = getComputedStyle(m); return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0' && m.getClientRects().length > 0;
+      });
+      if(open) return true;
+      // نموذج تسجيل حجز فيه بيانات غير محفوظة
+      var f = document.getElementById('f-rcpt'); if(f && f.value && f.getClientRects().length) return true;
+    }catch(e){}
+    return false;
+  }
+  function reload(){ try{ sessionStorage.setItem('csims_upd_reload', '1'); }catch(e){} location.reload(); }
+  function showBar(){
+    if(bar) return;
+    bar = document.createElement('div');
+    bar.setAttribute('dir', 'rtl');
+    bar.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100600;background:#0e2547;color:#fff;border:1.5px solid #e5b46e;border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 34px rgba(0,0,0,.35);font-family:var(--font),sans-serif;font-size:13.5px;font-weight:700;max-width:calc(100vw - 24px);';
+    bar.innerHTML = '<span>🔄 يتوفر تحديث جديد للنظام</span><button style="border:none;background:#e5b46e;color:#0e2547;border-radius:10px;padding:8px 14px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;">تحديث الآن</button><button aria-label="لاحقاً" style="border:none;background:none;color:rgba(255,255,255,.6);font-size:18px;cursor:pointer;padding:0 4px;">✕</button>';
+    bar.children[1].onclick = reload;
+    bar.children[2].onclick = function(){ bar.remove(); bar = null; };
+    document.body.appendChild(bar);
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ hiddenAt = Date.now(); return; }
+    if(ready && !busy()) return reload();       // عاد المستخدم للصفحة ولا يوجد إدخال جارٍ
+    if(Date.now() - hiddenAt > 30000) check().then(function(){ if(ready && !busy()) reload(); });
+  });
+  setTimeout(check, 4000);
+  setInterval(function(){ if(!document.hidden) check(); }, 3 * 60 * 1000);
+  try{ if(sessionStorage.getItem('csims_upd_reload')){ sessionStorage.removeItem('csims_upd_reload'); } }catch(e){}
+})();
+</script>
 </body>
 </html>
