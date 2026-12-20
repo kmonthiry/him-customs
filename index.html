@@ -21304,6 +21304,8 @@ function _flCity(f){
 }
 function _flTime(s){ var m = String(s||'').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); return m ? {d:m[3]+'/'+m[2], t:m[4]+':'+m[5], key:m[1]+m[2]+m[3]} : null; }
 function _flAirline(f){
+  var _c0 = String(f.n||'').split(' ')[0].toUpperCase(), _a0 = String(f.ai||'').toUpperCase();
+  if(_c0 === 'Q4' || _c0 === 'J4' || _a0 === 'Q4' || _a0 === 'J4' || /badr/i.test(String(f.al||''))) return 'بدر';
   var ar = f.ai && _FL_AIRLINES_AR[String(f.ai).toUpperCase()]; if(ar) return ar;
   var nm = String(f.al||''), code = String(f.n||'').split(' ')[0].toUpperCase();
   if(/jinnah/i.test(nm)) return 'فلاي جناح';
