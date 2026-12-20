@@ -2498,7 +2498,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
       <div id="sigpad-current" style="display:none;margin-bottom:10px;padding:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;"></div>
       <div id="sigpad-name-wrap" style="display:none;margin-bottom:10px;">
         <label for="sigpad-name" style="display:block;font-size:12.5px;font-weight:800;color:#0e2547;margin-bottom:5px;">الاسم <span style="color:#dc2626;">*</span></label>
-        <input type="text" id="sigpad-name" maxlength="80" autocomplete="off" placeholder="اكتب اسمك كما يظهر في المحضر" style="width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-family:var(--font);font-size:14px;box-sizing:border-box;">
+        <input type="text" id="sigpad-name" maxlength="80" autocomplete="off" placeholder="اكتب اسمك" style="width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-family:var(--font);font-size:14px;box-sizing:border-box;">
       </div>
       <canvas id="sigpad-canvas" style="width:100%;height:200px;border:2px dashed #94a3b8;border-radius:12px;background:#fff;touch-action:none;cursor:crosshair;display:block;"></canvas>
       <div style="text-align:center;font-size:11px;color:#94a3b8;margin-top:5px;">— وقّع هنا —</div>
@@ -2824,6 +2824,21 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         </button>
       </div>
+
+      <!-- الوردية المناوبة -->
+      <button type="button" id="csDutyBtn" onclick="openDutyShift()" title="الوردية المناوبة" style="display:none;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;height:36px;padding:0 10px;border-radius:10px;cursor:pointer;font-family:var(--font);font-size:11.5px;font-weight:700;white-space:nowrap;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;color:#e5b46e;"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+        <span id="csDutyLabel">المناوبة…</span>
+      </button>
+      <style>
+#dutyShiftModal .duty-tbl td{white-space:normal !important;min-width:0 !important;background:transparent;}
+#dutyShiftModal .duty-tbl tr td:first-child{text-align:right;}
+@media(max-width:640px){
+  #csDutyBtn .duty-prefix, #csDutyBtn .duty-per{display:none;}
+  #csDutyBtn{padding:0 8px !important;gap:5px !important;}
+}
+@media(max-width:430px){ #csDutyBtn svg{display:none;} }
+</style>
 
       <!-- جرس الإشعارات -->
       <div style="position:relative;z-index:600;" id="notif-wrapper">
@@ -11649,25 +11664,17 @@ window.openMySignature = function(after){
 window._rxpDrawSig = function(role){
   if(window._rxpReadOnly) return;
   var askName = (role === 'airlineStaff');           // مندوب شركة الطيران يكتب اسمه ثم يوقّع
-  var nameInp = askName ? document.getElementById('rxp-airline-staff') : null;
+  var prev = window._rxpSig && window._rxpSig[role];
   openSigPad('توقيع '+_RXP_SIG_LABELS[role], function(img, name){
-    // التواقيع الأخرى السليمة قبل التغيير تبقى سليمة: الفرق الوحيد هو اسم مندوب شركة الطيران
-    var hBefore = _rxpHashContent(_rxpCollectContent());
-    if(nameInp && name){ nameInp.value = name; try{ nameInp.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){} }
-    var hAfter = _rxpHashContent(_rxpCollectContent());
+    // الاسم يُحفظ مع التوقيع فقط — لا تتغير بيانات المحضر المدخلة ولا التواقيع السابقة
+    var h = _rxpHashContent(_rxpCollectContent());
     window._rxpSig = window._rxpSig || {};
-    if(hAfter !== hBefore){
-      Object.keys(window._rxpSig).forEach(function(k){
-        var e = window._rxpSig[k];
-        if(k !== role && e && e.hash === hBefore) e.hash = hAfter;
-      });
-    }
-    window._rxpSig[role] = { img: img, name: name || undefined, at: new Date().toISOString(), hash: hAfter };
+    window._rxpSig[role] = { img: img, name: name || undefined, at: new Date().toISOString(), hash: h };
     updateReexportPreview();
     saveReexportDetails({ silent: true, msg: 'تم حفظ توقيع ' + _RXP_SIG_LABELS[role] });
-  }, window._rxpSig && window._rxpSig[role] ? window._rxpSig[role].img : '',
+  }, prev ? prev.img : '',
      askName ? 'اكتب اسمك، ثم وقّع داخل المربع بإصبعك أو بالقلم أو بالماوس' : undefined,
-     askName ? { askName: true, name: (nameInp && nameInp.value || '').trim() } : undefined);
+     askName ? { askName: true, name: (prev && prev.name) || '' } : undefined);
 };
 window._rxpClearSig = function(role){
   if(!window._rxpSig || !window._rxpSig[role]) return;
@@ -11784,7 +11791,7 @@ window._rxpRenderSigUI = function(){
   var status = function(e){
     if(!e) return '<span style="color:#94a3b8;font-weight:700;">لم يوقّع بعد</span>';
     if(e.hash !== h) return '<span style="color:#b45309;font-weight:800;">⚠ تغيّرت البيانات بعد التوقيع — يلزم التوقيع من جديد</span>';
-    return '<span style="color:#156342;font-weight:800;">✓ '+(e.name?('اعتمده '+esc(e.name)+' • '):'تم التوقيع • ')+_rxpFmtDT(e.at)+'</span>';
+    return '<span style="color:#156342;font-weight:800;">✓ '+(e.name?((e.userId!=null?'اعتمده ':'وقّعه ')+esc(e.name)+' • '):'تم التوقيع • ')+_rxpFmtDT(e.at)+'</span>';
   };
   var row = function(role, actions){
     var e = sig[role];
@@ -11875,6 +11882,12 @@ window._rxpRenderSigsInPreview = function(){
   };
   put('rxp-p-sig-owner', sig.owner);
   put('rxp-p-sig-airline', sig.airlineStaff);
+  // اسم موظف شركة الطيران في المحضر: الاسم الذي كتبه عند التوقيع (إن وُجد)، وإلا الاسم المدخل في النموذج
+  var asEl = document.getElementById('rxp-p-airline-staff');
+  if(asEl){
+    var ae = sig.airlineStaff;
+    asEl.textContent = (ae && ae.hash === h && ae.name) ? ae.name : (c.airlineStaff || '');
+  }
   put('rxp-p-sig-inspector', sig.inspector, true);
   put('rxp-p-sig-supervisor-grid', sig.supervisor, true);
   put('rxp-p-sig-supervisor-bottom', sig.supervisor, true);
@@ -11913,11 +11926,23 @@ window._rxpVerifyAfterLogin = function(){
   var q = window._rxpVerifyReq; if(!q) return;
   window._rxpVerifyReq = null;
   try{ history.replaceState(null, '', String(location.href).split('?')[0]); }catch(e){}
-  setTimeout(function(){
-    if(q.kind === 'ref') showRefVerification(q.rec, q.h);
-    else showReexpVerification(q.rec, q.h);
-  }, 400);
+  setTimeout(function(){ _rxpVerifyServer(q); }, 400);
 };
+// التحقق للموظف المسجّل: من قاعدة البيانات مباشرة (يعمل لكل المواقع التشغيلية، ولا يعرض التواقيع)
+async function _rxpVerifyServer(q){
+  var t = document.getElementById('rxv-title'); if(t) t.textContent = q.kind === 'ref' ? 'التحقق من محضر الإحالة' : 'التحقق من محضر إعادة التصدير';
+  document.getElementById('rxv-modal').style.display = 'flex';
+  _pubvRender('loading', null, q, 'rxv-body');
+  var waited = 0;
+  while((typeof sbClient === 'undefined' || !sbClient) && waited < 12000){ await new Promise(function(r){ setTimeout(r, 300); }); waited += 300; }
+  if(typeof sbClient === 'undefined' || !sbClient){ _pubvRender('error', {__err:{code:'NOCLIENT', message:'Supabase client not ready'}}, q, 'rxv-body'); return; }
+  try{
+    var res = await sbClient.rpc('csims_verify', { p_kind: q.kind === 'ref' ? 'ref' : 'rxp', p_id: String(q.rec), p_h: String(q.h||'') });
+    if(res.error){ _pubvRender('error', {__err: res.error}, q, 'rxv-body'); return; }
+    var d = res.data || {};
+    _pubvRender(d.found ? (d.result || 'error') : 'notfound', d, q, 'rxv-body');
+  }catch(e){ _pubvRender('error', {__err:{code:'EXC', message: (e && e.message) || String(e)}}, q, 'rxv-body'); }
+}
 window.showReexpVerification = function(recId, h){
   var r = (typeof records!=='undefined' ? records : []).find(function(x){ return String(x.id) === String(recId); });
   var m = r && r.reexpMeta;
@@ -12447,8 +12472,8 @@ function _pubvFmtDate(v){
   var d = new Date(v); if(isNaN(d)) return String(v);
   return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
 }
-function _pubvRender(state, data, q){
-  var el = document.getElementById('pubv-body'); if(!el) return;
+function _pubvRender(state, data, q, target){
+  var el = document.getElementById(target || 'pubv-body'); if(!el) return;
   var ok = (state === 'match' || state === 'pre');
   var title, msg, tone;
   if(state === 'loading'){ el.innerHTML = '<div style="text-align:center;padding:30px 10px;color:#64748b;font-size:13px;">جارٍ التحقق من المستند…</div>'; return; }
@@ -12480,13 +12505,6 @@ function _pubvRender(state, data, q){
       rows += line('نوع المستند', data.type) + line('تاريخ الإحالة', _pubvFmtDate(data.date)) + line('اسم الراكب', data.traveler) +
         line('قرار الجهة', data.decision || 'لم يُسجَّل بعد');
     }
-    var labels = { owner:'صاحب الشأن أو من ينوب عنه', airlineStaff:'موظف شركة الطيران الناقلة', investigation:'موظف المباحث العامة',
-      inspector:'موظف إعادة التصدير', supervisor: data.kind==='ref' ? 'مشرف الوردية المناوب' : 'مشرف الوردية',
-      delegate: (typeof _refDelegateLabel==='function' ? _refDelegateLabel({type:data.type}) : 'مندوب الجهة') };
-    (data.signers || []).forEach(function(sg){
-      var v = sg.name || '—';   // الاسم فقط لجميع الموقّعين
-      rows += line(labels[sg.role] || sg.role, v);
-    });
   }
   el.innerHTML =
     '<div style="text-align:center;margin-bottom:14px;">' +
@@ -22153,6 +22171,153 @@ function _csDigitsOnly(el){ var v=_csToDigits(el.value).replace(/[^0-9]/g,''); i
   if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.apply(this, arguments); try{ syncForm(); }catch(e){} return r; };
   var _arp = window.applyRolePermissions;
   if(typeof _arp === 'function') window.applyRolePermissions = function(){ var r = _arp.apply(this, arguments); try{ syncForm(); }catch(e){} return r; };
+})();
+</script>
+<script>
+// الوردية المناوبة — نفس جدول نظام المؤشرات، تُحسب داخل المتصفح
+// لا تقرأ ولا تكتب أي شيء في قاعدة البيانات
+(function(){
+  var START = new Date(2026, 0, 1); // 1 يناير 2026
+  // كل يوم 4 أحرف بالترتيب A,B,C,D — M=صباح  E=عصر  N=ليل  R=راحة
+  var DATA = 'NERMNERMNREMNREMNREMRNEMRNEMRNEMENRMENRMENRMERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREMRMENRMENRMENEMRNEMRNEMRNEMNREMNREMNRRMNERMNERMNENMRENMRENMRENMERNMERNMERRMENRMENRMENEMRNEMRNEMRNEMNREMNREMNRRMNERMNERMNEMNREMNREMNREMNERMNERMNERMRENMRENMRENMERNMERNMERNMENRMENRMENRMRNEMRNEMRNEMNREMNREMNREMNERMNERMNERMRENMRENMRENMERNMERNMERNNEMRNEMRNEMRNRMENRMENRMERNMERNMERNMEENMRENMRENMRERMNERMNERMNREMNREMNREMNNEMRNEMRNEMRNRMENRMENRMERNMERNMERNMEENMRENMRENMRERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREMRNEMRNEMRNEMENRMENRMENRMERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREMRMENRMENRMENEMRNEMRNEMRNEMNREMNREMNRRMNERMNERMNENMRENMRENMRENMERNMERNMERRMENRMENRMENEMRNEMRNEMRNEMNREMNREMNRRMNERMNERMNEMNREMNREMNREMNERMNERMNERMRENMRENMRENMERNMERNMERNMENRMENRMENRMRNEMRNEMRNEMNREMNREMNREMNERMNERMNERMRENMRENMRENMERNMERNMERNNEMRNEMRNEMRNRMENRMENRMERNMERNMERNMEENMRENMRENMRERMNERMNERMNREMNREMNREMNNEMRNEMRNEMRNRMENRMENRMERNMERNMERNMEENMRENMRENMRERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREMRNEMRNEMRNEMENRMENRMENRMERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREMRMENRMENRMENEMRNEMRNEMRNEMNREMNREMNRRMNERMNERMNENMRENMRENMRENMERNMERNMERRMENRMENRMENEMRNEMRNEMRNEMNREMNREMNRRMNERMNERMNEMNREMNREMNREMNERMNERMNERMRENMRENMRENMERNMERNMERNMENRMENRMENRMRNEMRNEMRNEMNREMNREMNREMNERMNERMNERMRENMRENMRENMERNMERNMERNNEMRNEMRNEMRNRMENRMENRMERNMERNMERNMEENMRENMRENMRERMNERMNERMNREMNREMNREMNNEMRNEMRNEMRNRMENRMENRMERNMERNMERNMEENMRENMRENMRERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREMRNEMRNEMRNEMENRMENRMENRMERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREMRMENRMENRMENEMRNEMRNEMRNEMNREMNREMNRRMNERMNERMNENMRENMRENMRENMERNMERNMERRMENRMENRMENEMRNEMRNEMRNEMNREMNREMNRRMNERMNERMNEMNREMNREMNREMNERMNERMNERMRENMRENMRENMERNMERNMERNMENRMENRMENRMRNEMRNEMRNEMNREMNREMNREMNERMNERMNERMRENMRENMRENMERNMERNMERNNEMRNEMRNEMRNRMENRMENRMERNMERNMERNMEENMRENMRENMRERMNERMNERMNREMNREMNREMNNEMRNEMRNEMRNRMENRMENRMERNMERNMERNMEENMRENMRENMRERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREMRNEMRNEMRNEMENRMENRMENRMERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREMRMENRMENRMENEMRNEMRNEMRNEMNREMNREMNRRMNERMNERMNENMRENMRENMRENMERNMERNMERRMENRMENRMENEMRNEMRNEMRNEMNREMNREMNRRMNERMNERMNEMNREMNREMNREMNERMNERMNERMRENMRENMRENMERNMERNMERNMENRMENRMENRMRNEMRNEMRNEMNREMNREMNREMNERMNERMNERMRENMRENMRENMERNMERNMERNNEMRNEMRNEMRNRMENRMENRMERNMERNMERNMEENMRENMRENMRERMNERMNERMNREMNREMNREMNNEMRNEMRNEMRNRMENRMENRMERNMERNMERNMEENMRENMRENMRERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREMRNEMRNEMRNEMENRMENRMENRMERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREMRMENRMENRMENEMRNEMRNEMRNEMNREMNREMNRRMNERMNERMNENMRENMRENMRENMERNMERNMERRMENRMENRMENEMRNEMRNEMRNEMNREMNREMNRRMNERMNERMNEMNREMNREMNREMNERMNERMNERMRENMRENMRENMERNMERNMERNMENRMENRMENRMRNEMRNEMRNEMNREMNREMNREMNERMNERMNERMRENMRENMRENMERNMERNMERNNEMRNEMRNEMRNRMENRMENRMERNMERNMERNMEENMRENMRENMRERMNERMNERMNREMNREMNREMNNEMRNEMRNEMRNRMENRMENRMERNMERNMERNMEENMRENMRENMRERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREMRNEMRNEMRNEMENRMENRMENRMERNMERNMERNMRENMRENMRENMNERMNERMNERMNREMNREMNREM';
+  var DAYS = DATA.length / 4;
+  var G = ['A','B','C','D'];
+  var PER = {
+    M: { name:'صباح', label:'7:00 ص – 3:00 م' },
+    E: { name:'عصر',  label:'3:00 م – 11:00 م' },
+    N: { name:'ليل',  label:'11:00 م – 7:00 ص' },
+    R: { name:'راحة', label:'' }
+  };
+  function idx(d){ return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - START) / 86400000); }
+  function codes(i){ return (i < 0 || i >= DAYS) ? null : DATA.substr(i * 4, 4); }
+  function grp(i, c){ var x = codes(i); if (!x) return null; var k = x.indexOf(c); return k < 0 ? null : G[k]; }
+  function onDuty(dt){
+    var h = dt.getHours(), i = idx(dt), c, di = i;
+    if (h >= 7 && h < 15) c = 'M'; else if (h >= 15 && h < 23) c = 'E'; else if (h >= 23) c = 'N';
+    else { c = 'N'; di = i - 1; } // من 12 ليلاً إلى 7 صباحاً = ليل اليوم السابق
+    var g = grp(di, c);
+    return g ? { group:g, code:c, dayIdx:di } : null;
+  }
+  function nextStart(dt){
+    var n = new Date(dt), h = dt.getHours(); n.setMinutes(0, 0, 0);
+    n.setHours(h < 7 ? 7 : h < 15 ? 15 : h < 23 ? 23 : 31);
+    return n;
+  }
+  function fmtDate(d){ return d.toLocaleDateString('ar-EG-u-nu-latn', { weekday:'long', year:'numeric', month:'long', day:'numeric', calendar:'gregory' }); }
+  function fmtTime(d){ return d.toLocaleTimeString('ar-EG-u-nu-latn', { hour:'numeric', minute:'2-digit' }); }
+  function iso(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // نفس ألوان الورديات المستخدمة في التطبيق
+  var COL = { A:'#0996D4', B:'#156342', C:'#b08a35', D:'#00828e' };
+  var BG  = { A:'#e0f3fb', B:'#dcfce7', C:'#fbf3e0', D:'#dff5f5' };
+  function chip(g, big){
+    return '<span style="display:inline-block;min-width:' + (big ? '30px' : '18px') + ';padding:' + (big ? '2px 10px' : '0 6px') +
+           ';border-radius:10px;background:' + COL[g] + ';color:#fff;font-weight:800;text-align:center;' + (big ? 'font-size:18px;' : '') + '">' + g + '</span>';
+  }
+  var END = new Date(START); END.setDate(END.getDate() + DAYS - 1);
+  var RANGE = 'الجدول متاح من ' + fmtDate(START) + ' إلى ' + fmtDate(END);
+
+  // ✅ رمضان (تقويم أم القرى) — خطة المناوبات تختلف خلاله
+  function isRamadan(d){
+    try { return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month:'numeric' }).format(d) === '9'; }
+    catch(e){ return false; }
+  }
+  var WARN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width:1.1em;height:1.1em;flex-shrink:0;" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
+  function ramadanNote(d){
+    if (!isRamadan(d)) return '';
+    return '<div style="display:flex;gap:8px;align-items:flex-start;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.6;">' +
+           WARN + '<div><b>شهر رمضان:</b> خطة المناوبات وأوقاتها تختلف خلال الشهر. التوزيع أدناه حسب الجدول الاعتيادي، فيُرجى الرجوع إلى جدول رمضان المعتمد.</div></div>';
+  }
+  function dayTable(d){
+    var di = idx(d), x = codes(di), cur = onDuty(new Date());
+    if (!x) return '<div style="color:#b91c1c;font-weight:600;">هذا التاريخ خارج نطاق الجدول.<br><span style="font-weight:400;font-size:12px;">' + RANGE + '</span></div>';
+    var rows = '';
+    ['M','E','N','R'].forEach(function(c){
+      var g = G[x.indexOf(c)];
+      var isNow = cur && cur.dayIdx === di && cur.code === c;
+      var bg = isNow ? 'background:' + BG[g] + ';' : '';
+      rows += '<tr style="' + bg + '"><td style="padding:7px 10px;border-bottom:1px solid #eef2f7;' + (isNow ? 'font-weight:800;border-right:4px solid ' + COL[g] + ';' : '') + '">' + PER[c].name +
+              (PER[c].label ? ' <span style="color:#64748b;font-size:12px;font-weight:400;">(' + PER[c].label + ')</span>' : '') +
+              (isNow ? ' <span style="font-size:11px;color:' + COL[g] + ';font-weight:800;">● الآن</span>' : '') +
+              '</td><td style="padding:7px 10px;border-bottom:1px solid #eef2f7;text-align:center;">' + chip(g) + '</td></tr>';
+    });
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div style="width:3px;height:16px;background:#e5b46e;border-radius:2px;"></div><span style="font-size:13.5px;font-weight:900;color:#0e2547;">توزيع ' + fmtDate(d) + '</span></div>' +
+           '<table class="duty-tbl" style="width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13.5px;border:1.5px solid #e2e8f0;border-radius:12px;overflow:hidden;"><colgroup><col><col style="width:56px;"></colgroup>' + rows + '</table>';
+  }
+  function dutyLine(dt, title){
+    var o = onDuty(dt);
+    if (!o) return '<div style="color:#b91c1c;">' + title + ': خارج نطاق الجدول</div>';
+    return '<div style="font-size:14.5px;font-weight:700;color:#0e2547;line-height:1.9;">' + title + ': <b style="font-size:17px;font-weight:900;">الوردية</b> ' + chip(o.group, true) + ' — ' +
+           PER[o.code].name + ' <span style="color:#64748b;font-size:12px;">(' + PER[o.code].label + ')</span></div>';
+  }
+
+  function refreshLabel(){
+    var el = document.getElementById('csDutyLabel'); if (!el) return;
+    var o = onDuty(new Date());
+    el.innerHTML = '<span class="duty-prefix">الوردية المناوبة: </span>' +
+      (o ? chip(o.group) + '<span class="duty-per"> · ' + PER[o.code].name + '</span>' : '—');
+  }
+
+  window.openDutyShift = function(){
+    var ov = document.getElementById('dutyShiftModal');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'dutyShiftModal';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:100450;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);';
+      ov.onclick = function(e){ if (e.target === ov) ov.style.display = 'none'; };
+      ov.innerHTML =
+        '<div dir="rtl" style="background:#fff;color:#0e2547;border-radius:16px;max-width:480px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;font-family:var(--font);box-shadow:0 20px 60px rgba(0,0,0,.4);">' +
+          '<div style="background:linear-gradient(135deg,#0e2547 0%,#051937 100%);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;">' +
+            '<div style="display:flex;align-items:center;gap:10px;">' +
+              '<svg width="20" height="20" viewBox="0 0 24 24" fill="#e5b46e"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>' +
+              '<div style="font-size:15px;font-weight:900;color:#fff;">الوردية المناوبة</div>' +
+            '</div>' +
+            '<button type="button" onclick="document.getElementById(\'dutyShiftModal\').style.display=\'none\'" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;width:34px;height:34px;border-radius:10px;font-size:18px;cursor:pointer;">×</button>' +
+          '</div>' +
+          '<div style="padding:16px 18px;overflow-y:auto;">' +
+            '<div id="dutyNow" style="background:linear-gradient(135deg,#f8fbfd,#eef6fb);border:1.5px solid #b3deef;border-radius:14px;padding:12px 14px;margin-bottom:14px;"></div>' +
+            '<div id="dutyToday" style="margin-bottom:16px;"></div>' +
+            '<div style="border-top:1px solid #e2e8f0;padding-top:14px;">' +
+              '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><div style="width:3px;height:16px;background:#e5b46e;border-radius:2px;"></div><span style="font-size:13.5px;font-weight:900;color:#0e2547;">الاستعلام عن توزيع بتاريخ محدد</span></div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+                '<input type="date" id="dutyQDate" style="flex:1;min-width:140px;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:10px;background:#f8fafc;font-family:var(--font);font-size:13px;color:#0e2547;">' +
+                '<button id="dutyQBtn" style="padding:9px 18px;border:none;border-radius:10px;background:linear-gradient(135deg,#0e2547,#051937);color:#fff;font-weight:800;font-family:var(--font);font-size:13px;cursor:pointer;">عرض</button>' +
+              '</div>' +
+              '<div id="dutyQResult"></div>' +
+              '<div style="color:#94a3b8;font-size:11px;margin-top:10px;line-height:1.8;">• ' + RANGE + '<br>• الخطة تختلف خلال شهر رمضان</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(ov);
+      document.getElementById('dutyQDate').min = iso(START);
+      document.getElementById('dutyQDate').max = iso(END);
+      document.getElementById('dutyQBtn').onclick = function(){
+        var dv = document.getElementById('dutyQDate').value;
+        if (!dv) return;
+        var p = dv.split('-'), q = new Date(+p[0], +p[1] - 1, +p[2]);
+        document.getElementById('dutyQResult').innerHTML = dayTable(q);
+      };
+    }
+    var now = new Date(), nx = nextStart(now), on = onDuty(nx);
+    document.getElementById('dutyNow').innerHTML = dutyLine(now, 'الآن') +
+      (on ? '<div style="margin-top:8px;font-size:13px;color:#475569;">التالية: <b>الوردية</b> ' + chip(on.group) + ' (' + PER[on.code].name + ') تبدأ ' + fmtTime(nx) + '</div>' : '');
+    var cur = onDuty(now), dd = new Date(now);
+    if (cur && cur.dayIdx !== idx(now)) dd.setDate(dd.getDate() - 1); // قبل 7 صباحاً: يوم مناوبة الليل
+    document.getElementById('dutyToday').innerHTML = dayTable(dd);
+    document.getElementById('dutyQDate').value = iso(now);
+    document.getElementById('dutyQResult').innerHTML = '';
+    ov.style.display = 'flex';
+  };
+
+  window._dutyOnDuty = onDuty; // للاختبار
+  refreshLabel();
+  setInterval(refreshLabel, 60000);
+})();
+</script>
+<script>
+// إظهار زر الوردية المناوبة مع ظهور معلومات المستخدم (بعد تسجيل الدخول)
+(function(){
+  function sync(){ var u=document.getElementById('user-info'), b=document.getElementById('csDutyBtn'); if(u&&b) b.style.display = (u.style.display && u.style.display!=='none') ? 'flex' : 'none'; }
+  document.addEventListener('DOMContentLoaded', function(){ var u=document.getElementById('user-info'); if(u && window.MutationObserver) new MutationObserver(sync).observe(u,{attributes:true,attributeFilter:['style']}); sync(); });
 })();
 </script>
 <!-- ═══════ المكتبة الإلكترونية — النماذج التشغيلية ═══════ -->
