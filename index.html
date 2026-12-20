@@ -2837,6 +2837,13 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
         <span id="csDutyLabel">المناوبة…</span>
       </button>
       <style>
+/* اسم النظام في الهيدر على الجوال: سطر واحد كامل — يصغر الخط تلقائياً عند ضيق المساحة بدل أن يُقصّ */
+@media(max-width:640px){
+  header .logo-area{min-width:0;flex:1 1 auto;}
+  header .logo-text{min-width:0;}
+  header .logo-text h1{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;}
+}
+@media(max-width:345px){ header .logo-area > div:first-child{display:none!important;} }
 #dutyShiftModal .duty-tbl td{white-space:normal !important;min-width:0 !important;background:transparent;}
 #dutyShiftModal .duty-tbl tr td:first-child{text-align:right;}
 @media(max-width:640px){
@@ -22326,6 +22333,27 @@ function _csDigitsOnly(el){ var v=_csToDigits(el.value).replace(/[^0-9]/g,''); i
 (function(){
   function sync(){ var u=document.getElementById('user-info'), b=document.getElementById('csDutyBtn'); if(u&&b) b.style.display = (u.style.display && u.style.display!=='none') ? 'flex' : 'none'; }
   document.addEventListener('DOMContentLoaded', function(){ var u=document.getElementById('user-info'); if(u && window.MutationObserver) new MutationObserver(sync).observe(u,{attributes:true,attributeFilter:['style']}); sync(); });
+})();
+</script>
+<script>
+// تصغير خط اسم النظام تلقائياً على الجوال حتى يظهر كاملاً في سطر واحد
+(function(){
+  function fit(){
+    var h = document.querySelector('header .logo-text h1'); if(!h) return;
+    h.style.removeProperty('font-size');
+    if(window.innerWidth > 640) return;
+    var fs = parseFloat(getComputedStyle(h).fontSize) || 13, guard = 0;
+    // يصغر الخط حتى يتسع الاسم كاملاً في المساحة المتاحة له
+    while(h.scrollWidth > h.clientWidth + 1 && fs > 9 && guard++ < 20){ fs -= 0.5; h.style.setProperty('font-size', fs + 'px', 'important'); }
+  }
+  var t; function later(){ clearTimeout(t); t = setTimeout(fit, 60); }
+  window.addEventListener('resize', later);
+  document.addEventListener('DOMContentLoaded', function(){
+    fit();
+    var u = document.getElementById('user-info');
+    if(u && window.MutationObserver) new MutationObserver(later).observe(document.querySelector('header .htop') || u, {attributes:true, childList:true, subtree:true, attributeFilter:['style']});
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  });
 })();
 </script>
 <!-- ═══════ المكتبة الإلكترونية — النماذج التشغيلية ═══════ -->
