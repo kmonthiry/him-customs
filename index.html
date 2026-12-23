@@ -1338,6 +1338,11 @@ tr:hover td{background:linear-gradient(90deg,rgba(14,37,71,.03),transparent);}
   html.refp-printing-root, body.refp-printing{overflow:visible !important;height:auto !important;min-height:0 !important;}
   body.refp-printing main{min-height:0 !important;}
 }
+/* معاينة مستند الإحالة على الشاشات الضيقة: صفحة A4 كاملة مصغّرة بدل أن يتكدس النص */
+@media screen{
+  #refp-page.refp-fit{width:210mm !important;max-width:none !important;padding:6mm 14mm 8mm 14mm !important;zoom:var(--refp-prev,1);margin:0 auto !important;}
+  #refp-preview-wrap.refp-fit-wrap{padding:10px !important;overflow:hidden;}
+}
 /* ملاءمة مستند الإحالة لصفحة A4 واحدة عند الطباعة (يُحسب المقياس قبل الطباعة) */
 @media print{
   body.refp-printing .refp-page{zoom:var(--refp-zoom,1);width:210mm !important;max-width:none !important;max-height:calc(295mm / var(--refp-zoom,1)) !important;overflow:hidden !important;box-sizing:border-box !important;margin:0 auto !important;border-radius:0 !important;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid;}
@@ -10864,12 +10869,35 @@ window.doReferralPrint = function(){
     window.print();
   }, 150);
 };
+// معاينة الإحالة: إذا كانت الشاشة أضيق من صفحة A4 تُعرض الصفحة كاملة مصغّرة (مثل المطبوع)
+function _refpFitPreview(){
+  var pg = document.getElementById('refp-page'), wrap = document.getElementById('refp-preview-wrap');
+  if(!pg || !wrap) return;
+  pg.classList.remove('refp-fit'); wrap.classList.remove('refp-fit-wrap'); pg.style.removeProperty('--refp-prev');
+  var m = document.getElementById('ref-print-modal');
+  if(!m || m.style.display === 'none' || !wrap.clientWidth) return;
+  var mm = 96 / 25.4, pageW = 210 * mm;                     // عرض A4 بالبكسل
+  wrap.classList.add('refp-fit-wrap');
+  var avail = wrap.clientWidth - 20;
+  if(avail >= pageW){ wrap.classList.remove('refp-fit-wrap'); return; }
+  pg.classList.add('refp-fit');
+  pg.style.setProperty('--refp-prev', String(Math.max(0.3, Math.floor((avail / pageW) * 1000) / 1000)));
+}
+(function(){
+  var t; function later(){ clearTimeout(t); t = setTimeout(_refpFitPreview, 80); }
+  window.addEventListener('resize', later);
+  window.addEventListener('orientationchange', later);
+  document.addEventListener('DOMContentLoaded', function(){
+    var m = document.getElementById('ref-print-modal');
+    if(m && window.MutationObserver) new MutationObserver(later).observe(m, {attributes:true, attributeFilter:['style']});
+  });
+})();
 // يقيس طول المستند بعرض A4 ويصغّره (إن لزم) ليُطبع في صفحة واحدة — على الجوال والكمبيوتر
 function _refpFitOnePage(){
   var pg = document.getElementById('refp-page'); if(!pg) return;
   pg.style.removeProperty('--refp-zoom');
   var probe = pg.cloneNode(true);
-  probe.removeAttribute('id');
+  probe.removeAttribute('id'); probe.classList.remove('refp-fit');
   probe.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;width:210mm;max-width:none;padding:15mm;box-sizing:border-box;box-shadow:none;border-radius:0;margin:0;';
   document.body.appendChild(probe);
   var mm = probe.getBoundingClientRect().width / 210;            // بكسل لكل ملم
