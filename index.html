@@ -481,8 +481,8 @@ tr:hover td{background:linear-gradient(90deg,rgba(14,37,71,.03),transparent);}
 
   /* ── Tables ── */
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-  table{min-width:520px;}
-  th,td{padding:6px 8px!important;font-size:11px!important;}
+  table:not(.refp-page table){min-width:520px;}
+  th:not(.refp-page th),td:not(.refp-page td){padding:6px 8px!important;font-size:11px!important;}
 
   /* ── Search bar / filter bar ── */
   .sbar{flex-direction:column;gap:6px;}
@@ -719,7 +719,7 @@ tr:hover td{background:linear-gradient(90deg,rgba(14,37,71,.03),transparent);}
   .logo-text h1{font-size:10px;}
   main{padding:6px 4px 20px;}
   .tab{padding:7px 8px;font-size:10.5px;}
-  th,td{padding:5px 6px!important;font-size:10px!important;}
+  th:not(.refp-page th),td:not(.refp-page td){padding:5px 6px!important;font-size:10px!important;}
   .card{padding:10px 8px;}
   .btn{padding:8px 12px;font-size:12px;}
   #actlog-stats{grid-template-columns:repeat(2,1fr)!important;}
@@ -1003,9 +1003,9 @@ tr:hover td{background:linear-gradient(90deg,rgba(14,37,71,.03),transparent);}
 /* صورة التوقيع الإلكتروني فوق الخط دون تغيير ارتفاع النموذج */
 .refp-sig-img{position:absolute;bottom:1px;left:6px;max-height:36px;max-width:160px;object-fit:contain;object-position:left bottom;pointer-events:none;}
 .refp-header-left-row{display:inline-flex;align-items:flex-start;gap:10px;direction:rtl;}
-.refp-verify-box{display:flex;flex-direction:column;align-items:center;gap:2px;}
-.refp-verify-qr{width:60px;height:60px;}
-.refp-verify-qr svg{width:100%;height:100%;display:block;}
+.refp-verify-box{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;}
+.refp-verify-qr{width:60px;height:60px;min-width:60px;flex:0 0 auto;}
+.refp-verify-qr svg{width:60px;height:60px;min-width:60px;display:block;}
 .refp-verify-code{font-family:monospace;font-weight:800;font-size:7px;letter-spacing:.3px;direction:ltr;unicode-bidi:embed;color:#000;white-space:nowrap;}
 
 /* توحيد وزن الخط داخل النموذج كاملاً */
@@ -1329,10 +1329,19 @@ tr:hover td{background:linear-gradient(90deg,rgba(14,37,71,.03),transparent);}
 .rxp-verify-qr svg{width:100%;height:100%;display:block;}
 /* طباعة مستند الإحالة من صفحة المندوب: لا شيء غير النموذج (يمنع صفحة ثانية فارغة) */
 @media print{
-  body.dp-mode.refp-printing > *:not(main){display:none !important;}
-  body.dp-mode.refp-printing main{display:block !important;padding:0 !important;margin:0 !important;}
-  body.dp-mode.refp-printing main > *:not(#ref-print-modal){display:none !important;}
-  body.dp-mode.refp-printing #ref-print-modal{position:static !important;}
+  /* لا شيء غير النموذج — العناصر المخفية بـ visibility كانت تحجز مساحة فتظهر صفحات بيضاء */
+  body.refp-printing > *:not(main):not(#ref-print-modal){display:none !important;}
+  body.refp-printing main{display:block !important;padding:0 !important;margin:0 !important;min-height:0 !important;}
+  body.refp-printing main > *:not(#ref-print-modal){display:none !important;}
+  body.refp-printing #ref-print-modal{position:static !important;inset:auto !important;}
+  /* صفحة المندوب تقفل التمرير — في الطباعة يجب فتحه وإلا يُقصّ المستند */
+  html.refp-printing-root, body.refp-printing{overflow:visible !important;height:auto !important;min-height:0 !important;}
+  body.refp-printing main{min-height:0 !important;}
+}
+/* ملاءمة مستند الإحالة لصفحة A4 واحدة عند الطباعة (يُحسب المقياس قبل الطباعة) */
+@media print{
+  body.refp-printing .refp-page{zoom:var(--refp-zoom,1);width:210mm !important;max-width:none !important;max-height:calc(295mm / var(--refp-zoom,1)) !important;overflow:hidden !important;box-sizing:border-box !important;margin:0 auto !important;border-radius:0 !important;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid;}
+  body.refp-printing #ref-print-modal, body.refp-printing #ref-print-modal .refp-modal-box, body.refp-printing #refp-preview-wrap{height:auto !important;max-height:none !important;overflow:visible !important;}
 }
 /* جداول صفحة المندوب */
 .dp-tbl{width:100% !important;min-width:0 !important;table-layout:fixed;border-collapse:collapse;border:1px solid #e2e8f0;}
@@ -10848,11 +10857,27 @@ window.doReferralPrint = function(){
     else alert('يرجى إدخال اسم مشرف الوردية المناوب');
     return;
   }
+  _refpFitOnePage();
+  document.documentElement.classList.add('refp-printing-root');
   document.body.classList.add('refp-printing');
   setTimeout(function(){
     window.print();
-  }, 100);
+  }, 150);
 };
+// يقيس طول المستند بعرض A4 ويصغّره (إن لزم) ليُطبع في صفحة واحدة — على الجوال والكمبيوتر
+function _refpFitOnePage(){
+  var pg = document.getElementById('refp-page'); if(!pg) return;
+  pg.style.removeProperty('--refp-zoom');
+  var probe = pg.cloneNode(true);
+  probe.removeAttribute('id');
+  probe.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;width:210mm;max-width:none;padding:15mm;box-sizing:border-box;box-shadow:none;border-radius:0;margin:0;';
+  document.body.appendChild(probe);
+  var mm = probe.getBoundingClientRect().width / 210;            // بكسل لكل ملم
+  var h = probe.scrollHeight, maxH = 297 * mm * 0.9;   // هامش أمان لاختلاف المتصفحات
+  probe.remove();
+  var z = h > maxH ? Math.max(0.55, Math.floor((maxH / h) * 1000) / 1000) : 1;
+  pg.style.setProperty('--refp-zoom', String(z));
+}
 
 // إغلاق النموذج
 window.closeReferralPrint = function(){
@@ -10866,6 +10891,7 @@ window.closeReferralPrint = function(){
 // تنظيف بعد الطباعة
 window.addEventListener('afterprint', function(){
   document.body.classList.remove('refp-printing');
+  document.documentElement.classList.remove('refp-printing-root');
 });
 
 // ═══════════════════════════════════════════════════════════
@@ -22587,9 +22613,9 @@ function _csDigitsOnly(el){ var v=_csToDigits(el.value).replace(/[^0-9]/g,''); i
 #bg-print{display:none;}
 @media print{
   body.bg-printing > *:not(#bg-print){display:none !important;}
-  body.bg-printing #bg-print{display:block !important;}
+  body.bg-printing #bg-print{display:block !important;padding:12mm !important;box-sizing:border-box;}
   html,body.bg-printing{background:#fff !important;}
-  @page{size:A4;margin:12mm;}
+  /* لا @page هنا: هامش الصفحة صفر لكل الطباعات (هامش الصفحة يُظهر رأس وتذييل المتصفح ويزيد عدد الصفحات) */
 }
 #bg-print .pf{font-family:var(--font),'Segoe UI',Tahoma,sans-serif;color:#0e2547;direction:rtl;}
 #bg-print .pf-hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0e2547;padding-bottom:8px;margin-bottom:12px;}
