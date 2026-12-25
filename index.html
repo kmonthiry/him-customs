@@ -12418,6 +12418,7 @@ window._dpPrint = async function(){
   }
   var x = d.doc || {};
   var r = { id: _dp.id, type: x.type, name: x.name, nationality: x.nationality, idNum: x.idNum, idIssue: x.idIssue,
+    address: x.address, phone: x.phone,
     origin: x.origin, airline: x.airline, flight: x.flight, section: x.section, supervisor: x.supervisor,
     createdAt: x.date, items: Array.isArray(x.items) ? x.items : [], actionResult: x.decision, delegateName: x.delegateName,
     status: 'منتهية', esig: {}, _doc: { a: x.a, full: x.full, pre: x.pre } };
@@ -12684,7 +12685,7 @@ window._refpApprove = function(){
   if(!currentUser){ uiAlert('zi-lock','تسجيل الدخول','يجب تسجيل الدخول للاعتماد'); return; }
   var who = String(r.supervisor||'').trim();
   if(!who){ uiAlert('zi-alert','لا يوجد مشرف','لم يُحدَّد مشرف الوردية في بيانات الإحالة.'); return; }
-  if(who !== String(currentUser.name||'').trim()){
+  if(who.replace(/\s+/g,' ') !== String(currentUser.name||'').trim().replace(/\s+/g,' ')){
     uiAlert('zi-lock','غير مسموح','الاعتماد متاح فقط لـ «'+who+'» من حسابه الخاص.'); return;
   }
   var sig = getUserSignature(currentUser);
@@ -12781,7 +12782,7 @@ window._refpRenderEsig = function(){
 
   // مشرف الوردية
   var who = String(r.supervisor||'').trim();
-  var mine = !!(currentUser && who && who === String(currentUser.name||'').trim());
+  var mine = !!(currentUser && who && who.replace(/\s+/g,' ') === String(currentUser.name||'').trim().replace(/\s+/g,' '));
   var sStatus = supOk ? okTxt(sg.supervisor) : (sg.supervisor ? stale : none);
   var sAct = '';
   if(supOk){ if(currentUser && sg.supervisor.userId == currentUser.id) sAct = linkBtn('إلغاء اعتمادي', "_refpClear('supervisor')"); }
@@ -20629,14 +20630,18 @@ window.getPendingApprovals = function(){
   });
 
   // الإحالات
+  var _nm = function(v){ return String(v||'').trim().replace(/\s+/g,' '); };
+  me = _nm(me);
   (window.referrals || []).forEach(function(r){
-    if(String(r.supervisor||'').trim() !== me) return;
-    if(r.status === 'منتهية') return;
+    if(_nm(r.supervisor) !== me) return;
+    // الإحالة المنتهية تبقى بانتظار المشرف إن وقّعها المندوب إلكترونياً (مثلاً عبر الرابط) قبل توقيعه
+    var done = r.status === 'منتهية';
+    if(done && !(r.esig && r.esig.delegate)) return;
     var H = (typeof _refHashParts === 'function') ? _refHashParts(r) : null; if(!H) return;
     var e = r.esig && r.esig.supervisor;
     if(e && e.hash === H.a) return;
-    out.push({ kind:'ref', id: r.id, role: 'supervisor', at: r.createdAt || '', title: (r.type || 'إحالة') + (r.name ? ' — ' + r.name : ''),
-      sub: 'بصفتك مشرف الوردية المناوب' });
+    out.push({ kind:'ref', id: r.id, role: 'supervisor', at: (done ? (r.actionDate || r.updatedAt) : r.createdAt) || '', title: (r.type || 'إحالة') + (r.name ? ' — ' + r.name : ''),
+      sub: done ? 'وقّع المندوب القرار — بانتظار توقيعك' : 'بصفتك مشرف الوردية المناوب' });
   });
 
   out.sort(function(a,b){ return new Date(b.at||0) - new Date(a.at||0); });
