@@ -5198,6 +5198,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
     <div class="refp-footer" style="padding:14px 24px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;border-radius:0 0 16px 16px;position:sticky;bottom:0;">
       <button class="btn" style="background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1;" onclick="closeReferralPrint()">إلغاء</button>
       <button class="btn" style="background:linear-gradient(135deg,#0e2547 0%,#051937 100%);color:#fff;font-weight:800;display:inline-flex;align-items:center;gap:8px;" onclick="doReferralPrint()"><i class="zi zi-print" style="color:#e5b46e;"></i> طباعة</button>
+      <button class="btn" id="refp-pdf-btn" style="background:linear-gradient(135deg,#156342 0%,#0f4e3a 100%);color:#fff;font-weight:800;display:inline-flex;align-items:center;gap:8px;" onclick="downloadReferralPdf()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e5b46e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> تنزيل</button>
     </div>
   </div>
 </div>
@@ -10854,12 +10855,92 @@ function _refUpdatePrintPreview(){
 }
 
 // تنفيذ الطباعة
-window.doReferralPrint = function(){
-  // التحقق من مشرف الوردية
+function _refpCheckSup(){
   var sup = document.getElementById('refp-supervisor').value.trim();
   if(!sup){
     if(typeof uiAlert==='function') uiAlert('zi-alert','حقل مطلوب','يرجى إدخال اسم مشرف الوردية المناوب');
     else alert('يرجى إدخال اسم مشرف الوردية المناوب');
+    return false;
+  }
+  return true;
+}
+// الجوال: متصفح الجوال يضيف عند الطباعة رابط الصفحة والتاريخ أسفل المستند ولا يمكن منعه،
+// لذلك تُطبع الإحالة على الجوال من ملف PDF نظيف (يُفتح ثم يُطبع من زر المشاركة)
+function _refpIsPhone(){
+  try{ return window.matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820; }catch(e){ return false; }
+}
+var _refpLibs = null;
+function _refpLoadLibs(){
+  if(window.jspdf && window.html2canvas) return Promise.resolve();
+  if(_refpLibs) return _refpLibs;
+  var add = function(src){ return new Promise(function(ok, bad){ var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = function(){ bad(new Error('load ' + src)); }; document.head.appendChild(sc); }); };
+  _refpLibs = Promise.all([
+    window.html2canvas ? 0 : add('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'),
+    window.jspdf ? 0 : add('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')
+  ]).catch(function(e){ _refpLibs = null; throw e; });
+  return _refpLibs;
+}
+// يبني ملف PDF بصفحة A4 واحدة من مستند الإحالة كما يظهر عند الطباعة
+async function _refpBuildPdf(){
+  await _refpLoadLibs();
+  try{ if(document.fonts && document.fonts.ready) await document.fonts.ready; }catch(e){}
+  var pg = document.getElementById('refp-page');
+  var host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;background:#fff;z-index:-1;';
+  var cl = pg.cloneNode(true);
+  cl.removeAttribute('id'); cl.classList.remove('refp-fit');
+  cl.style.cssText = 'width:794px;max-width:none;margin:0;padding:15mm;box-sizing:border-box;box-shadow:none;border-radius:0;background:#fff;zoom:1;';
+  // تباعد الحروف يكسر اتصال الحروف العربية في الرسم إلى صورة
+  var st = document.createElement('style'); st.textContent = '.refp-pdf-host *{letter-spacing:0 !important;}';
+  host.className = 'refp-pdf-host'; host.appendChild(st);
+  host.appendChild(cl); document.body.appendChild(host);
+  try{
+    var canvas = await window.html2canvas(cl, { scale: 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 794 });
+    var pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+    var W = 210, H = 297, h = canvas.height * W / canvas.width, w = W, x = 0;
+    if(h > H){ w = W * H / h; h = H; x = (W - w) / 2; }           // يُصغَّر ليتسع في صفحة واحدة
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', x, 0, w, h, undefined, 'FAST');
+    return pdf;
+  } finally { host.remove(); }
+}
+function _refpPdfName(){
+  var r = (typeof _refFind === 'function' && typeof _refPrintId !== 'undefined') ? _refFind(_refPrintId) : null;
+  var nm = String((r && r.name) || '').replace(/[^\u0600-\u06FFA-Za-z0-9 _-]/g, '').trim().slice(0, 40);
+  return 'مستند الإحالة' + (nm ? ' - ' + nm : '') + '.pdf';
+}
+function _refpBusy(on, label){
+  var b = document.getElementById('refp-pdf-btn'); if(!b) return;
+  if(on){ b.dataset.html = b.dataset.html || b.innerHTML; b.disabled = true; b.style.opacity = '.75'; b.textContent = label || 'جاري التجهيز...'; }
+  else { b.disabled = false; b.style.opacity = '1'; if(b.dataset.html) b.innerHTML = b.dataset.html; }
+}
+window.downloadReferralPdf = async function(){
+  if(!_refpCheckSup()) return;
+  _refpBusy(true);
+  try{
+    var pdf = await _refpBuildPdf();
+    pdf.save(_refpPdfName());
+  }catch(e){
+    console.error('PDF:', e);
+    uiAlert('zi-alert', 'تعذّر تنزيل الملف', 'تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.');
+  }finally{ _refpBusy(false); }
+};
+window.doReferralPrint = function(){
+  // التحقق من مشرف الوردية
+  if(!_refpCheckSup()) return;
+  if(_refpIsPhone()){
+    var win = window.open('', '_blank');          // يُفتح الآن (قبل الانتظار) حتى لا يمنعه المتصفح
+    if(win){ try{ win.document.write('<p style="font-family:sans-serif;text-align:center;margin-top:40vh;direction:rtl">جاري تجهيز المستند...</p>'); }catch(e){} }
+    _refpBusy(true);
+    _refpBuildPdf().then(function(pdf){
+      var url = URL.createObjectURL(pdf.output('blob'));
+      if(win && !win.closed) win.location.href = url; else pdf.save(_refpPdfName());
+      if(typeof showToast === 'function') showToast('فُتح المستند — اطبعه من زر المشاركة ثم «طباعة»', 'success');
+    }).catch(function(e){
+      console.error('PDF:', e); try{ if(win) win.close(); }catch(_){}
+      // احتياط: الطباعة المعتادة
+      _refpFitOnePage(); document.documentElement.classList.add('refp-printing-root'); document.body.classList.add('refp-printing');
+      setTimeout(function(){ window.print(); }, 150);
+    }).finally(function(){ _refpBusy(false); });
     return;
   }
   _refpFitOnePage();
@@ -12345,7 +12426,7 @@ function _dlShareText(r, url, exp){
     '1️⃣ افتح الرابط وراجع بيانات الإحالة والأصناف والمرفقات\n' +
     '2️⃣ حدّد قرار الجهة (فسح / حجز / إتلاف)\n' +
     '3️⃣ اكتب اسمك ووقّع إلكترونياً، ثم اضغط «اعتماد»\n' +
-    '4️⃣ بعد الاعتماد يمكنك طباعة مستند الإحالة من نفس الرابط\n\n' +
+    '4️⃣ بعد الاعتماد يمكنك طباعة أو تنزيل مستند الإحالة من نفس الرابط\n\n' +
     '⏳ *تنبيه:* صلاحية الرابط 24 ساعة من وقت إرساله، ويُستخدم مرة واحدة فقط.\n\n' +
     'شاكرين تعاونكم 🌹';
 }
@@ -12399,12 +12480,12 @@ function _dpMessage(ok, title, msg, note, withPrint){
       (note ? '<div style="margin-top:10px;padding:8px 10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;font-size:11px;color:#64748b;">'+esc(note)+'</div>' : '') +
       (withPrint ? '<button type="button" id="dp-print-btn" onclick="_dpPrint()" style="margin-top:18px;width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#0e2547,#051937);color:#fff;font-family:var(--font);font-size:14.5px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;">'+
           '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e5b46e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'+
-          'طباعة مستند الإحالة</button>' +
+          'طباعة أو تنزيل مستند الإحالة</button>' +
         '<div style="font-size:11px;color:#94a3b8;margin-top:8px;">يمكنك فتح نفس الرابط وطباعة المستند خلال 24 ساعة من الاعتماد</div>' : '') +
     '</div>';
 }
 
-// طباعة مستند الإحالة لدى المندوب — نفس نموذج النظام، بدون الجوال والعنوان، وبدون أي كتابة على البيانات
+// طباعة/تنزيل مستند الإحالة لدى المندوب — نفس نموذج النظام، وبدون أي كتابة على البيانات
 window._dpPrint = async function(){
   var btn = document.getElementById('dp-print-btn');
   if(btn){ btn.disabled = true; btn.style.opacity = '.7'; }
@@ -21850,7 +21931,11 @@ async function _dpLoadFiles(){
     }catch(e){ _dp.files = []; }
   }
   var box = document.getElementById('dp-files'); if(!box) return;
-  if(!_dp.files.length){ box.innerHTML = ''; return; }
+  if(!_dp.files.length){
+    box.innerHTML = '<div style="font-size:13px;font-weight:900;color:#0e2547;margin:16px 0 8px;display:flex;align-items:center;gap:8px;"><span style="width:3px;height:16px;background:#e5b46e;border-radius:2px;display:inline-block;"></span>المرفقات</div>' +
+      '<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:2px dashed #e2e8f0;border-radius:12px;background:#f8fafc;color:#94a3b8;font-size:13px;font-weight:700;"><i class="zi zi-clip" style="font-size:18px;"></i>لا توجد مرفقات</div>';
+    return;
+  }
   box.innerHTML = '<div style="font-size:13px;font-weight:900;color:#0e2547;margin:16px 0 8px;display:flex;align-items:center;gap:8px;"><span style="width:3px;height:16px;background:#e5b46e;border-radius:2px;display:inline-block;"></span>المرفقات (' + _dp.files.length + ')</div>' +
     _dp.files.map(function(f){
       var isImg = /^image\//.test(f.mime);
