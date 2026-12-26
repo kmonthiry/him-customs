@@ -1922,6 +1922,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
   window.addEventListener('resize',fix);
 })();
 </script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 </head>
 <body>
 
@@ -10895,11 +10896,11 @@ async function _refpBuildPdf(){
   host.className = 'refp-pdf-host'; host.appendChild(st);
   host.appendChild(cl); document.body.appendChild(host);
   try{
-    var canvas = await window.html2canvas(cl, { scale: 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 794 });
+    var canvas = await window.html2canvas(cl, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 794, imageTimeout: 4000 });
     var pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
     var W = 210, H = 297, h = canvas.height * W / canvas.width, w = W, x = 0;
     if(h > H){ w = W * H / h; h = H; x = (W - w) / 2; }           // يُصغَّر ليتسع في صفحة واحدة
-    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', x, 0, w, h, undefined, 'FAST');
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.9), 'JPEG', x, 0, w, h, undefined, 'FAST');
     return pdf;
   } finally { host.remove(); }
 }
@@ -10913,12 +10914,60 @@ function _refpBusy(on, label){
   if(on){ b.dataset.html = b.dataset.html || b.innerHTML; b.disabled = true; b.style.opacity = '.75'; b.textContent = label || 'جاري التجهيز...'; }
   else { b.disabled = false; b.style.opacity = '1'; if(b.dataset.html) b.innerHTML = b.dataset.html; }
 }
+// الجوال: Safari يفتح ملف PDF بدل تنزيله، لذلك يُحفظ عبر نافذة المشاركة («حفظ في الملفات»)
+// ويُجهَّز الملف مسبقاً عند فتح المستند حتى تعمل المشاركة مباشرة عند الضغط
+var _refpPdfCache = null;
+function _refpPdfKey(){ var pg = document.getElementById('refp-page'); return pg ? pg.innerHTML.length + ':' + pg.innerHTML.slice(-400) + '|' + (document.getElementById('refp-supervisor')||{}).value : ''; }
+async function _refpPdfBlob(){
+  var k = _refpPdfKey();
+  if(_refpPdfCache && _refpPdfCache.key === k) return _refpPdfCache.blob;
+  var pdf = await _refpBuildPdf();
+  var blob = pdf.output('blob');
+  _refpPdfCache = { key: k, blob: blob };
+  return blob;
+}
+function _refpCanShareFile(){
+  try{ return _refpIsPhone() && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] }); }catch(e){ return false; }
+}
+function _refpShareFile(blob){
+  var f = new File([blob], _refpPdfName(), { type: 'application/pdf' });
+  return navigator.share({ files: [f], title: _refpPdfName().replace(/\.pdf$/, '') });
+}
+function _refpSaveBlob(blob){
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = _refpPdfName(); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 30000);
+}
+window._refpPrewarmPdf = function(){
+  _refpLoadLibs().catch(function(){});                    // المكتبات تُحمَّل مبكراً للجميع
+  if(!_refpIsPhone()) return;                             // الجوال: يُجهَّز الملف نفسه مسبقاً (للتنزيل والطباعة)
+  var sup = document.getElementById('refp-supervisor'); if(!sup || !sup.value.trim()) return;
+  clearTimeout(window._refpPrewarmT);
+  window._refpPrewarmT = setTimeout(function(){ _refpPdfBlob().catch(function(){}); }, 400);
+};
 window.downloadReferralPdf = async function(){
   if(!_refpCheckSup()) return;
+  var share = _refpCanShareFile();
+  // ملف جاهز → مشاركة فورية ضمن نفس الضغطة
+  if(share && _refpPdfCache && _refpPdfCache.key === _refpPdfKey()){
+    _refpShareFile(_refpPdfCache.blob).catch(function(e){ if(e && e.name !== 'AbortError') _refpSaveBlob(_refpPdfCache.blob); });
+    return;
+  }
   _refpBusy(true);
   try{
-    var pdf = await _refpBuildPdf();
-    pdf.save(_refpPdfName());
+    var blob = await _refpPdfBlob();
+    if(share){
+      try{ await _refpShareFile(blob); }
+      catch(e){
+        if(e && e.name === 'AbortError') return;
+        // انتهت صلاحية الضغطة أثناء التجهيز → زر حفظ مباشر
+        uiConfirm('zi-doc', 'الملف جاهز', 'اضغط «حفظ» ثم اختر «حفظ في الملفات».', 'حفظ', function(){
+          _refpShareFile(blob).catch(function(err){ if(err && err.name !== 'AbortError') _refpSaveBlob(blob); });
+        }, '#156342');
+      }
+    } else {
+      _refpSaveBlob(blob);
+    }
   }catch(e){
     console.error('PDF:', e);
     uiAlert('zi-alert', 'تعذّر تنزيل الملف', 'تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.');
@@ -10931,9 +10980,9 @@ window.doReferralPrint = function(){
     var win = window.open('', '_blank');          // يُفتح الآن (قبل الانتظار) حتى لا يمنعه المتصفح
     if(win){ try{ win.document.write('<p style="font-family:sans-serif;text-align:center;margin-top:40vh;direction:rtl">جاري تجهيز المستند...</p>'); }catch(e){} }
     _refpBusy(true);
-    _refpBuildPdf().then(function(pdf){
-      var url = URL.createObjectURL(pdf.output('blob'));
-      if(win && !win.closed) win.location.href = url; else pdf.save(_refpPdfName());
+    _refpPdfBlob().then(function(blob){
+      var url = URL.createObjectURL(blob);
+      if(win && !win.closed) win.location.href = url; else _refpSaveBlob(blob);
       if(typeof showToast === 'function') showToast('فُتح المستند — اطبعه من زر المشاركة ثم «طباعة»', 'success');
     }).catch(function(e){
       console.error('PDF:', e); try{ if(win) win.close(); }catch(_){}
@@ -10952,6 +11001,7 @@ window.doReferralPrint = function(){
 };
 // معاينة الإحالة: إذا كانت الشاشة أضيق من صفحة A4 تُعرض الصفحة كاملة مصغّرة (مثل المطبوع)
 function _refpFitPreview(){
+  try{ var _m0 = document.getElementById('ref-print-modal'); if(_m0 && _m0.style.display !== 'none') _refpPrewarmPdf(); }catch(e){}
   var pg = document.getElementById('refp-page'), wrap = document.getElementById('refp-preview-wrap');
   if(!pg || !wrap) return;
   pg.classList.remove('refp-fit'); wrap.classList.remove('refp-fit-wrap'); pg.style.removeProperty('--refp-prev');
