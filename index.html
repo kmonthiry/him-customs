@@ -2944,7 +2944,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
   <div style="display:flex;justify-content:flex-start;margin-bottom:18px;">
     <div style="display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:6px 10px;box-shadow:0 2px 10px rgba(0,0,0,.08);border:1px solid #e8eef5;">
       <span style="font-size:11px;font-weight:700;color:#94a3b8;white-space:nowrap;"><i class="zi zi-calendar"></i></span>
-      <select id="dash-year" onchange="renderDash()" style="padding:6px 12px 6px 26px;border:1.5px solid #e8eef5;border-radius:8px;font-family:var(--font);font-size:12px;font-weight:700;background:#f8fafc;color:#1a3a5c;cursor:pointer;outline:none;appearance:none;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9'%3E%3Cpath fill='%231a3a5c' d='M4.5 6.5L0 2h9z'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:left 8px center;">
+      <select id="dash-year" onchange="this.dataset.userSet='1';renderDash()" style="padding:6px 12px 6px 26px;border:1.5px solid #e8eef5;border-radius:8px;font-family:var(--font);font-size:12px;font-weight:700;background:#f8fafc;color:#1a3a5c;cursor:pointer;outline:none;appearance:none;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9'%3E%3Cpath fill='%231a3a5c' d='M4.5 6.5L0 2h9z'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:left 8px center;">
         <option value="">كل السنوات</option>
       </select>
       <select id="dash-month" onchange="renderDash()" style="padding:6px 12px 6px 26px;border:1.5px solid #e8eef5;border-radius:8px;font-family:var(--font);font-size:12px;font-weight:700;background:#f8fafc;color:#1a3a5c;cursor:pointer;outline:none;appearance:none;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9'%3E%3Cpath fill='%231a3a5c' d='M4.5 6.5L0 2h9z'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:left 8px center;">
@@ -4166,7 +4166,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
     </select>
     <div class="sbar">
       <input type="text" id="search-input" placeholder="بحث برقم الإيصال / الصنف / الموقع..." oninput="doFilter()" style="flex:2;">
-      <select id="rec-year" onchange="doFilter()" style="width:120px;">
+      <select id="rec-year" onchange="this.dataset.userSet='1';doFilter()" style="width:120px;">
         <option value="">كل السنوات</option>
       </select>
       <select id="rec-month" onchange="this.dataset.userSet='1';doFilter()" style="width:130px;">
@@ -10361,8 +10361,8 @@ function _refPopulateYears(){
     opts += '<option value="'+y+'"'+(String(cur)===String(y)?' selected':'')+'>'+y+'</option>';
   });
   yearSel.innerHTML = opts;
-  // اختيار السنة الحالية افتراضياً ما لم يغيّر المستخدم القيمة يدوياً
-  if(!yearSel.dataset.userSet) yearSel.value = String(new Date().getFullYear());
+  // الافتراضي: كل السنوات، ما لم يغيّر المستخدم القيمة يدوياً
+  if(!yearSel.dataset.userSet) yearSel.value = '';
   // الشهر يبقى "جميع الأشهر" افتراضياً ما لم يغيّر المستخدم
   var rm = document.getElementById('ref-month');
   if(rm && !rm.dataset.userSet) rm.value = '';
@@ -15163,7 +15163,7 @@ function buildDashYears(){
   var opts='<option value="">كل السنوات</option>';
   Array.from(yrs).sort(function(a,b){return b-a;}).forEach(function(y){ opts+='<option value="'+y+'"'+(String(cur)===String(y)?' selected':'')+'>'+y+'</option>'; });
   el.innerHTML = opts;
-  if(!el.dataset.userSet) el.value = String(new Date().getFullYear());
+  if(!el.dataset.userSet) el.value = '';   // الافتراضي: كل السنوات
 }
 
 function buildRecYears(){
@@ -15174,7 +15174,7 @@ function buildRecYears(){
   var opts='<option value="">كل السنوات</option>';
   Array.from(yrs).sort(function(a,b){return b-a;}).forEach(function(y){ opts+='<option value="'+y+'"'+(String(cur)===String(y)?' selected':'')+'>'+y+'</option>'; });
   el.innerHTML = opts;
-  if(!el.dataset.userSet) el.value = String(new Date().getFullYear());
+  if(!el.dataset.userSet) el.value = '';   // الافتراضي: كل السنوات
   var rm=document.getElementById('rec-month'); if(rm && !rm.dataset.userSet) rm.value='';
 }
 
@@ -19478,7 +19478,7 @@ function renderTransfer() {
   if(histType)   histType.value   = '';
   var yrSel = document.getElementById('hist-year');
   var mSel  = document.getElementById('hist-month');
-  if(yrSel) yrSel.value = String(new Date().getFullYear());
+  if(yrSel) yrSel.value = '';   // كل السنوات
   if(mSel)  mSel.value  = '';
   filterTransferHist();
 }
@@ -19587,7 +19587,7 @@ window.filterTransferHist = function(){
   var now = new Date();
   var yrSel = document.getElementById('hist-year');
   if(yrSel){
-    var curYrVal = yrSel.dataset.ready ? yrSel.value : String(now.getFullYear());   // «كل السنوات» قيمتها فارغة وهي اختيار صحيح
+    var curYrVal = yrSel.dataset.ready ? yrSel.value : '';   // الافتراضي: كل السنوات
     yrSel.dataset.ready = '1';
     var years = Array.from(new Set(transfers.map(function(t){ return new Date(t.date||t.created_at||0).getFullYear(); }))).sort(function(a,b){return b-a;});
     if(years.indexOf(now.getFullYear()) === -1) years.unshift(now.getFullYear());
