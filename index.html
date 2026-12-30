@@ -3588,6 +3588,26 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
         </div>
       </div>
 
+      <!-- بطاقة دليل أصناف وكميات عقد التسوية الصلحية -->
+      <div onclick="openGuideViewer('settlement-limits')" style="background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:22px 20px;cursor:pointer;transition:all .25s;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;" onmouseover="this.style.borderColor='#0996D4';this.style.boxShadow='0 6px 24px rgba(9,150,212,.18)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='#e2e8f0';this.style.boxShadow='0 2px 10px rgba(0,0,0,.05)';this.style.transform=''">
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,#e0f3fb,#b3deef);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#0996D4;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 0 0 6 0z"/><path d="M19 7l-3 7a3.5 3.5 0 0 0 6 0z"/><path d="M8 21h8"/></svg></div>
+        <div style="font-size:15px;font-weight:900;color:var(--pr);margin-bottom:8px;">أصناف وكميات عقد التسوية الصلحية</div>
+        <div style="font-size:12px;color:#64748b;line-height:1.7;margin-bottom:14px;">الأصناف والكميات التي تُعقد في حدودها التسوية الصلحية، مع بيان نوع كل صنف (ممنوع أو مقيد).</div>
+        <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:auto;">
+          <span style="font-size:12px;color:#0996D4;font-weight:800;">عرض ←</span>
+        </div>
+      </div>
+
+      <!-- بطاقة دليل السلع الممنوعة والمقيّدة -->
+      <div onclick="openGuideViewer('prohibited-restricted-goods')" style="background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:22px 20px;cursor:pointer;transition:all .25s;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;" onmouseover="this.style.borderColor='#0996D4';this.style.boxShadow='0 6px 24px rgba(9,150,212,.18)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='#e2e8f0';this.style.boxShadow='0 2px 10px rgba(0,0,0,.05)';this.style.transform=''">
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,#e0f3fb,#b3deef);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#0996D4;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
+        <div style="font-size:15px;font-weight:900;color:var(--pr);margin-bottom:8px;">السلع الممنوعة والمقيّدة</div>
+        <div style="font-size:12px;color:#64748b;line-height:1.7;margin-bottom:14px;">قائمة بالسلع الممنوعة من الإدخال مطلقاً، والسلع المقيّدة التي تتطلب موافقات وتراخيص من الجهات المختصة.</div>
+        <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:auto;">
+          <span style="font-size:12px;color:#0996D4;font-weight:800;">عرض ←</span>
+        </div>
+      </div>
+
       <!-- بطاقة دليل الكميات الشخصية لمنتجات التبغ -->
       <div onclick="openGuideViewer('tobacco-personal-limits')" style="background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:22px 20px;cursor:pointer;transition:all .25s;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;" onmouseover="this.style.borderColor='#0996D4';this.style.boxShadow='0 6px 24px rgba(9,150,212,.18)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='#e2e8f0';this.style.boxShadow='0 2px 10px rgba(0,0,0,.05)';this.style.transform=''">
         <div style="width:52px;height:52px;background:linear-gradient(135deg,#e0f3fb,#b3deef);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#0996D4;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="18" height="6" rx="1"/><path d="M20 9v6"/><path d="M22 9v6"/><path d="M5 9V6"/><path d="M9 6V4"/><path d="M13 6V3"/></svg></div>
@@ -3618,15 +3638,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
         </div>
       </div>
 
-      <!-- بطاقة دليل السلع الممنوعة والمقيّدة -->
-      <div onclick="openGuideViewer('prohibited-restricted-goods')" style="background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:22px 20px;cursor:pointer;transition:all .25s;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;" onmouseover="this.style.borderColor='#0996D4';this.style.boxShadow='0 6px 24px rgba(9,150,212,.18)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='#e2e8f0';this.style.boxShadow='0 2px 10px rgba(0,0,0,.05)';this.style.transform=''">
-        <div style="width:52px;height:52px;background:linear-gradient(135deg,#e0f3fb,#b3deef);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#0996D4;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
-        <div style="font-size:15px;font-weight:900;color:var(--pr);margin-bottom:8px;">السلع الممنوعة والمقيّدة</div>
-        <div style="font-size:12px;color:#64748b;line-height:1.7;margin-bottom:14px;">قائمة بالسلع الممنوعة من الإدخال مطلقاً، والسلع المقيّدة التي تتطلب موافقات وتراخيص من الجهات المختصة.</div>
-        <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:auto;">
-          <span style="font-size:12px;color:#0996D4;font-weight:800;">عرض ←</span>
-        </div>
-      </div>
+
 
 
     </div>
@@ -9035,8 +9047,6 @@ window.GUIDES = [
       +   _tplPrgItem('الكتب والمطبوعات المخالفة لأنظمة وزارة الإعلام')
       +   _tplPrgItem('غير المسجل في هيئة الغذاء والدواء من الحبوب، والكريمات، والمقويات الجنسية، وحبوب الإجهاض، والأعشاب، والمستحضرات')
       +   _tplPrgItem('الأعضاء والأدوات والأجهزة الجنسية')
-      +   _tplPrgItem('أجهزة التنصت بجميع أشكالها وأنواعها')
-      +   _tplPrgItem('الساعات المزودة بكاميرا')
       +   _tplPrgItem('مسدسات نارية على شكل هاتف جوال أو ولاعة سجائر أو بيجر أو قلم')
       +   _tplPrgItem('المسدسات والبنادق الصوتية والمسدسات المماثلة من حيث الشكل للمسدس الحقيقي')
       +   _tplPrgItem('الخنزير ولحومه ودهنه وشعره ودمه وأحشاؤه وكل ما يستخرج منه')
@@ -9171,6 +9181,67 @@ window.GUIDES = [
       +   '</tbody>'
       + '</table>'
       + '</div>'
+  },
+  {
+    id: 'settlement-limits',
+    title: 'أصناف وكميات عقد التسوية الصلحية',
+    description: 'الأصناف والكميات التي تُعقد في حدودها التسوية الصلحية، مع بيان نوع كل صنف (ممنوع أو مقيد).',
+    category: 'لوائح',
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 0 0 6 0z"/><path d="M19 7l-3 7a3.5 3.5 0 0 0 6 0z"/><path d="M8 21h8"/></svg>',
+    content: ''
+      + '<div style="overflow:hidden;border:1px solid #e2e8f0;">'
+      + '<div style="background:#0996D4;color:#fff;padding:14px 18px;font-weight:900;font-size:14px;line-height:1.7;text-align:center;">'
+      +   'تُعقد التسوية الصلحية في حدود الأصناف والكميات الآتية'
+      + '</div>'
+      + '<table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;background:#fff;">'
+      +   '<colgroup>'
+      +     '<col style="width:46px;">'
+      +     '<col>'
+      +     '<col style="width:30%;">'
+      +     '<col style="width:20%;">'
+      +   '</colgroup>'
+      +   '<thead>'
+      +     '<tr>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 6px;text-align:center;font-weight:800;border-left:2px solid #fff;line-height:1.4;">#</th>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 14px;text-align:center;font-weight:800;border-left:2px solid #fff;line-height:1.4;">الصنف</th>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 8px;text-align:center;font-weight:800;border-left:2px solid #fff;line-height:1.4;">الكمية</th>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 8px;text-align:center;font-weight:800;line-height:1.4;">نوع الصنف</th>'
+      +     '</tr>'
+      +   '</thead>'
+      +   '<tbody>'
+      +     _tplSettleRow(1, 'الدخان', '75 كرز', 'مقيد')
+      +     _tplSettleRow(2, 'منتجات التبغ الأخرى', '25 كيلو جرام', 'مقيد')
+      +     _tplSettleRow(3, 'المشروبات الكحولية بأنواعها', '100 زجاجة أو علبة', 'ممنوع')
+      +     _tplSettleRow(4, 'المخدرات بأنواعها', '500 جرام<br>500 مليلتر<br>1000 حبة', 'ممنوع')
+      +     _tplSettleRow(5, 'الحبوب المقيدة', '1000 حبة', 'مقيد')
+      +     _tplSettleRow(6, 'الحبوب الممنوعة', '1000 حبة', 'ممنوع')
+      +     _tplSettleRow(7, 'القات', '100 كيلو جرام', 'ممنوع')
+      +     _tplSettleRow(8, 'الشمة', '100 كيلو جرام', 'ممنوع')
+      +     _tplSettleRow(9, 'القورو', '100 كيلو جرام', 'ممنوع')
+      +     _tplSettleRow(10, 'تنباك ودخان المضغ الممنوع', '75 كيلو جرام', 'ممنوع')
+      +     _tplSettleRow(11, 'الأسلحة', '5 قطع', 'مقيد')
+      +     _tplSettleRow(12, 'طلقات البنادق والمسدسات والساكتون', '500 طلقة', 'مقيد')
+      +     _tplSettleRow(13, 'الحطب', '1500 كيلو جرام', 'مقيد')
+      +     _tplSettleRow(14, 'التماثيل والصور المجسمة والحيوانات المحنطة', '50 قطعة', 'مقيد')
+      +     _tplSettleRow(15, 'الأدوية والمستحضرات الطبية والمقويات الجنسية', '2500 حبة<br>2500 جرام للمساحيق (البودرة)<br>15 لتر للكريمات والسوائل', 'مقيد')
+      +     _tplSettleRow(16, 'الأدوية والمستحضرات البيطرية', '2500 حبة<br>2500 جرام للمساحيق (البودرة)<br>15 لتر للكريمات والسوائل', 'مقيد')
+      +     _tplSettleRow(17, 'المشتقات البترولية أثناء محاولة إخراجها من المملكة', '3000 لتر', 'مقيد')
+      +     _tplSettleRow(18, 'المطبوعات والكتب الممنوعة', '100 مطبوع أو كتاب', 'ممنوع')
+      +     _tplSettleRow(19, 'كتب السحر', '100 كتاب', 'ممنوع')
+      +     _tplSettleRow(20, 'أوراق السحر والشعوذة', '100 قطعة', 'ممنوع')
+      +     _tplSettleRow(21, 'الألعاب النارية', '50 كيلو جرام', 'ممنوع')
+      +     _tplSettleRow(22, 'الصواعق الكهربائية', '10 قطع', 'مقيد')
+      +     _tplSettleRow(23, 'الكاميرات السرية أياً كان نوعها أو شكلها', '10 قطع', 'مقيد')
+      +     _tplSettleRow(24, 'السجائر الإلكترونية', '100 قطعة', 'مقيد')
+      +     _tplSettleRow(25, 'نكهات السجائر الإلكترونية', '100 علبة', 'مقيد')
+      +     _tplSettleRow(26, 'لحم الخنزير بكل أنواعه وأشكاله', '20 كيلو جرام', 'ممنوع')
+      +     _tplSettleRow(27, 'الأعضاء والأدوات والقطع الجنسية', '10 قطع', 'ممنوع')
+      +     _tplSettleRow(28, 'أجهزة كشف المعادن', '5 أجهزة', 'مقيد')
+      +     _tplSettleRow(29, 'أجهزة جوال', '10 أجهزة', 'مقيد')
+      +     _tplSettleRow(30, 'ماء زمزم', '500 لتر', 'ممنوع تصديرها')
+      +   '</tbody>'
+      + '</table>'
+      + '</div>'
   }
 ];
 
@@ -9224,6 +9295,16 @@ function _tplSmxRow(num, type, qty, poison, notes){
     + '<td style="'+c+'font-weight:800;color:#0e2547;">'+qty+'</td>'
     + '<td style="'+c+'font-weight:800;color:#0e2547;">'+poison+'</td>'
     + '<td style="padding:14px;text-align:center;border-bottom:1px solid #e2e8f0;line-height:1.8;color:#1a2433;word-break:break-word;overflow-wrap:anywhere;">'+notes+'</td>'
+  + '</tr>';
+}
+
+function _tplSettleRow(num, item, qty, kind){
+  var c = kind === 'مقيد' ? ['#fef3e2','#b45309','#fbd7a3'] : ['#fdecec','#b91c1c','#f5c2c2'];
+  return '<tr>'
+    + '<td style="padding:14px 6px;text-align:center;border-bottom:1px solid #e2e8f0;border-left:1px solid #e2e8f0;font-weight:700;background:#f8fafc;color:#1a2433;">'+num+'</td>'
+    + '<td style="padding:14px;text-align:center;border-bottom:1px solid #e2e8f0;border-left:1px solid #e2e8f0;line-height:1.8;color:#1a2433;word-break:break-word;overflow-wrap:anywhere;">'+item+'</td>'
+    + '<td style="padding:14px 8px;text-align:center;border-bottom:1px solid #e2e8f0;border-left:1px solid #e2e8f0;font-weight:800;color:#0e2547;line-height:1.8;word-break:break-word;">'+qty+'</td>'
+    + '<td style="padding:14px 6px;text-align:center;border-bottom:1px solid #e2e8f0;"><span style="display:inline-block;background:'+c[0]+';color:'+c[1]+';border:1px solid '+c[2]+';border-radius:20px;padding:3px 10px;font-weight:800;font-size:12px;line-height:1.5;">'+kind+'</span></td>'
   + '</tr>';
 }
 
