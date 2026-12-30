@@ -2297,6 +2297,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
 <!-- ═══════════════════════════════════════════════════════════
      محضر اشراف على إعادة تصدير بصحبة راكب — Modal الطباعة
 ═══════════════════════════════════════════════════════════ -->
+<style>@media(max-width:600px){ .rxp-howto{font-size:11.5px!important;line-height:1.65!important;padding:8px 10px!important;} }</style>
 <div id="reexport-print-modal" onclick="if(event.target===this)closeReexportPrint()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;align-items:center;justify-content:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:20px;overflow-y:auto;">
   <div class="reexp-modal-box" style="background:#fff;border-radius:16px;max-width:1100px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);">
 
@@ -2494,6 +2495,10 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
 
     <!-- أزرار التحكم -->
     <div class="reexp-modal-actions" style="padding:16px 24px;background:#fff;border-top:1px solid #e2e8f0;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;border-radius:0 0 16px 16px;">
+      <div id="rxp-howto" class="rxp-howto" style="flex:1 1 360px;margin-left:auto;display:flex;align-items:flex-start;gap:8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.8;color:#7c2d12;text-align:right;">
+        <i class="zi zi-alert" style="color:#c2410c;font-size:15px;margin-top:3px;flex-shrink:0;"></i>
+        <div><strong style="color:#9a3412;">ملاحظة:</strong> عند اكتمال إعادة التصدير، اذهب إلى «التسليم/التصدير» ثم «إعادة التصدير» وحدد الإيصال لإتمام العملية، فتتحول حالة السجل من «محجوز» إلى «تم إعادة التصدير». حفظ المحضر وحده لا يغيّر الحالة.</div>
+      </div>
       <button class="btn" style="background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1;" onclick="closeReexportPrint()">إلغاء</button>
       <button class="btn" id="rxp-save-btn" style="background:linear-gradient(135deg,#194ca1,#0e2547);color:#fff;font-weight:800;" onclick="saveReexportDetails()"><i class="zi zi-check"></i> حفظ</button>
       <button class="btn" id="rxp-print-btn" style="background:linear-gradient(135deg,#156342,#0f4e3a);color:#fff;font-weight:800;display:none;" onclick="doReexportPrint()"><i class="zi zi-clipboard"></i> طباعة</button>
@@ -3107,7 +3112,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
       <div class="kard-title">تسليم الطرود</div>
       <div class="kard-sub">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
-        لمستودع الإدارة
+        لمستودع الإدارة أو الصالات الأخرى
       </div>
       <div class="kard-bar"></div>
     </div>
@@ -3315,7 +3320,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
                   <div class="fi"><label>تاريخ إعادة التصدير <span style="color:#f26652;">*</span></label><input type="date" id="f-reexp-date" oninput="updateReceipt()"></div>
                   <div class="fi"><label>شركة الطيران (إن وجد)</label><input type="text" id="f-airline" placeholder="شركة الطيران" oninput="updateReceipt()"></div>
                   <div class="fi"><label>رقم الرحلة (إن وجد)</label><input type="text" id="f-flight" placeholder="SV-101" oninput="updateReceipt()"></div>
-                  <div class="fi"><label>الموظف المُسلِّم (الأمن والحماية إن وجد)</label><div style="position:relative;"><input type="text" id="f-reexp-officer" placeholder="اسم الموظف" oninput="updateReceipt();showOfficerDropdown(this,'f-reexp-officer-dd')" autocomplete="off" onblur="setTimeout(function(){hideOfficerDropdown('f-reexp-officer-dd')},200)"><div id="f-reexp-officer-dd" class="officer-dd" style="display:none;"></div></div></div>
+                  <div class="fi"><label>الموظف المُسلِّم (الأمن والحماية إن وجد)</label><input type="text" id="f-reexp-officer" placeholder="اسم الموظف" oninput="updateReceipt()" autocomplete="off"></div>
                 </div>
                 <div style="display:flex;align-items:flex-start;gap:8px;background:rgba(0,130,142,.08);border:1px dashed #00828e;border-radius:8px;padding:9px 12px;margin-top:12px;font-size:12.5px;font-weight:600;color:#0e2547;line-height:1.6;">
                   <i class="zi zi-info" style="color:#00828e;font-size:15px;flex-shrink:0;margin-top:2px;"></i>
@@ -3573,6 +3578,16 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
 
+      <!-- بطاقة دليل آلية استقطاع العينات -->
+      <div onclick="openGuideViewer('sample-extraction')" style="background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:22px 20px;cursor:pointer;transition:all .25s;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;" onmouseover="this.style.borderColor='#0996D4';this.style.boxShadow='0 6px 24px rgba(9,150,212,.18)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='#e2e8f0';this.style.boxShadow='0 2px 10px rgba(0,0,0,.05)';this.style.transform=''">
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,#e0f3fb,#b3deef);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#0996D4;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/></svg></div>
+        <div style="font-size:15px;font-weight:900;color:var(--pr);margin-bottom:8px;">آلية استقطاع العينات</div>
+        <div style="font-size:12px;color:#64748b;line-height:1.7;margin-bottom:14px;">الكميات المطلوب استقطاعها كعينات من المواد المضبوطة حسب نوعها إلى مركز السموم ومكافحة المخدرات.</div>
+        <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:auto;">
+          <span style="font-size:12px;color:#0996D4;font-weight:800;">عرض ←</span>
+        </div>
+      </div>
+
       <!-- بطاقة دليل الكميات الشخصية لمنتجات التبغ -->
       <div onclick="openGuideViewer('tobacco-personal-limits')" style="background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:22px 20px;cursor:pointer;transition:all .25s;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;" onmouseover="this.style.borderColor='#0996D4';this.style.boxShadow='0 6px 24px rgba(9,150,212,.18)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='#e2e8f0';this.style.boxShadow='0 2px 10px rgba(0,0,0,.05)';this.style.transform=''">
         <div style="width:52px;height:52px;background:linear-gradient(135deg,#e0f3fb,#b3deef);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#0996D4;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="18" height="6" rx="1"/><path d="M20 9v6"/><path d="M22 9v6"/><path d="M5 9V6"/><path d="M9 6V4"/><path d="M13 6V3"/></svg></div>
@@ -3612,6 +3627,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
           <span style="font-size:12px;color:#0996D4;font-weight:800;">عرض ←</span>
         </div>
       </div>
+
 
     </div>
   </div>
@@ -4115,7 +4131,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
     <div class="kp-sec-head" style="background:linear-gradient(135deg,#dde9e2,#bfd4c7);">
       <div class="kp-sec-title-wrap">
         <div class="kp-sec-dot" style="background:#166342;"></div>
-        <span class="kp-sec-title" style="color:#0d4229;display:inline-flex;align-items:center;gap:8px;"><i class="zi zi-truck" style="font-size:18px;"></i>مؤشر التسليم لمستودع الإدارة</span>
+        <span class="kp-sec-title" style="color:#0d4229;display:inline-flex;align-items:center;gap:8px;"><i class="zi zi-truck" style="font-size:18px;"></i>مؤشر التسليم لمستودع الإدارة أو الصالات الأخرى</span>
       </div>
       <span class="kp-sec-badge" id="kpi-delivery-count" style="background:#bfd4c7;color:#0d4229;"></span>
     </div>
@@ -4475,8 +4491,8 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
       <div id="op-admin" onclick="selectOp('admin')" style="border:2.5px solid var(--bd);border-radius:12px;padding:20px;cursor:pointer;text-align:center;transition:all .2s;">
         <div style="margin-bottom:8px;color:#166342;"><i class="zi zi-truck" style="font-size:36px;"></i></div>
-        <div style="font-size:15px;font-weight:800;color:#166342;">تسليم لمستودع الإدارة</div>
-        <div style="font-size:12px;color:#999;margin-top:4px;">تسليم الطرود المحجوزة لمستودع المتروكات</div>
+        <div style="font-size:15px;font-weight:800;color:#166342;">تسليم لمستودع الإدارة أو الصالات الأخرى</div>
+        <div style="font-size:12px;color:#999;margin-top:4px;">تسليم الطرود المحجوزة لمستودع المتروكات أو نقلها بين الصالات</div>
       </div>
       <div id="op-reexp" onclick="selectOp('reexp')" style="border:2.5px solid var(--bd);border-radius:12px;padding:20px;cursor:pointer;text-align:center;transition:all .2s;">
         <div style="margin-bottom:8px;color:#00828e;"><i class="zi zi-plane" style="font-size:36px;"></i></div>
@@ -4495,12 +4511,12 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
   <div id="transfer-form" style="display:none;">
   <div class="tcol">
     <div class="card">
-      <div class="card-title" id="t-form-title">اعداد تسليم لمستودع الإدارة / إعادة التصدير</div>
+      <div class="card-title" id="t-form-title">إعداد تسليم لمستودع الإدارة أو الصالات الأخرى / إعادة التصدير</div>
       <div class="fg">
         <div class="fi"><label id="t-doc-label">رقم عملية التسليم (تلقائي)</label><input id="t-doc" readonly style="background:#f0f4f8;font-weight:700;color:var(--pr);font-size:15px;"></div>
         <div class="fi"><label id="t-date-label">تاريخ التسليم</label><input type="date" id="t-date"></div>
         <div class="fi"><label id="t-sender-label">الموظف المسلم</label><div style="position:relative;"><input type="text" id="t-sender" placeholder="اسم الموظف المسؤول عن إعادة التصدير" autocomplete="off" oninput="showOfficerDropdown(this,'t-sender-dd')" onblur="setTimeout(function(){hideOfficerDropdown('t-sender-dd')},200)"><div id="t-sender-dd" class="officer-dd" style="display:none;"></div></div></div>
-        <div class="fi" id="t-officer-row"><label>الموظف المستلِم</label><input type="text" id="t-officer" placeholder="اسم الموظف المستلِم"></div>
+        <div class="fi" id="t-officer-row"><label>الموظف المستلِم</label><input type="text" id="t-officer" placeholder="اسم الموظف المستلِم" autocomplete="off"></div>
         <div class="fi full">
           <label>ملاحظات</label>
           <div style="position:relative;">
@@ -4602,7 +4618,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
       </select>
       <select id="hist-type" onchange="filterTransferHist()" style="display:none;">
         <option value="">جميع العمليات</option>
-        <option value="admin">تسليم لمستودع الإدارة</option>
+        <option value="admin">تسليم لمستودع الإدارة أو الصالات الأخرى</option>
         <option value="reexp">إعادة تصدير</option>
         <option value="smug">تسليم المهربات</option>
       </select>
@@ -5486,7 +5502,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
       <div class="fi"><label>رقم العملية</label><input type="text" id="et-doc" readonly style="background:#f0f4f8;font-weight:700;color:var(--pr);"></div>
       <div class="fi"><label id="et-date-label">تاريخ التسليم</label><input type="date" id="et-date"></div>
       <div class="fi full"><label id="et-sender-label">الموظف المُسلِّم</label><div style="position:relative;"><input type="text" id="et-sender" placeholder="اسم الموظف" autocomplete="off" oninput="showOfficerDropdown(this,'et-sender-dd')" onblur="setTimeout(function(){hideOfficerDropdown('et-sender-dd')},200)"><div id="et-sender-dd" class="officer-dd" style="display:none;"></div></div></div>
-      <div class="fi full" id="et-officer-row"><label>الموظف المستلِم</label><input type="text" id="et-officer" placeholder="اسم الموظف المستلِم"></div>
+      <div class="fi full" id="et-officer-row"><label>الموظف المستلِم</label><input type="text" id="et-officer" placeholder="اسم الموظف المستلِم" autocomplete="off"></div>
       <div class="fi full"><label>ملاحظات</label><input type="text" id="et-notes" placeholder="اي ملاحظات..."></div>
     </div>
     <!-- قسم الطرود -->
@@ -5626,6 +5642,9 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
         <div id="ra-bayan-box" class="fi full" style="margin-bottom:8px;">
           <label>رقم البيان <span style="color:#f26652;">*</span></label>
           <input type="text" id="ra-bayan-num" placeholder="رقم بيان الترسيم">
+          <label style="margin-top:10px;">المبلغ (ر.س) <span style="color:#f26652;">*</span></label>
+          <input type="text" id="ra-amount" autocomplete="off" inputmode="decimal" placeholder="0.00">
+          <div style="font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.7;">سيُسجَّل البيان تلقائياً في «بيانات الترسيم» بحالة: معاملة مفسوحة ومنتهية.</div>
         </div>
         <div id="ra-other-box" style="display:none;" class="fi full">
           <label>سبب آخر <span style="color:#f26652;">*</span></label>
@@ -5691,6 +5710,9 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
     <div id="faseh-bayan-box" style="display:none;" class="fi full">
       <label>رقم البيان <span style="color:#f26652;">*</span></label>
       <input type="text" id="faseh-bayan-num" placeholder="أدخل رقم بيان الترسيم">
+      <label style="margin-top:12px;">المبلغ (ر.س) <span style="color:#f26652;">*</span></label>
+      <input type="text" id="faseh-amount" autocomplete="off" inputmode="decimal" placeholder="0.00">
+      <div style="font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.7;">سيُسجَّل البيان تلقائياً في «بيانات الترسيم» بحالة: معاملة مفسوحة ومنتهية.</div>
     </div>
 
     <div id="faseh-other-box" style="display:none;" class="fi full">
@@ -5899,7 +5921,7 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
               <div class="fi"><label>تاريخ إعادة التصدير</label><input type="date" id="e-reexp-date"></div>
               <div class="fi"><label>شركة الطيران</label><input type="text" id="e-airline"></div>
               <div class="fi"><label>رقم الرحلة</label><input type="text" id="e-flight"></div>
-              <div class="fi"><label>الموظف المُسلِّم</label><input type="text" id="e-reexp-officer" placeholder="اسم الموظف المُسلِّم"></div>
+              <div class="fi"><label>الموظف المُسلِّم</label><input type="text" id="e-reexp-officer" placeholder="اسم الموظف المُسلِّم" autocomplete="off"></div>
             </div>
           </div>
         </div>
@@ -7656,7 +7678,7 @@ function _csTrRec(t, i){
   return c[Math.max(0, ops.indexOf(t))] || (t.recIds ? undefined : c[0]);
 }
 // اسم نوع العملية وعدد طرودها (للجدول وتصدير Excel)
-function _csOpName(t){ return t.opType==='reexp' ? 'إعادة تصدير' : t.opType==='smug' ? 'تسليم المهربات' : 'تسليم لمستودع الإدارة'; }
+function _csOpName(t){ return t.opType==='reexp' ? 'إعادة تصدير' : t.opType==='smug' ? 'تسليم المهربات' : 'تسليم لمستودع الإدارة أو الصالات الأخرى'; }
 function _csSmugItems(t){ var a = t.smugItems; try{ if(typeof a === 'string') a = JSON.parse(a); }catch(e){ a = null; } return Array.isArray(a) ? a : []; }
 function _csTrParcels(t){
   if(t.opType==='smug') return _csSmugItems(t).reduce(function(s, it){ return s + (parseInt(it.count)||0); }, 0);
@@ -9005,16 +9027,13 @@ window.GUIDES = [
       +   _tplPrgItem('العملات المزورة')
       +   _tplPrgItem('الألعاب النارية بجميع أشكالها وأنواعها')
       +   _tplPrgItem('دخان المضغ الممنوع، وتبغ المضغ والشمة والسويكة')
-      +   _tplPrgItem('مسيلات الدموع')
       +   _tplPrgItem('الأسلحة والذخائر')
       +   _tplPrgItem('ما يحتوي على كاميرا تصوير سرية أو ذو صفة تجسسية، مثل: الساعات والأقلام والنظارات والطائرات والكاميرات وأجهزة تسجيل الصوت ونحوها')
       +   _tplPrgItem('الليزر: يفسح للمسافرين القادمين إلى المملكة قلم ليزر واحد فقط، ويكون ذا لون أحمر فقط، ولا تزيد الطاقة الليزرية التي ينتجها على (5 مل واط)، وما عدا ذلك ممنوع كأجهزة الليزر الحارقة')
-      +   _tplPrgItem('الصاعق الكهربائي بجميع أنواعه')
       +   _tplPrgItem('أجهزة كشف رادار السرعة')
       +   _tplPrgItem('ثمار القورو')
       +   _tplPrgItem('الكتب والمطبوعات المخالفة لأنظمة وزارة الإعلام')
       +   _tplPrgItem('غير المسجل في هيئة الغذاء والدواء من الحبوب، والكريمات، والمقويات الجنسية، وحبوب الإجهاض، والأعشاب، والمستحضرات')
-      +   _tplPrgItem('ثمرة جوز الطيب ومسحوقها (بسباسة جوز الطيب)')
       +   _tplPrgItem('الأعضاء والأدوات والأجهزة الجنسية')
       +   _tplPrgItem('أجهزة التنصت بجميع أشكالها وأنواعها')
       +   _tplPrgItem('الساعات المزودة بكاميرا')
@@ -9053,8 +9072,10 @@ window.GUIDES = [
       + '</div>'
       +   _tplPrgRow('المناظير (دربيل)',
             'تفسح بشكل مباشر المناظير (دربيل) باستثناء تلك التي تستخدم دائرة كهربائية أو تقرّب أكثر من 300 متر أو يكون بها خاصية الرؤية الليلية حيث أنها تتطلب موافقة مسبقة من وزارة الداخلية، ويستثنى منها (التليسكوب) حيث لا يوجد قيود لاستيرادها للأغراض البحثية والعلمية والفلكية.')
-      +   _tplPrgRow('الألعاب النارية للمناسبات والاحتفالات — الآلات والأدوات الخاصة بتصنيع وتصليح ونسخ كافة أنواع المفاتيح — السيارات المصفحة — الأسلحة والذخائر والدرابيل الخاصة بها ولوازمها — أجهزة كشف المعادن',
+      +   _tplPrgRow('الألعاب النارية للمناسبات والاحتفالات — الآلات والأدوات الخاصة بتصنيع وتصليح ونسخ كافة أنواع المفاتيح — السيارات المصفحة — الأسلحة والذخائر والدرابيل الخاصة بها ولوازمها — أجهزة كشف المعادن — الصاعق الكهربائي بجميع أنواعه — الغاز المسيل للدموع',
             'وزارة الداخلية - الأمن العام')
+      +   _tplPrgRow('ثمرة جوز الطيب ومسحوقها (بسباسة جوز الطيب)',
+            'تفسح من الهيئة العامة للغذاء والدواء')
       +   _tplPrgRow('طائرات التحكم عن بعد',
             'تفسح بشكل مباشر إذا كانت بوزن أقل من 250 جرام ولا تحتوي على كاميرا وهي من اختصاص الهيئة العامة للطيران المدني.')
       +   _tplPrgRow('الحيوانات — محضرات الأعلاف الحيوانية — النخيل وفسائل النخيل',
@@ -9075,6 +9096,80 @@ window.GUIDES = [
 
       + '<div style="margin-top:18px;padding:14px 16px;background:#fff7ed;border:1px solid #fed7aa;font-size:12.5px;color:#7c2d12;line-height:1.8;">'
       +   '<strong style="color:#9a3412;">ملاحظة:</strong> قد تخضع القائمة للتحديث وفقاً للأنظمة واللوائح المعمول بها.'
+      + '</div>'
+  },
+  {
+    id: 'sample-extraction',
+    title: 'آلية استقطاع العينات',
+    description: 'الكميات المطلوب استقطاعها كعينات من المواد المضبوطة حسب نوعها إلى مركز السموم ومكافحة المخدرات.',
+    category: 'إجراءات',
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/></svg>',
+    content: ''
+      // ════════ الجدول الأول ════════
+      + '<div style="overflow:hidden;margin-bottom:24px;border:1px solid #e2e8f0;">'
+      + '<div style="background:#0996D4;color:#fff;padding:14px 18px;font-weight:900;font-size:14px;line-height:1.7;text-align:center;">'
+      +   'العينات المستقطعة من الضبطية'
+      + '</div>'
+      + '<table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;background:#fff;">'
+      +   '<colgroup>'
+      +     '<col style="width:46px;">'
+      +     '<col style="width:19%;">'
+      +     '<col style="width:19%;">'
+      +     '<col style="width:17%;">'
+      +     '<col>'
+      +   '</colgroup>'
+      +   '<thead>'
+      +     '<tr>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 6px;text-align:center;font-weight:800;border-left:2px solid #fff;line-height:1.4;">#</th>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 8px;text-align:center;font-weight:800;border-left:2px solid #fff;line-height:1.4;">النوع</th>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 8px;text-align:center;font-weight:800;border-left:2px solid #fff;line-height:1.4;">الكمية المطلوبة للاستقطاع</th>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 8px;text-align:center;font-weight:800;border-left:2px solid #fff;line-height:1.4;">عينات مركز السموم</th>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 14px;text-align:center;font-weight:800;line-height:1.4;">إيضاحات - أمثلة</th>'
+      +     '</tr>'
+      +   '</thead>'
+      +   '<tbody>'
+      +     _tplSmxRow(1, 'أقراص - كبسولات', '6 حبات', '3 عينات', 'كبتاجون - أقراص للتداول الطبي... وغيرها')
+      +     _tplSmxRow(2, 'النباتات', '5 جرامات', '3 عينات', 'قات - ماريجوانا... وغيرها')
+      +     _tplSmxRow(3, 'مساحيق', '0.5 جرام', '3 عينات', 'هيروين - كوكايين - شبو... وغيرها')
+      +     _tplSmxRow(4, 'مواد صلبة', '0.5 جرام', '3 عينات', 'حشيش - أفيون خام... وغيرها')
+      +     _tplSmxRow(5, 'مواد سائلة', '150 مل', 'عينة واحدة', 'خمور - أي سائل مشتبه بها')
+      +     _tplSmxRow(6, 'أدوات التعاطي', 'ترسل كاملة', 'كامل الكمية', 'سجائر وأعقاب - إبر - ملاعق - سكاكين... وغيرها')
+      +     _tplSmxRow(7, 'أخرى', '2 جرام', '3 عينات', 'كل ما لم يرد من أمثلة أعلاه')
+      +   '</tbody>'
+      + '</table>'
+      + '</div>'
+
+      // ════════ الجدول الثاني: عينات مكافحة المخدرات ════════
+      + '<div style="overflow:hidden;border:1px solid #e2e8f0;">'
+      + '<div style="background:#0996D4;color:#fff;padding:14px 18px;font-weight:900;font-size:14px;line-height:1.7;text-align:center;">'
+      +   'عينات مكافحة المخدرات<br><span style="font-size:12px;font-weight:700;opacity:.9;">الكميات المطلوبة للاستقطاع حسب حجم الضبطيات ونوع المادة المضبوطة</span>'
+      + '</div>'
+      + '<table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;background:#fff;">'
+      +   '<colgroup>'
+      +     '<col style="width:46px;">'
+      +     '<col>'
+      +     '<col style="width:28%;">'
+      +     '<col style="width:22%;">'
+      +   '</colgroup>'
+      +   '<thead>'
+      +     '<tr>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 6px;text-align:center;font-weight:800;border-left:2px solid #fff;line-height:1.4;">#</th>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 14px;text-align:center;font-weight:800;border-left:2px solid #fff;line-height:1.4;">نوع المادة</th>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 8px;text-align:center;font-weight:800;border-left:2px solid #fff;line-height:1.4;">الحد الأدنى لحجم الضبطيات المحدد للاستقطاع</th>'
+      +       '<th style="background:#0996D4;color:#fff;border-top:2px solid #fff;padding:12px 8px;text-align:center;font-weight:800;line-height:1.4;">الكمية المستقطعة</th>'
+      +     '</tr>'
+      +   '</thead>'
+      +   '<tbody>'
+      +     _tplRow(1, 'الأمفيتامينات', '200,000 حبة', '10 حبات')
+      +     _tplRow(2, 'الحبوب المحتوية على مخدرات أو مؤثرات عقلية', '100,000 حبة', '10 حبات')
+      +     _tplRow(3, 'الهيروين', '3 كيلو جرام', '5 جرام')
+      +     _tplRow(4, 'الكوكايين', '3 كيلو جرام', '5 جرام')
+      +     _tplRow(5, 'طرية الحشيش', '100 كيلو جرام', '5 جرام')
+      +     _tplRow(6, 'سائل الحشيش', '3 لتر', '5 مللتر')
+      +     _tplRow(7, 'الميثامفيتامين (الشبو) الصلب', '10 كيلو جرام', '5 جرام')
+      +     _tplRow(8, 'الميثامفيتامين (الشبو) السائل', '10 لتر', '5 مللتر')
+      +   '</tbody>'
+      + '</table>'
       + '</div>'
   }
 ];
@@ -9121,6 +9216,17 @@ function _tplSasoRow(qty, products){
 }
 
 // مساعد لبناء صف بالجدول الأول
+function _tplSmxRow(num, type, qty, poison, notes){
+  var c = 'padding:14px 8px;text-align:center;border-bottom:1px solid #e2e8f0;border-left:1px solid #e2e8f0;word-break:break-word;';
+  return '<tr>'
+    + '<td style="padding:14px 6px;text-align:center;border-bottom:1px solid #e2e8f0;border-left:1px solid #e2e8f0;font-weight:700;background:#f8fafc;color:#1a2433;">'+num+'</td>'
+    + '<td style="'+c+'font-weight:700;color:#1a2433;">'+type+'</td>'
+    + '<td style="'+c+'font-weight:800;color:#0e2547;">'+qty+'</td>'
+    + '<td style="'+c+'font-weight:800;color:#0e2547;">'+poison+'</td>'
+    + '<td style="padding:14px;text-align:center;border-bottom:1px solid #e2e8f0;line-height:1.8;color:#1a2433;word-break:break-word;overflow-wrap:anywhere;">'+notes+'</td>'
+  + '</tr>';
+}
+
 function _tplRow(num, item, personal, allowed){
   return '<tr>'
     + '<td style="padding:14px 6px;text-align:center;border-bottom:1px solid #e2e8f0;border-left:1px solid #e2e8f0;font-weight:700;background:#f8fafc;color:#1a2433;">'+num+'</td>'
@@ -10023,6 +10129,22 @@ window.openReexportPrint = function(transferId){
   // تحديث المعاينة فوراً
   updateReexportPreview();
 };
+// ملاحظة إتمام إعادة التصدير: تظهر فقط إن كان في المحضر سجل لم تُتمَّ إعادة تصديره بعد
+(function(){
+  var _o = window.openReexportPrint;
+  window.openReexportPrint = function(transferId){
+    var r = _o.apply(this, arguments);
+    try{
+      var t = transfers.find(function(x){ return x.id == transferId; }), el = document.getElementById('rxp-howto');
+      if(t && el){
+        var ids = (t.recIds && t.recIds.length) ? t.recIds.map(String) : null;
+        var recs = records.filter(function(x){ return ids ? ids.indexOf(String(x.id)) > -1 : (t.items||[]).indexOf(x.rcpt) > -1; });
+        el.style.display = recs.some(function(x){ return x.status === 'محجوز'; }) ? 'flex' : 'none';
+      }
+    }catch(e){}
+    return r;
+  };
+})();
 
 // تحديث المعاينة داخل النموذج بناءً على المدخلات
 window.updateReexportPreview = function(){
@@ -14387,7 +14509,28 @@ function formatHijri(r){
 }
 
 // تحويل التاريخ الهجري إلى ميلادي (خوارزمية أم القرى المُبسّطة)
+// تُصحَّح نتيجة الصيغة التقريبية (±1 يوم) بتقويم أم القرى في المتصفح، وتُحفظ النتيجة لتسريع القوائم
+var _h2gCache = {}, _h2gFmt = null;
 function hijriToGregorian(hd, hm, hy){
+  hd = parseInt(hd,10); hm = parseInt(hm,10); hy = parseInt(hy,10);
+  if(!hd || !hm || !hy) return null;
+  var key = hy + '-' + hm + '-' + hd;
+  if(_h2gCache[key]) return _h2gCache[key];
+  var g = _hijriApprox(hd, hm, hy);
+  try{
+    if(!_h2gFmt) _h2gFmt = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', {day:'numeric', month:'numeric', year:'numeric', timeZone:'UTC'});
+    var want = hd + '/' + hm + '/' + hy;
+    [0,-1,1,-2,2].some(function(off){
+      var t = new Date(Date.UTC(g.year, g.month-1, g.day + off)), q = {};
+      _h2gFmt.formatToParts(t).forEach(function(x){ q[x.type] = parseInt(x.value,10); });
+      if(q.day + '/' + q.month + '/' + (q.year || q.relatedYear) !== want) return false;
+      g = {day:t.getUTCDate(), month:t.getUTCMonth()+1, year:t.getUTCFullYear()};
+      return true;
+    });
+  }catch(e){}
+  return (_h2gCache[key] = g);
+}
+function _hijriApprox(hd, hm, hy){
   hd = parseInt(hd,10); hm = parseInt(hm,10); hy = parseInt(hy,10);
   if(!hd || !hm || !hy) return null;
   // الصيغة الفلكية المعتمدة (تقريبية بدقة ±1 يوم لمعظم التواريخ)
@@ -15687,7 +15830,7 @@ function renderDash() {
 
     // إعدادات الفئتين (مجموعتان) — بألوان الهوية الرسمية (Pantone)
     var GROUP_DONE = [
-      {label:'الإيصالات المسلّمة',       key:'إيصالات مسلّمة',        color:'#156342', desc:'إيصالات تم تسليمها لمستودع الإدارة'},
+      {label:'الإيصالات المسلّمة',       key:'إيصالات مسلّمة',        color:'#156342', desc:'إيصالات تم تسليمها لمستودع الإدارة أو الصالات الأخرى'},
       {label:'الإيصالات المعاد تصديرها', key:'إيصالات معاد تصديرها',  color:'#00828e', desc:'إيصالات تم إعادة تصديرها'},
       {label:'الإيصالات المفسوحة',       key:'إيصالات مفسوحة',        color:'#10cfc9', desc:'إيصالات تم فسحها (لا تشمل المهربات/العفش)'},
       {label:'بيانات الترسيم المنتهية',  key:'بيانات ترسيم منتهية',   color:'#0e2547', desc:'بيانات ترسيم مفسوحة ومنتهية'},
@@ -17383,7 +17526,7 @@ window.showTransferDetail = function(id){
   _modalTransferId = id;
   var createdByUser = t.createdBy ? USERS.find(function(u){return u.id===t.createdBy;}) : null;
   var createdByName = createdByUser ? createdByUser.name+' ('+createdByUser.username+')' : '—';
-  var opLabel = t.opType==='reexp' ? 'إعادة تصدير' : t.opType==='smug' ? 'تسليم المهربات' : 'تسليم لمستودع الإدارة';
+  var opLabel = t.opType==='reexp' ? 'إعادة تصدير' : t.opType==='smug' ? 'تسليم المهربات' : 'تسليم لمستودع الإدارة أو الصالات الأخرى';
   var itemsHtml = '';
   var totalParcels = 0;
 
@@ -18766,7 +18909,7 @@ function renderKPICards(s, r, d, sm, released, held, refs, cdRecs){
     {tone:'reexp',    ico:'zi-plane',        label:'عمليات إعادة التصدير',     val:r,        foot:{ico:'zi-chart',       txt:'حالات أُنهيت بإعادة التصدير'}},
     {tone:'cd',       ico:'zi-doc',          label:'بيانات الترسيم',           val:cdRecs,   foot:{ico:'zi-chart',       txt:'البيانات الجمركية المُعدّة'}},
     {tone:'referral', ico:'zi-share',        label:'الإحالات',                 val:refs,     foot:{ico:'zi-chart',       txt:'الحجر الزراعي و الحياة الفطرية'}},
-    {tone:'deliver',  ico:'zi-truck',        label:'التسليم لمستودع الإدارة', val:d,        foot:{ico:'zi-chart',       txt:'تسليمات للمستودع الرئيسي'}},
+    {tone:'deliver',  ico:'zi-truck',        label:'التسليم لمستودع الإدارة أو الصالات الأخرى', val:d,        foot:{ico:'zi-chart',       txt:'تسليمات المستودع والصالات'}},
     {tone:'smug',     ico:'zi-shield-check', label:'تسليم المهربات',          val:sm,       foot:{ico:'zi-chart',       txt:'حالات تسليم العينات والكميات'}}
   ];
   container.innerHTML = cfg.map(function(c,i){
@@ -19124,7 +19267,7 @@ window.doExportExcel = function() {
     ['الفرز المطبَّق', _flt.join(' — ') || 'كل السجلات'],
     ['إجمالي السجلات المصدّرة', filtered.length],
     ['محجوز حالياً', stored],
-    ['تم التسليم لمستودع الإدارة', done],
+    ['تم التسليم لمستودع الإدارة أو الصالات الأخرى', done],
     ['تم إعادة التصدير', doneReexp],
     ['متأخرة في إعادة التصدير', late],
   ];
@@ -19165,7 +19308,7 @@ window.selectOp = function(op){
   if(op==='admin'){
     adminCard.style.borderColor = '#166342';
     adminCard.style.background  = '#dde9e2';
-    document.getElementById('t-form-title').textContent = 'اعداد تسليم لمستودع الإدارة';
+    document.getElementById('t-form-title').textContent = 'إعداد تسليم لمستودع الإدارة أو الصالات الأخرى';
     document.getElementById('t-list-title').textContent = 'اختر الطرود للتسليم:';
     document.getElementById('t-submit-btn').innerHTML = '<i class="zi zi-check"></i> إتمام التسليم';
     document.getElementById('t-submit-btn').style.background = '#166342';
@@ -19364,7 +19507,7 @@ window.filterTransferList = function(){
   // ══ الوضع العادي ══
   var typeVal = (document.getElementById('t-type-filter') ? document.getElementById('t-type-filter').value : '');
 
-  // إظهار/إخفاء فلتر النوع (فقط في وضع تسليم لمستودع الإدارة)
+  // إظهار/إخفاء فلتر النوع (فقط في وضع تسليم لمستودع الإدارة أو الصالات الأخرى)
   var tTypeSel = document.getElementById('t-type-filter');
   if(tTypeSel) tTypeSel.style.display = (currentOp === 'admin') ? '' : 'none';
 
@@ -19486,7 +19629,7 @@ function renderTransfer() {
 // ── أزرار الفرز السريع لسجل العمليات (chips بنمط سجل المحجوزات) ──
 var _histQfConfig = [
   {label:'الكل',                   value:'',       bg:'var(--pr)', color:'#fff',    border:'var(--pr)', ico:'zi-clipboard'},
-  {label:'تسليم لمستودع الإدارة',  value:'admin',  bg:'#dde9e2',   color:'#166342', border:'#7fae96',   ico:'zi-truck'},     /* أخضر */
+  {label:'تسليم لمستودع الإدارة أو الصالات الأخرى',  value:'admin',  bg:'#dde9e2',   color:'#166342', border:'#7fae96',   ico:'zi-truck'},     /* أخضر */
   {label:'إعادة تصدير',            value:'reexp',  bg:'#c5e2e4',   color:'#00828e', border:'#80c0c6',   ico:'zi-plane'},     /* فيروزي */
   {label:'تسليم المهربات',         value:'smug',   bg:'#e7dcef',   color:'#4a1d6e', border:'#b594cc',   ico:'zi-shield-check'} /* بنفسجي */
 ];
@@ -19622,7 +19765,7 @@ window.filterTransferHist = function(){
       ? '<span style="background:#c5e2e4;color:#00828e;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;">إعادة تصدير</span>'
       : t.opType==='smug'
         ? '<span style="background:#e7dcef;color:#4a1d6e;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;">تسليم مهربات</span>'
-      : '<span style="background:#dde9e2;color:#166342;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;">مستودع الادارة</span>';
+      : '<span style="background:#dde9e2;color:#166342;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;">مستودع الإدارة أو الصالات الأخرى</span>';
     var _privNames = ['عبدالسلام الصبيحي','يحيى هروبي'];
     var _privUsers = ['alsabihi','harubi'];
     var isAdmin = currentUser && (
@@ -19993,7 +20136,7 @@ window.doTransfer = async function(){
     if(!officer){ uiAlert('zi-alert','حقل إلزامي','يرجى إدخال اسم الموظف المستلِم'); return; }
   }
   var totalParcels = sel.reduce(function(s,r){ return s+(parseInt(r.parcels)||0); },0);
-  var opLabel = currentOp==='reexp' ? 'إعادة تصدير' : 'مستودع الادارة';
+  var opLabel = currentOp==='reexp' ? 'إعادة تصدير' : 'تسليم لمستودع الإدارة أو الصالات الأخرى';
   var tr={
     id:      _csTrDraftId(currentOp + '|' + sel.map(function(r){ return r.id; }).sort().join()),
     doc:     (function(){
@@ -20047,7 +20190,7 @@ window.doTransfer = async function(){
     updateMentionBadge();
   }
   var icon = tr.opType==='reexp' ? 'zi-plane' : 'zi-truck';
-  var successTitle = tr.opType==='reexp' ? 'تمت إعادة التصدير بنجاح' : 'تم التسليم لمستودع الإدارة!';
+  var successTitle = tr.opType==='reexp' ? 'تمت إعادة التصدير بنجاح' : 'تم التسليم لمستودع الإدارة أو الصالات الأخرى!';
   showSuccess(icon, successTitle, [
     ['رقم العملية', tr.doc],
     ['نوع العملية', opLabel],
@@ -20789,6 +20932,71 @@ function cleanNotesForDisplay(notes){
 var _fasehId = null;
 var _fasehType = null;
 
+// ── الفسح ببيان ترسيم: تسجيل البيان في «بيانات الترسيم» بحالة منتهية ──
+var CD_DONE_STATUS = 'معاملة مفسوحة ومنتهية';
+function _fasehLatin(v){
+  return String(v == null ? '' : v).replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+    .replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).trim();
+}
+// يقبل 1250 أو 1,250.50 ، ويُرجع null إن كان المبلغ غير واضح
+function _fasehAmount(v){
+  var t = _fasehLatin(v).replace(/٫/g,'.').replace(/٬/g,',').replace(/\s/g,'');
+  if(!/^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(t)) return null;
+  return parseFloat(t.replace(/,/g,''));
+}
+function _fasehMoney(n){ return (parseFloat(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ر.س'; }
+// البيان المسجّل مسبقاً بنفس الرقم في نفس الموقع: غير المنتهي يُنهى بدل تكراره،
+// والمنتهي لا يتكرر إن كان بنفس التاريخ، أو بنفس المبلغ في السنة نفسها (بيان واحد لأكثر من إيصال)
+function _fasehFindCd(rec, num, amount){
+  var loc = rec.location || 'north', h = gregorianToHijri(new Date()) || {};
+  var same = loadCdRecords().filter(function(x){ return _fasehLatin(x.num) === num && (x.location || 'north') === loc; });
+  return same.find(function(x){ return !isCdFinished(x.status); }) || same.find(function(x){
+    if(Number(x.year) !== h.year) return false;
+    return (Number(x.month) === h.month && Number(x.day) === h.day) || Number(x.amount) === amount;
+  }) || null;
+}
+function _fasehCdText(rec, num, amount){
+  var x = _fasehFindCd(rec, num, amount);
+  if(!x) return 'سيُسجَّل البيان في «بيانات الترسيم» بمبلغ ' + _fasehMoney(amount) + ' وحالة: ' + CD_DONE_STATUS + '.';
+  var diff = Number(x.amount) !== amount;
+  if(isCdFinished(x.status)) return 'البيان مسجّل مسبقاً ومنتهٍ بمبلغ ' + _fasehMoney(x.amount) + '، ولن يُسجَّل مرة أخرى.' + (diff ? ' المبلغ الذي أدخلته لن يغيّره.' : '');
+  return 'البيان مسجّل مسبقاً بحالة: ' + x.status + '. ستتحول حالته إلى: ' + CD_DONE_STATUS + (diff ? '، ومبلغه من ' + _fasehMoney(x.amount) + ' إلى ' + _fasehMoney(amount) : '') + '.';
+}
+// تُستدعى بعد حفظ الفسح، وتُرجع سطراً لرسالة النجاح
+function _fasehRegisterCd(rec, num, amount){
+  var u = currentUser || {}, now = Date.now();
+  var x = _fasehFindCd(rec, num, amount);
+  if(x && isCdFinished(x.status)) return 'البيان ' + num + ' مسجّل مسبقاً في «بيانات الترسيم» بحالة منتهية.';
+  var arr = loadCdRecords(), note = 'فسح المحجوز رقم ' + (rec.rcpt || '—'), out, saved;
+  if(x){
+    saved = arr.find(function(y){ return y.id === x.id; });
+    if(Number(saved.amount) !== amount) note += ' — تغيير المبلغ من ' + _fasehMoney(saved.amount) + ' إلى ' + _fasehMoney(amount);
+    saved.history = saved.history || [];
+    saved.history.push({ at:now, from:saved.status, to:CD_DONE_STATUS, note:note, recId:rec.id, byId:u.id||null, byName:u.name||'', byUser:u.username||'' });
+    saved.status = CD_DONE_STATUS; saved.amount = amount; saved.updatedAt = now;
+    addLog('تم إنهاء بيان ترسيم: ' + num + ' — ' + note, 'edit');
+    out = 'تحوّل البيان ' + num + ' في «بيانات الترسيم» إلى حالة منتهية.';
+  } else {
+    var h = gregorianToHijri(new Date()) || {};
+    saved = {
+      id: cdGenId(), num: num, day: h.day || null, month: h.month || null, year: h.year || null,
+      amount: amount, approvalCode: '', author: u.name || '', status: CD_DONE_STATUS, location: rec.location || 'north',
+      history: [{ at:now, from:null, to:CD_DONE_STATUS, note:note, recId:rec.id, byId:u.id||null, byName:u.name||'', byUser:u.username||'' }],
+      createdBy: u.id || null, createdByName: u.name || '', createdByUser: u.username || '', createdAt: now, updatedAt: now
+    };
+    arr.push(saved);
+    addLog('تم تسجيل بيان ترسيم جديد: ' + num + ' — ' + note, 'add');
+    out = 'سُجّل البيان ' + num + ' بمبلغ ' + _fasehMoney(amount) + ' في «بيانات الترسيم» بحالة منتهية.';
+  }
+  saveCdRecords(arr);
+  sbUpsertCd(saved);
+  return out;
+}
+// البيان الذي سُجّل أو أُنهي عند فسح هذا المحجوز (للتنبيه عند حذف الفسح أو تعديل رقمه)
+function _fasehLinkedCd(recId){
+  return loadCdRecords().find(function(x){ return (x.history||[]).some(function(h){ return h.recId != null && String(h.recId) === String(recId); }); }) || null;
+}
+
 
 
 window.toggleEFasehType = function(){
@@ -20821,11 +21029,13 @@ window.saveFasehEdit = function(id){
   addLog('تم تعديل سبب فسح: '+r.rcpt, 'edit');
   document.getElementById('edit-modal').classList.remove('open');
   doFilter(); renderDash();
-  uiAlert('zi-check-circle','تم حفظ التعديل','تم تحديث سبب الفسح');
+  var _lk = _fasehLinkedCd(r.id);
+  uiAlert('zi-check-circle','تم حفظ التعديل','تم تحديث سبب الفسح' + (_lk && !(eType==='bayan' && _fasehLatin(bn) === _fasehLatin(_lk.num)) ? '\nالبيان ' + _lk.num + ' في «بيانات الترسيم» لم يتغير، عدّله من هناك إن لزم.' : ''));
 };
 
 window.deleteFaseh = function(id){
-  uiConfirm('zi-trash','حذف الفسح','هل أنت متأكد من حذف الفسح؟ ستعود الحالة إلى محجوز.','حذف', function(){
+  var _lk = _fasehLinkedCd(id);
+  uiConfirm('zi-trash','حذف الفسح','هل أنت متأكد من حذف الفسح؟ ستعود الحالة إلى محجوز.' + (_lk ? '\nالبيان ' + _lk.num + ' يبقى في «بيانات الترسيم» بحالة منتهية، عدّله أو احذفه من هناك إن لزم.' : ''),'حذف', function(){
     var r = records.find(function(x){ return x.id===id; });
     if(!r) return;
     r.status = 'محجوز';
@@ -20852,6 +21062,8 @@ window.openRcptAction = function(id){
   ['ra-opt-1','ra-opt-2'].forEach(function(x){ var el=document.getElementById(x); if(el){ el.style.borderColor='#e2e8f0'; el.style.background=''; } });
   document.getElementById('ra-faseh-section').style.display='none';
   document.getElementById('ra-failed-section').style.display='none';
+  ['ra-bayan-num','ra-amount','ra-other-reason'].forEach(function(x){ var el=document.getElementById(x); if(el) el.value=''; });
+  document.getElementById('ra-faseh-type').value='bayan'; toggleRAFasehType();
   var d=document.getElementById('ra-new-date'); if(d) d.value=_csToday();
   _whSetDefault('ra-new-wh', records.find(function(x){ return x.id==id; }));
   document.getElementById('rcpt-action-modal').classList.add('open');
@@ -20881,26 +21093,29 @@ window.saveRcptAction = function(){
   if(_rcptActionType==='faseh'){
     // فسح
     var ft = document.getElementById('ra-faseh-type').value;
-    var reason = '';
+    var reason = '', amt = null;
     if(ft==='bayan'){
-      var bn=document.getElementById('ra-bayan-num').value.trim();
+      var bn=_fasehLatin(document.getElementById('ra-bayan-num').value);
       if(!bn){ uiAlert('zi-alert','حقل إلزامي','يرجى إدخال رقم البيان'); return; }
+      amt=_fasehAmount(document.getElementById('ra-amount').value);
+      if(amt===null){ uiAlert('zi-alert','مبلغ غير صحيح','يرجى إدخال مبلغ البيان بالأرقام، مثل 1250 أو 1250.50'); return; }
       reason = 'بيان ترسيم رقم: '+bn;
     } else {
       var or2=document.getElementById('ra-other-reason').value.trim();
       if(!or2){ uiAlert('zi-alert','حقل إلزامي','يرجى كتابة السبب'); return; }
       reason = or2;
     }
-    uiConfirm('zi-doc','تأكيد الفسح','هل أنت متأكد؟ السبب: '+reason,'تأكيد', function(){
+    uiConfirm('zi-doc','تأكيد الفسح','هل أنت متأكد؟ السبب: '+reason+(ft==='bayan'?'\n'+_fasehCdText(r,bn,amt):''),'تأكيد', function(){
       var _fn=new Date();
       var meta='['+_fn.toLocaleDateString('en-GB',{year:'numeric',month:'2-digit',day:'2-digit'})+' '+_fn.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:true})+' | '+(currentUser?currentUser.name:'—')+']';
       r.status='تم الفسح';
       r.notes=(r.notes?r.notes+' | ':'')+' فسح: '+reason+' '+meta;
       saveData(); sbUpsertRec(r);
       addLog('تم فسح محجوز: '+r.rcpt+' - '+reason,'edit');
+      var cdMsg = ft==='bayan' ? _fasehRegisterCd(r,bn,amt) : '';
       document.getElementById('rcpt-action-modal').classList.remove('open');
       doFilter(); renderDash();
-      uiAlert('zi-check-circle','تم الفسح','تم تغيير الحالة إلى: تم الفسح');
+      uiAlert('zi-check-circle','تم الفسح','تم تغيير الحالة إلى: تم الفسح'+(cdMsg?'\n'+cdMsg:''));
     },'linear-gradient(135deg,#156342,#0d4a30)');
 
   } else {
@@ -20979,6 +21194,7 @@ window.openFaseh = function(id){
   var fb=document.getElementById('faseh-other-box'); if(fb) fb.style.display='none';
   var fbb=document.getElementById('faseh-bayan-box'); if(fbb) fbb.style.display='none';
   var fbn=document.getElementById('faseh-bayan-num'); if(fbn) fbn.value='';
+  var fba=document.getElementById('faseh-amount'); if(fba) fba.value='';
   var fr=document.getElementById('faseh-reason'); if(fr) fr.value='';
   document.getElementById('faseh-modal').classList.add('open');
 };
@@ -20997,16 +21213,20 @@ window.selectFasehType = function(type){
 
 window.saveFaseh = function(){
   if(!_fasehType){ uiAlert('zi-alert','تنبيه','يرجى اختيار سبب الفسح'); return; }
-  var reason = '';
-  if(_fasehType==='bayan'){
-    var bayanNum = document.getElementById('faseh-bayan-num') ? document.getElementById('faseh-bayan-num').value.trim() : '';
+  var rec0 = records.find(function(x){ return x.id===_fasehId; });
+  if(!rec0) return;
+  var reason = '', isBayan = _fasehType==='bayan', amount = null;
+  if(isBayan){
+    var bayanNum = _fasehLatin(document.getElementById('faseh-bayan-num').value);
     if(!bayanNum){ uiAlert('zi-alert','حقل إلزامي','يرجى إدخال رقم بيان الترسيم'); return; }
+    amount = _fasehAmount(document.getElementById('faseh-amount').value);
+    if(amount===null){ uiAlert('zi-alert','مبلغ غير صحيح','يرجى إدخال مبلغ البيان بالأرقام، مثل 1250 أو 1250.50'); return; }
     reason = 'بيان ترسيم رقم: ' + bayanNum;
   } else {
     reason = document.getElementById('faseh-reason') ? document.getElementById('faseh-reason').value.trim() : '';
     if(!reason){ uiAlert('zi-alert','حقل إلزامي','يرجى كتابة سبب الفسح'); return; }
   }
-  uiConfirm('zi-doc','تأكيد الفسح','هل أنت متأكد من فسح هذا المحجوز؟ السبب: '+reason,'تأكيد الفسح', function(){
+  uiConfirm('zi-doc','تأكيد الفسح','هل أنت متأكد من فسح هذا المحجوز؟ السبب: '+reason+(isBayan?'\n'+_fasehCdText(rec0,bayanNum,amount):''),'تأكيد الفسح', function(){
     var r = records.find(function(x){ return x.id===_fasehId; });
     if(!r) return;
     r.status = 'تم الفسح';
@@ -21014,10 +21234,11 @@ window.saveFaseh = function(){
     saveData();
     sbUpsertRec(r);
     addLog('تم فسح محجوز: '+r.rcpt+' - السبب: '+reason, 'edit');
+    var cdMsg = isBayan ? _fasehRegisterCd(r,bayanNum,amount) : '';
     document.getElementById('faseh-modal').classList.remove('open');
     _fasehId=null;
     doFilter(); renderDash();
-    uiAlert('zi-check-circle','تم الفسح','تم تغيير الحالة إلى: تم الفسح');
+    uiAlert('zi-check-circle','تم الفسح','تم تغيير الحالة إلى: تم الفسح'+(cdMsg?'\n'+cdMsg:''));
   }, 'linear-gradient(135deg,#156342,#0d4a30)');
 };
 function bagAlertCell(r){
@@ -23086,6 +23307,7 @@ function _csDigitsOnly(el){ var v=_csToDigits(el.value).replace(/[^0-9]/g,''); i
         '</div>' +
         row('الحالة', (typeof statusBadge === 'function') ? statusBadge(x.status) : esc(x.status || '—')) +
         row('تاريخ الحجز', dt) +
+        (x.reexp ? row('تاريخ إعادة التصدير', x.reexpDate ? esc(String(x.reexpDate).slice(0,10).split('-').reverse().join('/')) : 'غير محدد') : '') +
         row('موقع التخزين', esc(x.whName || x.wh || '—')) +
         row('الصنف', esc(x.cat || '—')) +
         (x.doc ? row('رقم بيان التسليم', esc(x.doc)) : '') +
