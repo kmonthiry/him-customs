@@ -2925,9 +2925,9 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
     <button class="tab" onclick="showPage('seizure')" data-page="seizure"><i class="zi zi-clipboard"></i> <span class="tab-text">تسجيل حجز</span></button>
     <button class="tab" onclick="showPage('records')" data-page="records"><i class="zi zi-package"></i> <span class="tab-text">سجل المحجوزات</span></button>
     <button class="tab" onclick="showPage('transfer')" data-page="transfer"><i class="zi zi-truck"></i> <span class="tab-text">التسليم/التصدير</span></button>
-    <button class="tab" onclick="showPage('workflow')" data-page="workflow"><i class="zi zi-doc"></i> <span class="tab-text">سير العمل</span></button>
     <button class="tab" onclick="showPage('customs-decl');renderCustomsDecl()" data-page="customs-decl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="12" cy="15" r="2"/><path d="M12 13v-1"/><path d="M12 18v-1"/></svg> <span class="tab-text">بيانات الترسيم</span></button>
     <button class="tab" onclick="showPage('referrals');renderReferrals()" data-page="referrals"><i class="zi zi-share"></i> <span class="tab-text">الإحالات</span></button>
+    <button class="tab" onclick="showPage('workflow')" data-page="workflow"><i class="zi zi-doc"></i> <span class="tab-text">سير العمل</span></button>
     <button class="tab" onclick="showPage('flights')" data-page="flights"><i class="zi zi-plane"></i> <span class="tab-text">الرحلات</span></button>
     <button class="tab" onclick="showPage('warehouse')" data-page="warehouse" style="display:none;"><i class="zi zi-warehouse"></i> <span class="tab-text">خريطة المستودعات</span></button>
     <button class="tab" onclick="showPage('services')" data-page="services"><i class="zi zi-gear"></i> <span class="tab-text">الخدمات والأدلة</span></button>
@@ -24180,6 +24180,8 @@ function me(){ return (typeof currentUser !== 'undefined' && currentUser) ? curr
 function isAdm(){ var u = me(); return !!u && (u.role === 'admin' || String(u.username||'').toLowerCase() === 'kmonthiry'); }
 // مرحلة التجربة: الوحدة ظاهرة لمدير النظام (وحسابات «مفتش» التجريبية) فقط
 var BG_TRIAL = true;
+// إخفاء مؤقت لتبويب «تفتيش الأمتعة» (يبقى لمفتش الحقائب لأنه شاشته الوحيدة). لإظهاره: false
+var BG_TAB_HIDDEN = true;
 function bgVisible(){ var u = me(); return !!u && (!BG_TRIAL || isAdm() || u.role === 'inspector'); }
 function canFinish(){ var u = me(); return !!u && (u.role === 'inspector' || isAdm()); }
 function canClose(){ var u = me(); return !!u && (['shift_sup','dept_head','gm','inspector_mgr'].indexOf(u.role) > -1 || isAdm()); }
@@ -24193,7 +24195,7 @@ function needsMe(r){
 }
 function injectUi(){
   if($('page-bags')) return;
-  var ref = document.querySelector('.tab[data-page="referrals"]');
+  var ref = document.querySelector('.tab[data-page="workflow"]') || document.querySelector('.tab[data-page="referrals"]');   // بعد «سير العمل»
   if(ref){
     var b = document.createElement('button');
     b.className = 'tab'; b.setAttribute('data-page', 'bags'); b.id = 'tab-bags';
@@ -24447,7 +24449,7 @@ var _arp = window.applyRolePermissions;
 window.applyRolePermissions = function(role){
   var r = _arp.apply(this, arguments);
   try{
-    var t = $('tab-bags'); if(t) t.style.display = bgVisible() ? '' : 'none';
+    var t = $('tab-bags'); if(t) t.style.display = (bgVisible() && (!BG_TAB_HIDDEN || role === 'inspector')) ? '' : 'none';
     var showInsp = !BG_TRIAL || isAdm();
     ['u-role','uf-role'].forEach(function(id){ var s = $(id), o = s && s.querySelector('option[value="inspector"]'); if(o){ o.hidden = !showInsp; o.disabled = !showInsp; o.style.display = showInsp ? '' : 'none'; } });
     if(!bgVisible()) return r;
