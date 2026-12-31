@@ -2925,9 +2925,9 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
     <button class="tab" onclick="showPage('seizure')" data-page="seizure"><i class="zi zi-clipboard"></i> <span class="tab-text">تسجيل حجز</span></button>
     <button class="tab" onclick="showPage('records')" data-page="records"><i class="zi zi-package"></i> <span class="tab-text">سجل المحجوزات</span></button>
     <button class="tab" onclick="showPage('transfer')" data-page="transfer"><i class="zi zi-truck"></i> <span class="tab-text">التسليم/التصدير</span></button>
+    <button class="tab" onclick="showPage('workflow')" data-page="workflow"><i class="zi zi-doc"></i> <span class="tab-text">سير العمل</span></button>
     <button class="tab" onclick="showPage('customs-decl');renderCustomsDecl()" data-page="customs-decl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="12" cy="15" r="2"/><path d="M12 13v-1"/><path d="M12 18v-1"/></svg> <span class="tab-text">بيانات الترسيم</span></button>
     <button class="tab" onclick="showPage('referrals');renderReferrals()" data-page="referrals"><i class="zi zi-share"></i> <span class="tab-text">الإحالات</span></button>
-    <button class="tab" onclick="showPage('workflow')" data-page="workflow"><i class="zi zi-doc"></i> <span class="tab-text">سير العمل</span></button>
     <button class="tab" onclick="showPage('flights')" data-page="flights"><i class="zi zi-plane"></i> <span class="tab-text">الرحلات</span></button>
     <button class="tab" onclick="showPage('warehouse')" data-page="warehouse" style="display:none;"><i class="zi zi-warehouse"></i> <span class="tab-text">خريطة المستودعات</span></button>
     <button class="tab" onclick="showPage('services')" data-page="services"><i class="zi zi-gear"></i> <span class="tab-text">الخدمات والأدلة</span></button>
@@ -24193,7 +24193,7 @@ function needsMe(r){
 }
 function injectUi(){
   if($('page-bags')) return;
-  var ref = document.querySelector('.tab[data-page="workflow"]') || document.querySelector('.tab[data-page="referrals"]');   // «سير العمل» بعد «الإحالات» مباشرة
+  var ref = document.querySelector('.tab[data-page="referrals"]');
   if(ref){
     var b = document.createElement('button');
     b.className = 'tab'; b.setAttribute('data-page', 'bags'); b.id = 'tab-bags';
@@ -24590,18 +24590,21 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     if(!force && W.kpi.sig === sig && W.kpi.at && Date.now() - W.kpi.at < 5 * 60000) return;
     if(W.kpi.busy) return; W.kpi.busy = true;
     try{
+      var why = 'ticket';   // سبب التعذّر يظهر للموظف ليعرف ما يلزم تشغيله
       var t = await sbClient.rpc('csims_wf_kpi_ticket', { p_loc: loc });
-      if(t.error || typeof t.data !== 'string' || !t.data) throw 0;
+      if(t.error) throw (typeof _csRpcMissing === 'function' && _csRpcMissing(t.error)) ? 'ticket_fn' : 'ticket';
+      if(typeof t.data !== 'string' || !t.data) throw 'ticket_null';
+      why = 'net';
       var res = await fetch(KPI_URL + '/rest/v1/rpc/kpi_wf_lookup', { method:'POST', headers:{ 'apikey':KPI_KEY, 'Authorization':'Bearer ' + KPI_KEY, 'Content-Type':'application/json' },
         body: JSON.stringify({ p_ticket: t.data, p_reports: nums.slice(0, 100) }) });
-      if(!res.ok) throw 0;
+      if(!res.ok) throw (res.status === 404 ? 'kpi_fn' : (res.status === 401 || res.status === 403) ? 'kpi_refused' : 'kpi_http');
       var d = await res.json();
       if(loc !== W.loc) return;
       W.kpi = { loc:loc, sig:sig, at:Date.now(), ok:true, reports:(d && d.reports) || {}, emps:Array.isArray(d && d.employees) ? d.employees : [] };
       var pg = document.getElementById('page-workflow');
       var a = document.activeElement;
       if(pg && pg.classList.contains('active') && !(a && pg.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); else W.stale = true;
-    }catch(x){ if(loc === W.loc && W.kpi.loc !== loc) W.kpi = { loc:loc, sig:sig, at:Date.now(), ok:false, reports:{}, emps:[] }; W.stale = true; }
+    }catch(x){ var rs = (typeof x === 'string') ? x : (typeof why !== 'undefined' ? why : 'net'); if(loc === W.loc && (W.kpi.loc !== loc || !W.kpi.ok)) W.kpi = { loc:loc, sig:sig, at:Date.now(), ok:false, why:rs, reports:{}, emps:[] }; W.stale = true; }
     finally{ W.kpi.busy = false; if(loc !== W.loc) setTimeout(function(){ kpiFetch(); }, 0); }
   }
   function kpiEmps(){ return (W.kpi.loc === W.loc && Array.isArray(W.kpi.emps)) ? W.kpi.emps : []; }
@@ -25444,7 +25447,16 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
   function viewWin(){ return W.view === 'S' ? dayWin(W.day) : win(W.day, W.view); }
   function minNote(){
     var off = W.kpi.loc === W.loc && W.kpi.at && !W.kpi.ok;
-    return (off ? '<div class="wf-note" style="color:#c2410c;">تعذّر الاتصال بنظام المؤشرات، فلا يظهر الاسم عند كتابة الرقم. اكتب الاسم يدوياً.</div>' : '') + '<div class="wf-note">تُعكس المحاضر تلقائياً من «سجل المحجوزات» (الإيصال المسجّل عليه «محضر ضبط: نعم»). الخانات المظللة بالأزرق تُعبّأ تلقائياً ويمكن تعديلها، والباقي يكتبه الموظف ثم يضغط «حفظ».</div>';
+    var WHY = {
+      ticket_fn:   'ملف csims_wf_kpi.sql لم يُشغَّل في مشروع المحجوزات.',
+      ticket_null: 'رمز الربط غير موجود في مشروع المحجوزات (csims_kpi_secure.sql).',
+      ticket:      'تعذّر طلب تذكرة الربط من نظام المحجوزات.',
+      net:         'المتصفح منع الاتصال بنظام المؤشرات: ارفع ملف _headers مع الموقع، أو تحقق من الإنترنت.',
+      kpi_fn:      'ملف kpi_wf_link.sql لم يُشغَّل في مشروع المؤشرات.',
+      kpi_refused: 'نظام المؤشرات رفض التذكرة: رمز الربط في المشروعين غير متطابق.',
+      kpi_http:    'خطأ من خادم نظام المؤشرات.'
+    };
+    return (off ? '<div class="wf-note" style="color:#c2410c;">تعذّر الاتصال بنظام المؤشرات، فلا يظهر الاسم عند كتابة الرقم. اكتب الاسم يدوياً.' + (WHY[W.kpi.why] ? '<br><b>السبب:</b> ' + e(WHY[W.kpi.why]) : '') + '</div>' : '') + '<div class="wf-note">تُعكس المحاضر تلقائياً من «سجل المحجوزات» (الإيصال المسجّل عليه «محضر ضبط: نعم»). الخانات المظللة بالأزرق تُعبّأ تلقائياً ويمكن تعديلها، والباقي يكتبه الموظف ثم يضغط «حفظ».</div>';
   }
 
   function tile(v, label, auto, id){ return '<div class="wf-tile' + (auto ? ' auto' : '') + '"><b' + (id ? ' id="' + id + '"' : '') + '>' + v + '</b><span>' + label + '</span></div>'; }
