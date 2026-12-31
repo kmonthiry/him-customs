@@ -1828,6 +1828,7 @@ tr:hover td{background:linear-gradient(90deg,rgba(14,37,71,.03),transparent);}
 #fl-print-area tr.cx td{color:#991b1b !important;text-decoration:line-through;}
 #fl-print-area tr{page-break-inside:avoid;}
 #fl-print-area .foot{margin-top:8px;font-size:10px;color:#64748b;}
+#fl-print-area.wfp td.hd,#fl-print-area.wfp tfoot td{border:none !important;padding:0 0 8px !important;background:#fff !important;white-space:normal !important;}
 @media screen and (max-width:640px){
   #fl-print-area .fl-pv-doc{margin:8px;padding:10px;overflow-x:auto;}
   #fl-print-area h1{font-size:14px;}
@@ -1842,6 +1843,11 @@ tr:hover td{background:linear-gradient(90deg,rgba(14,37,71,.03),transparent);}
   /* هوامش مستقلة لطباعة الرحلات (النظام يجعل هوامش الصفحة صفراً لنماذجه الأخرى) */
   body.fl-printing #fl-print-area{padding:12mm 10mm !important;box-sizing:border-box !important;width:100% !important;}
   body.fl-printing #fl-print-area thead{display:table-header-group;}
+  /* رحلات الوردية: العنوان والهامش العلوي والسفلي داخل الجدول ليتكررا في كل صفحة */
+  body.fl-printing #fl-print-area.wfp{padding:0 10mm !important;}
+  body.fl-printing #fl-print-area.wfp td.hd{padding-top:11mm !important;}
+  body.fl-printing #fl-print-area.wfp tfoot{display:table-footer-group;}
+  body.fl-printing #fl-print-area.wfp tfoot td{height:9mm;}
 }
 
 
@@ -5312,6 +5318,10 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
   #page-workflow .wf-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px;}
   #page-workflow .wf-form label{display:block;font-size:12px;font-weight:800;color:#475569;margin-bottom:5px;}
   #page-workflow .wf-in{width:100%;box-sizing:border-box;height:40px;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 10px;font-family:inherit;font-size:14px;color:#0e2547;background:#f8fafc;}
+  /* الخانات القصيرة: النص والرقم في وسط الخانة (الملاحظات تبقى من اليمين) */
+  #page-workflow input.wf-in,#page-workflow select.wf-in{text-align:center;text-align-last:center;}
+  #page-workflow .wf-form > div:not(.wf-wide) > label{display:block;text-align:center;}
+  #page-workflow select.wf-in{padding:0 28px;}
   #page-workflow textarea.wf-in{height:72px;padding:8px 10px;resize:vertical;line-height:1.7;}
   #page-workflow .wf-wide{grid-column:1/-1;}
   #page-workflow .wf-note{font-size:11.5px;color:#64748b;line-height:1.8;margin-top:8px;}
@@ -5376,7 +5386,10 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
   <div class="card" id="wf-c-flights">
     <div class="wf-sec-h">
       <div class="card-title"><i class="zi zi-plane"></i> الرحلات الجوية</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button type="button" class="wf-btn lt" id="wf-add-fl" onclick="wfAddFlight()">+ إضافة رحلة</button>
+      <button type="button" class="wf-btn pr" id="wf-print-fl" onclick="wfPrintFlights()"><i class="zi zi-print"></i> طباعة الرحلات</button>
+      </div>
     </div>
     <div id="wf-flights"></div>
     <div id="wf-manual"></div>
@@ -22527,19 +22540,25 @@ window.flPrint = function(){
   });
   var title = 'رحلات الوصول — ' + (_FL_HALL_LABEL[_fl.hall] || 'صالة 4');
   var lastOk = (_fl.data && _fl.data.last_ok) ? new Date(_fl.data.last_ok).toLocaleString('ar-SA-u-ca-gregory-nu-latn', {timeZone:'Asia/Riyadh', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}) : '';
-  var box = document.getElementById('fl-print-area');
-  if(!box){ box = document.createElement('div'); box.id = 'fl-print-area'; document.body.appendChild(box); }
-  box.innerHTML =
-    '<div class="fl-pv-bar">' +
-      '<button type="button" onclick="flDoPrint()" style="background:linear-gradient(135deg,#0e2547 0%,#051937 100%);color:#fff;font-weight:800;border:none;border-radius:10px;padding:9px 18px;font-family:inherit;font-size:14px;display:inline-flex;align-items:center;gap:8px;"><i class="zi zi-print" style="color:#e5b46e;"></i> طباعة</button>' +
-      '<button type="button" onclick="flClosePrint()" style="background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;border-radius:10px;padding:9px 18px;font-family:inherit;font-size:14px;font-weight:700;">إغلاق</button>' +
-    '</div>' +
+  _flPrintDoc(
     '<div class="fl-pv-doc">' +
     '<h1>' + title + ' — مطار الملك عبدالعزيز الدولي</h1>' +
     '<div class="sub">تاريخ الطباعة: ' + esc(printed) + ' • عدد الرحلات: ' + list.length + (_fl.when === 'next' ? ' • الرحلات القادمة' : '') + (lastOk ? ' • آخر تحديث للجدول: ' + esc(lastOk) : '') + '</div>' +
     '<table><thead><tr><th style="width:32px">#</th><th style="width:80px">الموعد</th><th style="width:80px">الرحلة</th><th>الشركة</th><th>القادمة من</th><th style="width:80px">الحالة</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     '<div class="foot">قد تختلف حالة الرحلة عن الواقع؛ المرجع النهائي شاشات المطار.</div>' +
-    '</div>';
+    '</div>');
+};
+// عرض صفحة الطباعة وطباعتها (رحلات الوصول، ورحلات الوردية في «سير العمل»)
+function _flPrintDoc(doc, cls){
+  var box = document.getElementById('fl-print-area');
+  if(!box){ box = document.createElement('div'); box.id = 'fl-print-area'; document.body.appendChild(box); }
+  box.className = cls || '';
+  box.innerHTML =
+    '<div class="fl-pv-bar">' +
+      '<button type="button" onclick="flDoPrint()" style="background:linear-gradient(135deg,#0e2547 0%,#051937 100%);color:#fff;font-weight:800;border:none;border-radius:10px;padding:9px 18px;font-family:inherit;font-size:14px;display:inline-flex;align-items:center;gap:8px;"><i class="zi zi-print" style="color:#e5b46e;"></i> طباعة</button>' +
+      '<button type="button" onclick="flClosePrint()" style="background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;border-radius:10px;padding:9px 18px;font-family:inherit;font-size:14px;font-weight:700;">إغلاق</button>' +
+    '</div>' +
+    doc;
   // طباعة مباشرة (بدون صفحة معاينة) — التنظيف بعد انتهاء الطباعة فقط، كطباعة الإحالات (تعمل على الآيفون)
   // يُعرض الجدول على الشاشة لحظة الطباعة (نفس طريقة طباعة الإحالات التي تعمل على الآيفون)، ويُغلق تلقائياً بعدها
   if(_flIsMobile()){
@@ -22550,7 +22569,7 @@ window.flPrint = function(){
   }
   box.style.display = 'none';   // الكمبيوتر: طباعة مباشرة بدون صفحة مستقلة
   flDoPrint();
-};
+}
 function _flIsMobile(){
   var ua = navigator.userAgent || '';
   return /iPhone|iPad|iPod|Android/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -24582,7 +24601,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
       var pg = document.getElementById('page-workflow');
       var a = document.activeElement;
       if(pg && pg.classList.contains('active') && !(a && pg.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); else W.stale = true;
-    }catch(x){ if(loc === W.loc && W.kpi.loc !== loc) W.kpi = { loc:loc, sig:sig, at:Date.now(), ok:false, reports:{}, emps:[] }; }
+    }catch(x){ if(loc === W.loc && W.kpi.loc !== loc) W.kpi = { loc:loc, sig:sig, at:Date.now(), ok:false, reports:{}, emps:[] }; W.stale = true; }
     finally{ W.kpi.busy = false; if(loc !== W.loc) setTimeout(function(){ kpiFetch(); }, 0); }
   }
   function kpiEmps(){ return (W.kpi.loc === W.loc && Array.isArray(W.kpi.emps)) ? W.kpi.emps : []; }
@@ -24959,6 +24978,22 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
       markDirty(); render();
     }, '#b91c1c');
   };
+  // طباعة رحلات الوردية كما هي في الجدول، ومنها عدد الركاب المكتوب (والفارغ يبقى خانة تُكتب باليد)
+  window.wfPrintFlights = function(){
+    if(W.view === 'S') return;
+    var code = W.view, list = shiftFlights(code), si = shiftInfo(code), i = 0, tot = 0, any = false;
+    if(!list.length){ uiAlert('zi-alert', 'لا توجد رحلات', 'لا توجد رحلات في هذه الوردية للطباعة.'); return; }
+    var rows = list.map(function(f){
+      if(!f.cx){ i++; tot += num(f.pax); if(f.pax != null) any = true; }
+      return '<tr' + (f.cx ? ' class="cx"' : '') + '><td>' + (f.cx ? '—' : i) + '</td><td>' + e(f.al) + (f.cx ? ' (ملغاة)' : '') + '</td><td dir="ltr" class="n">' + e(f.n) + '</td><td>' + e(f.from) + '</td><td class="t">' + (f.ts ? fmtTime(f.ts) : '—') + '</td><td class="n">' + (f.cx ? '—' : (f.pax != null ? f.pax : '')) + '</td></tr>';
+    }).join('');
+    var p = riyadhParts(Date.now());
+    _flPrintDoc('<div class="fl-pv-doc">' +
+      '<table><thead><tr><td class="hd" colspan="6"><h1>الرحلات الجوية — وردية ' + SH[code].name + ' (' + SH[code].range + ') — ' + e(locLabel(W.loc)) + '</h1>' +
+      '<div class="sub" style="margin:0;">' + e(weekday(W.day)) + ' <span dir="ltr">' + e(W.day) + '</span>' + (si.grp ? ' • الوردية المناوبة: ' + e(si.grp) : '') + (si.sup ? ' • رئيس الفترة: ' + e(si.sup) : '') + ' • تاريخ الطباعة: <span dir="ltr">' + isoOf(p) + ' ' + pad(p.h) + ':' + pad(p.mi) + '</span></div></td></tr>' +
+      '<tr><th style="width:32px">#</th><th>شركة الطيران</th><th style="width:90px">رقم الرحلة</th><th>جهة القدوم</th><th style="width:85px">زمن الوصول</th><th style="width:85px">عدد الركاب</th></tr></thead><tbody>' + rows +
+      '<tr class="day"><td colspan="5">الإجمالي: ' + i + ' رحلة</td><td>' + (any ? tot : '') + '</td></tr></tbody><tfoot><tr><td colspan="6"></td></tr></tfoot></table></div>', 'wfp');
+  };
   window.wfRestoreFlights = function(){
     var d = editable(W.view); d.fdel = []; markDirty(); render();
   };
@@ -25109,13 +25144,13 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
   // auto: تُعبّأ من سجل المحجوزات ويمكن تعديلها؛ وغيرها يكتبها الموظف. القيم المكتوبة تُحفظ مع الوردية (data.mins[رقم السجل])
   var MCOLS = [
     { k:'per',     t:'الفترة', ro:1, w:8 },
-    { k:'off',     t:'الضابط', w:22 },
-    { k:'offNo',   t:'الرقم', w:12 },
-    { k:'sus',     t:'المشتبه', w:22 },
-    { k:'susNo',   t:'الرقم', w:12 },
+    { k:'offNo',   t:'الرقم', w:12, no:1 },
+    { k:'off',     t:'الضابط', w:22, sug:'emp' },
+    { k:'sus',     t:'المشتبه', w:22, sug:'emp' },
+    { k:'susNo',   t:'الرقم', w:12, no:1 },
     { k:'num',     t:'رقم المحضر', w:13 },
     { k:'date',    t:'التاريخ', w:13 },
-    { k:'kind',    t:'نوع الضبط', w:14, opts:['ممنوعات','مقيدات','كلاهما'], blank:1 },
+    { k:'kind',    t:'نوع الضبط', w:14, opts:['ممنوعات','مقيدات','كلاهما','مخدرات'], blank:1 },
     { k:'type',    t:'الصنف المضبوط', w:24 },
     { k:'ent',     t:'جهة الضبط', w:16, opts:['التفتيش الجمركي','التفتيش المعاكس','الوسائل الحية'] },
     { k:'reason',  t:'سبب الضبط', w:18, opts:['اشتباه مراقب جمركي','التحري والضبط','الوسائل الحية'] },
@@ -25150,6 +25185,20 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     try{ if(typeof _FL_AIRLINES_AR !== 'undefined') Object.keys(_FL_AIRLINES_AR).forEach(function(k){ add(_FL_AIRLINES_AR[k]); }); }catch(x){}
     return out;
   }
+  // أسماء الموظفين: الاسم المكتوب ثنائي أو ثلاثي يطابق الاسم الكامل المسجّل (كل كلمة بداية كلمة في الاسم وبالترتيب)
+  function empWords(t){ return natNorm(t).replace(/[ًٌٍَُِّْـ]/g, '').replace(/(^|\s)عبد\s+/g, '$1عبد').split(/\s+/).map(function(w){ return w.length > 3 ? w.replace(/^ال/, '') : w; }).filter(Boolean); }
+  function empMatches(text){
+    var q = empWords(text), seen = {}, out = []; if(!q.length) return out;
+    var us = (typeof USERS !== 'undefined' && Array.isArray(USERS)) ? USERS.filter(function(u){ return u && u.empNo && !(typeof _csUserDeleted === 'function' && _csUserDeleted(u)); }).map(function(u){ return { name:u.name, no:u.empNo }; }) : [];
+    kpiEmps().concat(us).forEach(function(x){
+      var nm = String((x && x.name) || '').trim(), no = String((x && x.no) || '').trim(); if(!nm || seen[no || nm]) return;
+      var w = empWords(nm), i = 0, first = -1;
+      for(var j = 0; j < w.length && i < q.length; j++){ if(w[j].indexOf(q[i]) === 0){ if(first < 0) first = j; i++; } }
+      if(i < q.length) return;
+      seen[no || nm] = 1; out.push({ v:nm, no:no, r:first });
+    });
+    return out.sort(function(a, b){ return (a.r - b.r) || a.v.localeCompare(b.v, 'ar'); }).slice(0, 8);
+  }
   window.wfSug = function(el, kind){
     var box = document.getElementById('wf-sug');
     var q = natNorm(el.value);
@@ -25158,15 +25207,23 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     // يبدأ بما كُتب (مع تجاهل «ال» في أول الاسم) أولاً، ثم ما يحتويه
     var starts = function(n){ var x = natNorm(n); return x.indexOf(q) === 0 || x.replace(/^ال/, '').indexOf(q) === 0; };
     var list = SRC.filter(starts).concat(SRC.filter(function(n){ return !starts(n) && natNorm(n).indexOf(q) > 0; })).slice(0, 8);
+    var em = kind === 'emp' ? empMatches(el.value) : null; if(em) list = em.map(function(x){ return x.v; });
     if(!list.length || (list.length === 1 && list[0] === el.value)){ if(box) box.style.display = 'none'; return; }
     if(!box){ box = document.createElement('div'); box.id = 'wf-sug'; box.style.cssText = 'position:absolute;z-index:100060;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 24px rgba(15,23,42,.18);overflow:hidden;min-width:140px;font-family:inherit;'; document.body.appendChild(box); }
-    box.innerHTML = list.map(function(n){ return '<div data-v="' + e(n) + '" style="padding:8px 12px;font-size:13px;color:#0e2547;cursor:pointer;text-align:right;border-bottom:1px solid #f1f5f9;">' + e(n) + '</div>'; }).join('');
+    box.innerHTML = list.map(function(n, i){ return '<div data-v="' + e(n) + '"' + (em ? ' data-no="' + e(em[i].no) + '"' : '') + ' style="padding:8px 12px;font-size:13px;color:#0e2547;cursor:pointer;text-align:right;border-bottom:1px solid #f1f5f9;">' + e(n) + (em && em[i].no ? ' <span dir="ltr" style="color:#64748b;font-size:11.5px;">' + e(em[i].no) + '</span>' : '') + '</div>'; }).join('');
     var rc = el.getBoundingClientRect();
-    box.style.top = (rc.bottom + window.scrollY + 2) + 'px'; box.style.left = (rc.left + window.scrollX) + 'px'; box.style.width = Math.max(rc.width, 140) + 'px'; box.style.display = 'block';
+    box.style.top = (rc.bottom + window.scrollY + 2) + 'px'; 
+    // تبقى القائمة داخل الشاشة حتى لو كان جزء من الخانة خارجها (الجوال)
+    var vw = document.documentElement.clientWidth, bw = Math.min(Math.max(rc.width, 140), vw - 16);
+    box.style.width = bw + 'px'; box.style.boxSizing = 'border-box'; box.style.left = (Math.max(8, Math.min(rc.left, vw - bw - 8)) + window.scrollX) + 'px'; box.style.display = 'block';
     box._el = el;
     [].forEach.call(box.children, function(it){
       it.onmouseenter = function(){ it.style.background = '#f1f5f9'; }; it.onmouseleave = function(){ it.style.background = ''; };
-      it.onmousedown = function(ev){ ev.preventDefault(); var t = box._el; t.value = it.getAttribute('data-v'); t.dispatchEvent(new Event('input', { bubbles:true })); box.style.display = 'none'; t.blur(); };
+      it.onmousedown = function(ev){ ev.preventDefault(); var t = box._el; t.value = it.getAttribute('data-v'); t.dispatchEvent(new Event('input', { bubbles:true }));
+        // الموظف المختار من القائمة: يُكتب رقمه هو، حتى لو تشابه الاسم مع موظف آخر
+        var no = it.getAttribute('data-no'), ni = no && t.closest('tr') && t.closest('tr').querySelector('input[data-k="' + t.getAttribute('data-k') + 'No"]');
+        if(ni && ni.value !== no) W.setNo(ni, no);
+        box.style.display = 'none'; t.blur(); };
     });
   };
   // تُغلق قائمة الخانة التي خرج منها المؤشر فقط، لا قائمة الخانة التي انتقل إليها
@@ -25176,6 +25233,15 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     // اسمان متطابقان برقمين مختلفين: لا يُخمَّن الرقم
     function pick(list, key){ var f = {}; list.forEach(function(x){ if(x && String(x.name||'').trim() === n && x[key]) f[String(x[key])] = 1; }); return Object.keys(f); }
     var a = pick(kpiEmps(), 'no'); if(a.length) return a.length === 1 ? a[0] : '';
+    a = pick((typeof USERS !== 'undefined' && Array.isArray(USERS)) ? USERS : [], 'empNo');
+    return a.length === 1 ? a[0] : '';
+  }
+  // اسم الموظف من رقمه الوظيفي: موظفو الصالة في نظام المؤشرات، ثم مستخدمو نظام المحجوزات
+  function empNameOf(no){
+    function z(v){ return latin(v).trim().replace(/^0+(?=.)/, ''); }
+    var n = z(no); if(!n) return '';
+    function pick(list, key){ var f = {}; list.forEach(function(x){ var nm = String((x && x.name) || '').trim(); if(nm && x[key] && z(x[key]) === n) f[nm] = 1; }); return Object.keys(f); }
+    var a = pick(kpiEmps(), 'no'); if(a.length) return a.length === 1 ? a[0] : '';   // رقم مكرر لاسمين: لا يُخمَّن الاسم
     a = pick((typeof USERS !== 'undefined' && Array.isArray(USERS)) ? USERS : [], 'empNo');
     return a.length === 1 ? a[0] : '';
   }
@@ -25219,7 +25285,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     if(d.mman.length >= 60){ uiAlert('zi-alert', 'الحد الأقصى', 'لا يمكن إضافة أكثر من 60 محضراً يدوياً'); return; }
     d.mman.push({ id:'mm' + now.toString(36), at: inWin(now, w) ? now : w[0] + 3600000 });
     markDirty(); render();
-    setTimeout(function(){ var rows = document.querySelectorAll('#wf-min tbody tr'); var last = rows[rows.length-1]; if(last){ last.scrollIntoView({ block:'nearest' }); var i = last.querySelector('input[data-k="off"]'); if(i) i.focus(); } }, 50);
+    setTimeout(function(){ var rows = document.querySelectorAll('#wf-min tbody tr'); var last = rows[rows.length-1]; if(last){ last.scrollIntoView({ block:'nearest' }); var i = last.querySelector('input[data-k="offNo"]'); if(i) i.focus(); } }, 50);
   };
   window.wfDelMin = function(id){
     var r = findMin(id); if(!r) return;
@@ -25306,6 +25372,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
       else { dg = flNum(raw); if(dg) delete el.dataset.pre; }
       if(dg !== el.value) el.value = dg;
     }
+    if(k === 'offNo' || k === 'susNo'){ var ln = latin(el.value); if(ln !== el.value) el.value = ln; }   // ٥٠٠١ ← 5001
     var d = editable(c); d.mins = d.mins || {};
     var m = d.mins[r.id] = d.mins[r.id] || {};
     var v = String(el.value).slice(0, 120), au = k === 'kind' ? kindOf(minVal(r, 'type')) : (A[k] || '');
@@ -25319,7 +25386,14 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
       var nk = k === 'off' ? 'offNo' : 'susNo', no = empNoOf(v), now = minVal(r, nk);
       if(v && v === au && A[nk]) put(nk, A[nk]);
       else if(no) put(nk, no);
-      else if(now && (now === A[nk] || now === empNoOf(prev))) put(nk, '');
+      else if(now && (now === A[nk] || now === empNoOf(prev) || (prev && empNameOf(now) === prev))) put(nk, '');
+    }
+    // الرقم الوظيفي ← الاسم. رقم غير مسجّل: لا يبقى اسم الموظف السابق، ويبقى ما كتبه الموظف بنفسه
+    if(k === 'offNo' || k === 'susNo'){
+      var nn = k === 'offNo' ? 'off' : 'sus', nm = empNameOf(v), cn = minVal(r, nn);
+      if(v && v === au && A[nn]) put(nn, A[nn]);
+      else if(nm) put(nn, nm);
+      else if(cn && (cn === A[nn] || cn === empNameOf(prev))) put(nn, '');
     }
     // رقم الرحلة ← الشركة الناقلة، ما لم يكتبها الموظف بنفسه
     if(k === 'flight'){
@@ -25336,6 +25410,11 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     el.classList.toggle('auto', v === au && !!au);
     markDirty();
   };
+  W.setNo = function(ni, no){
+    var r = findMin(ni.closest('tr').getAttribute('data-id')); if(!r) return; var c = minCode(r); if(!c) return;
+    var d = editable(c), k = ni.getAttribute('data-k'); d.mins = d.mins || {}; (d.mins[r.id] = d.mins[r.id] || {})[k] = no;
+    ni.value = no; ni.classList.remove('auto'); markDirty();
+  };
   function renderMinutes(){
     var el = document.getElementById('wf-min'); if(!el) return;
     var mins = minList(viewWin(), viewCodes());
@@ -25347,7 +25426,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     var h = '<div class="wf-scroll"><table class="wf-tbl wf-mt"><thead><tr><th>م</th>' + MCOLS.map(function(c){ return '<th style="min-width:' + Math.round((c.k === 'date' ? 16 : c.w) * px) + 'px;">' + c.t + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
     mins.forEach(function(r, i){
       var au = minAuto(r);
-      h += '<tr><td>' + (i+1) + '</td>' + MCOLS.map(function(c){
+      h += '<tr data-id="' + String(r.id).replace(/[^\w-]/g,'') + '"><td>' + (i+1) + '</td>' + MCOLS.map(function(c){
         var v = minVal(r, c.k);
         if(c.ro) return '<td style="font-weight:800;white-space:nowrap;">' + e(v) + '</td>';
         var isAuto = !!au[c.k] && v === au[c.k];
@@ -25357,14 +25436,15 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
             (c.blank ? '<option value=""' + (v ? '' : ' selected') + '>اختر</option>' : '') +
             ops.map(function(o){ return '<option' + (o === v ? ' selected' : '') + '>' + e(o) + '</option>'; }).join('') + '</select></td>';
         }
-        return '<td><input class="wf-mi' + (isAuto ? ' auto' : '') + '"' + (c.k === 'date' ? ' type="date"' : (c.k === 'flight' ? ' inputmode="numeric"' : '')) + ' maxlength="120" autocomplete="off" data-k="' + c.k + '" value="' + e(v) + '" oninput="wfMin(\'' + String(r.id).replace(/[^\w-]/g,'') + '\',\'' + c.k + '\',this)' + (c.sug ? ';wfSug(this,\'' + c.sug + '\')" onblur="wfSugHide(this)' : '') + '" aria-label="' + e(c.t) + '"></td>';
+        return '<td><input class="wf-mi' + (isAuto ? ' auto' : '') + '"' + (c.k === 'date' ? ' type="date"' : (c.k === 'flight' || c.no ? ' inputmode="numeric"' : '')) + ' maxlength="120" autocomplete="off" data-k="' + c.k + '" value="' + e(v) + '" oninput="wfMin(\'' + String(r.id).replace(/[^\w-]/g,'') + '\',\'' + c.k + '\',this)' + (c.sug ? ';wfSug(this,\'' + c.sug + '\')" onblur="wfSugHide(this)' : '') + '" aria-label="' + e(c.t) + '"></td>';
       }).join('') + '<td><button type="button" class="wf-fa del" onclick="wfDelMin(\'' + String(r.id).replace(/[^\w-]/g,'') + '\')" title="حذف المحضر من التقرير"><i class="zi zi-trash"></i></button></td></tr>';
     });
     el.innerHTML = h + '</tbody></table></div>' + restore + minNote();
   }
   function viewWin(){ return W.view === 'S' ? dayWin(W.day) : win(W.day, W.view); }
   function minNote(){
-    return '<div class="wf-note">تُعكس المحاضر تلقائياً من «سجل المحجوزات» (الإيصال المسجّل عليه «محضر ضبط: نعم»). الخانات المظللة بالأزرق تُعبّأ تلقائياً ويمكن تعديلها، والباقي يكتبه الموظف ثم يضغط «حفظ».</div>';
+    var off = W.kpi.loc === W.loc && W.kpi.at && !W.kpi.ok;
+    return (off ? '<div class="wf-note" style="color:#c2410c;">تعذّر الاتصال بنظام المؤشرات، فلا يظهر الاسم عند كتابة الرقم. اكتب الاسم يدوياً.</div>' : '') + '<div class="wf-note">تُعكس المحاضر تلقائياً من «سجل المحجوزات» (الإيصال المسجّل عليه «محضر ضبط: نعم»). الخانات المظللة بالأزرق تُعبّأ تلقائياً ويمكن تعديلها، والباقي يكتبه الموظف ثم يضغط «حفظ».</div>';
   }
 
   function tile(v, label, auto, id){ return '<div class="wf-tile' + (auto ? ' auto' : '') + '"><b' + (id ? ' id="' + id + '"' : '') + '>' + v + '</b><span>' + label + '</span></div>'; }
@@ -25401,7 +25481,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
         '<div style="font-size:12.5px;font-weight:800;color:#0e2547;margin:16px 0 0;padding-top:12px;border-top:1px solid #eef2f7;">بيانات الوردية (يكتبها الموظف)</div>' +
         '<div class="wf-form">' +
           inp(code, 'grp', 'الوردية', si.grp, { select:['A','B','C','D'] }) +
-          inp(code, 'sup', 'رئيس الفترة (مشرف الوردية)', si.sup, { max:60, sug:'sup' }) +
+          inp(code, 'sup', 'رئيس الفترة', si.sup, { max:60, sug:'sup' }) +
           inp(code, 'staff', 'عدد الموظفين', (d.staff != null && d.staff !== '') ? d.staff : (autoStaff(code) == null ? '' : autoStaff(code)), { num:1 }) + inp(code, 'leave', 'الإجازات', d.leave, { num:1 }) +
           inp(code, 'perm', 'الاستئذان', d.perm, { num:1 }) + inp(code, 'absent', 'الغياب', d.absent, { num:1 }) +
           inp(code, 'transit', 'ركاب الترانزيت', d.transit, { num:1 }) + inp(code, 'rcpts', 'إيصالات الحجز', a.rcpts, { num:1 }) +
@@ -25496,7 +25576,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
       '<tr>' + cell('عدد الطرود التي حُوّلت إلى المتروكات', BL) + cell(sum(function(c){ return A[c].toAband; }), B) + cell('عدد حالات التصدير', BL) + cell(sum(function(c){ return A[c].reexp; }), B) + '</tr>' +
       '<tr>' + cell('الملاحظات', BL) + cell(e(s.notes || 'لا يوجد').replace(/\n/g, '<br>'), B, 3) + '</tr></table>' +
       '<br><table dir="rtl" style="' + T + '">' + '<tr>' + cell('بيان الحضور والانصراف اليومي', BH, 4) + '</tr>' +
-      '<tr>' + cell('الفترة', B0 + 'font-style:italic;') + CODES.map(function(c){ return cell('الفترة ' + SH[c].ord, B0 + 'font-style:italic;'); }).join('') + '</tr>';
+      '<tr>' + cell('الفترة', B0 + 'font-weight:bold;') + CODES.map(function(c){ return cell('الفترة ' + SH[c].ord, B0 + 'font-weight:bold;'); }).join('') + '</tr>';
     [['عدد الموظفين','staff'],['عدد الاستئذان','perm'],['عدد الإجازات','leave'],['عدد الغياب','absent']].forEach(function(r){
       h += '<tr>' + cell(r[0], BL) + CODES.map(function(c){ return cell(r[1] === 'staff' ? staffOf(c) : num(cur(c)[r[1]]), B); }).join('') + '</tr>';
     });
@@ -25560,7 +25640,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     });
     return W._exP;
   }
-  function minRows(){ return minList(viewWin(), viewCodes()).map(function(r){ return MCOLS.map(function(c){ return String(minVal(r, c.k) || ''); }); }); }
+  function minRows(){ return minList(viewWin(), viewCodes()).map(function(r){ return XL_KEYS.map(function(k){ return String(minVal(r, k) || ''); }); }); }
   function minFileName(){ return 'محاضر_الضبط_' + String(HALL_NO[W.loc] ? 'صالة_' + HALL_NO[W.loc] : locLabel(W.loc)).replace(/\s+/g,'_') + '_' + W.day + '_' + (W.view === 'S' ? 'اليوم' : SH[W.view].name) + '.xlsx'; }
   function xs(v){ v = (v == null) ? '' : String(v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; }
   function exportSheetJS(rows){
@@ -25575,6 +25655,8 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     XLSX.writeFile(wb, minFileName());
   }
   // ملف Excel بنفس تصميم نموذج «محاضر الضبط» المعتمد (العنوان والأعمدة والألوان والعرض)
+  // ترتيب أعمدة الملف كما في النموذج المعتمد، وهو مستقل عن ترتيب الجدول في الشاشة
+  var XL_KEYS = ['per','off','offNo','sus','susNo','num','date','kind','type','ent','reason','qty','unit','method','nat','mst','flight','airline'];
   var XL_HEAD = ['الفترة','اسم الضابط الفعلي','الرقم الوظيفي','اسم المشتبه','الـرقم الوظيفي','رقم المحضر','تاريخ المحضر بالميلادي','نوع الضبط','الصنف المضبوط','جهة الضبط','سبب الضبط','الكمية','الوحدة','وسيلة التهريب','جنسية المهرب','حالة المحضر','رقم الرحلة','الشركة الناقلة'];
   var XL_W = [8.71, 15.29, 10.14, 16.71, 10.14, 11.14, 14.71, 14.71, 14.71, 13.43, 14.43, 8.71, 8.71, 12, 11.43, 22.14, 10, 11.71];
   window.wfExportExcel = async function(){
