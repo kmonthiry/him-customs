@@ -6512,7 +6512,7 @@ window.clearSmugForm = function(){
 // أصناف «أنواع مضبوطات محاضر الضبط» بنظام مؤشرات الأداء (بأسمائها هناك)، ثم بقية الأصناف
 var _CAT_KPI = [
   'تنباك المضغ الممنوع','دخان','معسل','شمة',
-  'ثمرة القورو','جوزة الطيب','الخمور','المواد المنافية للآداب',
+  'ثمرة القورو','جوزة الطيب','الخمور','مثير جنسي','قضيب صناعي',   // تُحسبان في «المواد المنافية للآداب» بالمؤشرات
   'صاعق كهربائي','طلقات نارية','غاز مسيل للدموع',
   'قلم مزود بكاميرا','ساعة مزودة بكاميرا','نظارة مزودة بكاميرا','طائرة مزودة بكاميرا','قلم ليزر',
   'حشيش','مادة الشبوا','الهيروين','الكوكائين','الميروانا','الأفيون','الخشخاش',
@@ -25194,10 +25194,10 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
   // auto: تُعبّأ من سجل المحجوزات ويمكن تعديلها؛ وغيرها يكتبها الموظف. القيم المكتوبة تُحفظ مع الوردية (data.mins[رقم السجل])
   var MCOLS = [
     { k:'per',     t:'الفترة', ro:1, w:8 },
-    { k:'offNo',   t:'الرقم', w:12, no:1 },
-    { k:'off',     t:'الضابط', w:22, sug:'emp' },
-    { k:'sus',     t:'المشتبه', w:22, sug:'emp' },
-    { k:'susNo',   t:'الرقم', w:12, no:1 },
+    { k:'offNo',   t:'الرقم الوظيفي للضابط', w:14, no:1 },
+    { k:'off',     t:'اسم الضابط الفعلي', w:22, sug:'emp' },
+    { k:'susNo',   t:'الرقم الوظيفي للمشتبه', w:14, no:1 },
+    { k:'sus',     t:'اسم المشتبه', w:22, sug:'emp' },
     { k:'num',     t:'رقم المحضر', w:13 },
     { k:'date',    t:'التاريخ', w:13 },
     { k:'kind',    t:'نوع الضبط', w:14, opts:['ممنوعات','مقيدات','كلاهما','مخدرات'], blank:1 },
@@ -25277,6 +25277,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
       it.onmouseenter = function(){ it.style.background = '#f1f5f9'; }; it.onmouseleave = function(){ it.style.background = ''; };
       it.onmousedown = function(ev){ ev.preventDefault(); var t = box._el, v = it.getAttribute('data-v');
         if(t.getAttribute('data-k') === 'type'){ var ps = String(t.value||'').split('+'); ps[ps.length-1] = v; v = ps.map(function(x){ return x.trim(); }).filter(Boolean).join(' + '); }   // الصنف الأخير فقط
+        if(it.getAttribute('data-no') != null) v = shortName(v);
         t.value = v; t.dispatchEvent(new Event('input', { bubbles:true }));
         // الموظف المختار من القائمة: يُكتب رقمه هو، حتى لو تشابه الاسم مع موظف آخر
         var no = it.getAttribute('data-no'), ni = no && t.closest('tr') && t.closest('tr').querySelector('input[data-k="' + t.getAttribute('data-k') + 'No"]');
@@ -25286,10 +25287,22 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
   };
   // تُغلق قائمة الخانة التي خرج منها المؤشر فقط، لا قائمة الخانة التي انتقل إليها
   window.wfSugHide = function(el){ setTimeout(function(){ var b = document.getElementById('wf-sug'); if(b && (!el || (b._el === el && document.activeElement !== el))) b.style.display = 'none'; }, 150); };
+  // الاسم الثنائي: الاسم الأول (مع «عبد» و«أبو» المركّبة) + اسم العائلة (مع آل/بن/بنت/أبو/عبد قبله)
+  function shortName(n){
+    var t = String(n||'').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+    if(t.length <= 2) return t.join(' ');
+    var fi = 1; if(/^(عبد|ابو|أبو)$/.test(t[0]) && t.length > 2) fi = 2;
+    var first = t.slice(0, fi).join(' ');
+    var li = t.length - 1; if(li - 1 >= fi && /^(آل|ال|بن|بنت|ابن|ابو|أبو|ام|أم|عبد)$/.test(t[li-1])) li--;
+    var last = t.slice(li).join(' ');
+    return li <= fi - 1 ? t.join(' ') : first + ' ' + last;
+  }
+  window._wfShortName = shortName;
   function empNoOf(name){
     var n = String(name||'').trim(); if(!n) return '';
     // اسمان متطابقان برقمين مختلفين: لا يُخمَّن الرقم
-    function pick(list, key){ var f = {}; list.forEach(function(x){ if(x && String(x.name||'').trim() === n && x[key]) f[String(x[key])] = 1; }); return Object.keys(f); }
+    // الاسم الكامل أو الثنائي؛ واسمان بنفس الصيغة برقمين مختلفين: لا يُخمَّن الرقم
+    function pick(list, key){ var f = {}; list.forEach(function(x){ var nm = String((x && x.name)||'').trim(); if(x && (nm === n || shortName(nm) === n) && x[key]) f[String(x[key])] = 1; }); return Object.keys(f); }
     var a = pick(kpiEmps(), 'no'); if(a.length) return a.length === 1 ? a[0] : '';
     a = pick((typeof USERS !== 'undefined' && Array.isArray(USERS)) ? USERS : [], 'empNo');
     return a.length === 1 ? a[0] : '';
@@ -25299,9 +25312,9 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     function z(v){ return latin(v).trim().replace(/^0+(?=.)/, ''); }
     var n = z(no); if(!n) return '';
     function pick(list, key){ var f = {}; list.forEach(function(x){ var nm = String((x && x.name) || '').trim(); if(nm && x[key] && z(x[key]) === n) f[nm] = 1; }); return Object.keys(f); }
-    var a = pick(kpiEmps(), 'no'); if(a.length) return a.length === 1 ? a[0] : '';   // رقم مكرر لاسمين: لا يُخمَّن الاسم
+    var a = pick(kpiEmps(), 'no'); if(a.length) return a.length === 1 ? shortName(a[0]) : '';   // رقم مكرر لاسمين: لا يُخمَّن الاسم
     a = pick((typeof USERS !== 'undefined' && Array.isArray(USERS)) ? USERS : [], 'empNo');
-    return a.length === 1 ? a[0] : '';
+    return a.length === 1 ? shortName(a[0]) : '';
   }
   function smugList(r){ return Array.isArray(r.smugItems) ? r.smugItems : (function(){ try{ return JSON.parse(r.smugItems||'[]') || []; }catch(x){ return []; } })(); }
   function minAuto(r){
@@ -25362,7 +25375,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
   // المطابقة من بداية الكلمة، والمنتهية بـ ! كلمة كاملة، والأصناف مكتوبة هنا دون «ال» وبلا همزات
   var KIND_RULES = [
     ['',      ['مزيل عرق','طائره','طائرات','كشف كاميرات']],
-    ['ممنوع', ['مخل بالاداب','مخله بالاداب']],
+    ['ممنوع', ['مخل بالاداب','مخله بالاداب','مثير جنسي','منافي للاداب','منافيه للاداب']],
     ['مقيد',  ['بكاميرا','بكاميره','بكامره','بكامرا','كاميرا سري','كاميرات سري','كاميرات سريه','كاميرا مخفي','قلم كاميرا','ساعه كاميرا','صاعق','صواعق','بصاعق','صعق']],
     ['',      ['ولاعه','شاحن','سماعه','سماعات','شرائح','شريحه','اكسسوار']],
     ['مقيد',  ['سجائر الكترون','سجائر كترون','سيجاره الكترون','سيجاره كترون','شيشه الكترون','شيشه كترون','زقاره','فيب','نكهات','نكهه']],
@@ -25426,6 +25439,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
       if(!has0('reason') || OLD_REASON.indexOf(m0.reason) > -1) return oldEnt || minAuto(r).reason || '';
     }
     var c = c0, m = m0;
+    if(k === 'off' || k === 'sus') return shortName(Object.prototype.hasOwnProperty.call(m, k) ? m[k] : (minAuto(r)[k] || ''));   // الاسم ثنائي في الجدول وExcel
     if(k !== 'per' && Object.prototype.hasOwnProperty.call(m, k)) return m[k];
     if(k === 'kind') return kindOf(minVal(r, 'type'));
     if(k === 'unit') return unitOfType(minVal(r, 'type')) || minAuto(r).unit || '';
@@ -25465,11 +25479,11 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     var m = d.mins[r.id] = d.mins[r.id] || {};
     // قيمة قديمة محفوظة في «جهة الضبط»: تُنقل إلى «سبب الضبط» عند أول تعديل
     if(m.ent && OLD_ENT.indexOf(m.ent) > -1){ if(!m.reason || OLD_REASON.indexOf(m.reason) > -1){ if(m.ent !== A.reason) m.reason = m.ent; else delete m.reason; } delete m.ent; }
-    var v = String(el.value).slice(0, 120), au = k === 'kind' ? kindOf(minVal(r, 'type')) : (k === 'unit' ? (unitOfType(minVal(r, 'type')) || A.unit || '') : (A[k] || ''));
+    var v = String(el.value).slice(0, 120), au = k === 'kind' ? kindOf(minVal(r, 'type')) : (k === 'unit' ? (unitOfType(minVal(r, 'type')) || A.unit || '') : ((k === 'off' || k === 'sus') ? shortName(A[k] || '') : (A[k] || '')));
     function put(key, val){   // قيمة تابعة في نفس الصف
       var x = tr && tr.querySelector('input[data-k="' + key + '"]'), a0 = A[key] || '';
       if(val === a0) delete m[key]; else m[key] = val;
-      if(x){ x.value = val; x.classList.toggle('auto', !!a0 && val === a0); }
+      if(x){ x.value = (key === 'off' || key === 'sus') ? shortName(val) : val; x.classList.toggle('auto', !!a0 && val === a0); }
     }
     // الاسم ورقمه الوظيفي متلازمان: اسم مسجّل ← رقمه، واسم غير مسجّل ← لا يبقى رقم الموظف السابق
     if(k === 'off' || k === 'sus'){
@@ -25524,7 +25538,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
       h += '<tr data-id="' + String(r.id).replace(/[^\w-]/g,'') + '"><td>' + (i+1) + '</td>' + MCOLS.map(function(c){
         var v = minVal(r, c.k);
         if(c.ro) return '<td style="font-weight:800;white-space:nowrap;">' + e(v) + '</td>';
-        var auV = c.k === 'unit' ? (unitOfType(minVal(r, 'type')) || au.unit || '') : au[c.k];
+        var auV = c.k === 'unit' ? (unitOfType(minVal(r, 'type')) || au.unit || '') : ((c.k === 'off' || c.k === 'sus') ? shortName(au[c.k] || '') : au[c.k]);
         var isAuto = !!auV && v === auV;
         if(c.opts){
           var ops = c.opts === 'loc' ? CS_LOC_ORDER.map(function(l){ return locLabel(l); }) : c.opts.slice(); if(v && ops.indexOf(v) < 0) ops.push(v);
