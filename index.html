@@ -25400,6 +25400,22 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     if(f['ممنوع'] && f['مقيد']) return 'كلاهما';
     return f['ممنوع'] ? 'ممنوعات' : (f['مقيد'] ? 'مقيدات' : '');
   }
+  // الوحدة حسب الصنف المضبوط (أول صنف له وحدة محددة)
+  var UNIT_OF = { 'الخمور':'زجاجة', 'دخان':'باكيت', 'تبغ':'باكيت',
+    'تنباك المضغ الممنوع':'جرام', 'ثمرة القورو':'جرام', 'جوزة الطيب':'جرام', 'معسل':'جرام', 'شمة':'جرام',
+    'مادة الشبوا':'جرام', 'الهيروين':'جرام', 'الكوكائين':'جرام', 'لحم الخنزير':'جرام',
+    'المواد المنافية للآداب':'قطعة', 'مثير جنسي':'قطعة', 'قضيب صناعي':'قطعة',
+    'نظارة مزودة بكاميرا':'قطعة', 'ساعة مزودة بكاميرا':'قطعة', 'طائرة مزودة بكاميرا':'قطعة',
+    'صاعق كهربائي':'عدد', 'قلم مزود بكاميرا':'عدد', 'قلم ليزر':'عدد', 'غاز مسيل للدموع':'عدد' };
+  function unitOfType(t){
+    var parts = String(t||'').split('+');
+    for(var i = 0; i < parts.length; i++){
+      var x = parts[i].trim(); if(!x) continue;
+      if(UNIT_OF[x]) return UNIT_OF[x];
+      if(/^حبوب\s/.test(x)) return 'حبه';   // حبوب الكبتاجون، الترامادول…
+    }
+    return '';
+  }
   // القيم المحفوظة قبل تغيير الأعمدة (2027-01-01): خيارات «جهة الضبط» القديمة أصبحت «سبب الضبط»، و«جهة الضبط» أصبحت الموقع
   var OLD_ENT = ['التفتيش الجمركي','التفتيش المعاكس','الوسائل الحية'], OLD_REASON = ['اشتباه مراقب جمركي','التحري والضبط'];
   function minVal(r, k){
@@ -25412,6 +25428,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     var c = c0, m = m0;
     if(k !== 'per' && Object.prototype.hasOwnProperty.call(m, k)) return m[k];
     if(k === 'kind') return kindOf(minVal(r, 'type'));
+    if(k === 'unit') return unitOfType(minVal(r, 'type')) || minAuto(r).unit || '';
     return minAuto(r)[k] || '';
   }
   // الشركة الناقلة من رقم الرحلة (أرقام فقط): رحلات الوردية أولاً، ثم رحلات اليوم، ثم كل الرحلات المحمّلة
@@ -25448,7 +25465,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     var m = d.mins[r.id] = d.mins[r.id] || {};
     // قيمة قديمة محفوظة في «جهة الضبط»: تُنقل إلى «سبب الضبط» عند أول تعديل
     if(m.ent && OLD_ENT.indexOf(m.ent) > -1){ if(!m.reason || OLD_REASON.indexOf(m.reason) > -1){ if(m.ent !== A.reason) m.reason = m.ent; else delete m.reason; } delete m.ent; }
-    var v = String(el.value).slice(0, 120), au = k === 'kind' ? kindOf(minVal(r, 'type')) : (A[k] || '');
+    var v = String(el.value).slice(0, 120), au = k === 'kind' ? kindOf(minVal(r, 'type')) : (k === 'unit' ? (unitOfType(minVal(r, 'type')) || A.unit || '') : (A[k] || ''));
     function put(key, val){   // قيمة تابعة في نفس الصف
       var x = tr && tr.querySelector('input[data-k="' + key + '"]'), a0 = A[key] || '';
       if(val === a0) delete m[key]; else m[key] = val;
@@ -25479,6 +25496,11 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
       var ks = tr && tr.querySelector('select[data-k="kind"]');
       if(ks) ks.value = kindOf(v);
     }
+    // والوحدة كذلك، ما لم يكتبها الموظف بنفسه
+    if(k === 'type' && !Object.prototype.hasOwnProperty.call(m, 'unit')){
+      var ui = tr && tr.querySelector('input[data-k="unit"]'), nu = unitOfType(v) || A.unit || '';
+      if(ui){ ui.value = nu; ui.classList.toggle('auto', !!nu); }
+    }
     if(!Object.keys(m).length) delete d.mins[r.id];
     el.classList.toggle('auto', v === au && !!au);
     markDirty();
@@ -25502,7 +25524,8 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
       h += '<tr data-id="' + String(r.id).replace(/[^\w-]/g,'') + '"><td>' + (i+1) + '</td>' + MCOLS.map(function(c){
         var v = minVal(r, c.k);
         if(c.ro) return '<td style="font-weight:800;white-space:nowrap;">' + e(v) + '</td>';
-        var isAuto = !!au[c.k] && v === au[c.k];
+        var auV = c.k === 'unit' ? (unitOfType(minVal(r, 'type')) || au.unit || '') : au[c.k];
+        var isAuto = !!auV && v === auV;
         if(c.opts){
           var ops = c.opts === 'loc' ? CS_LOC_ORDER.map(function(l){ return locLabel(l); }) : c.opts.slice(); if(v && ops.indexOf(v) < 0) ops.push(v);
           return '<td><select class="wf-mi" data-k="' + c.k + '" onchange="wfMin(\'' + String(r.id).replace(/[^\w-]/g,'') + '\',\'' + c.k + '\',this)" aria-label="' + e(c.t) + '">' +
