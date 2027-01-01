@@ -25202,8 +25202,8 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     { k:'date',    t:'التاريخ', w:13 },
     { k:'kind',    t:'نوع الضبط', w:14, opts:['ممنوعات','مقيدات','كلاهما','مخدرات'], blank:1 },
     { k:'type',    t:'الصنف المضبوط', w:24, sug:'cat' },
-    { k:'ent',     t:'جهة الضبط', w:16, opts:['التفتيش الجمركي','التفتيش المعاكس','الوسائل الحية'] },
-    { k:'reason',  t:'سبب الضبط', w:18, opts:['اشتباه مراقب جمركي','التحري والضبط','الوسائل الحية'] },
+    { k:'ent',     t:'جهة الضبط', w:16, opts:'loc' },   // الموقع التشغيلي
+    { k:'reason',  t:'سبب الضبط', w:18, opts:['التفتيش الجمركي','التفتيش المعاكس','الوسائل الحية'] },
     { k:'qty',     t:'الكمية', w:10 },
     { k:'unit',    t:'الوحدة', w:10, sug:'unit' },
     { k:'method',  t:'وسيلة التهريب', w:14, opts:['حقيبة','شخصي','أحشاء'] },
@@ -25309,7 +25309,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     var types = it.map(function(i){ return i.type; });
     var qty = it.map(function(i){ return i.count; }).filter(Boolean);
     return {
-      per: c ? SH[c].name : '', num: r.dabtNum || '', ent: 'التفتيش الجمركي', reason: 'اشتباه مراقب جمركي', method: 'حقيبة',
+      per: c ? SH[c].name : '', num: r.dabtNum || '', ent: locLabel(r.location || W.loc), reason: 'التفتيش الجمركي', method: 'حقيبة',
       date: t ? isoOf(riyadhParts(t)) : '', type: types.join(' + ') || String(r.cat||'').replace(/^[^—]*—\s*/, ''),
       qty: qty.join(' + '), flight: flNum(r.flight), airline: r.airline || '',
       off: (kpiRep(r.dabtNum) || {}).off || '', offNo: (kpiRep(r.dabtNum) || {}).offNo || '',
@@ -25400,8 +25400,16 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     if(f['ممنوع'] && f['مقيد']) return 'كلاهما';
     return f['ممنوع'] ? 'ممنوعات' : (f['مقيد'] ? 'مقيدات' : '');
   }
+  // القيم المحفوظة قبل تغيير الأعمدة (2027-01-01): خيارات «جهة الضبط» القديمة أصبحت «سبب الضبط»، و«جهة الضبط» أصبحت الموقع
+  var OLD_ENT = ['التفتيش الجمركي','التفتيش المعاكس','الوسائل الحية'], OLD_REASON = ['اشتباه مراقب جمركي','التحري والضبط'];
   function minVal(r, k){
-    var c = minCode(r), m = c ? ((cur(c).mins || {})[r.id] || {}) : {};
+    var c0 = minCode(r), m0 = c0 ? ((cur(c0).mins || {})[r.id] || {}) : {}, has0 = function(x){ return Object.prototype.hasOwnProperty.call(m0, x); };
+    if(k === 'ent' && has0('ent') && OLD_ENT.indexOf(m0.ent) > -1) return minAuto(r).ent || '';
+    if(k === 'reason'){
+      var oldEnt = has0('ent') && OLD_ENT.indexOf(m0.ent) > -1 ? m0.ent : '';
+      if(!has0('reason') || OLD_REASON.indexOf(m0.reason) > -1) return oldEnt || minAuto(r).reason || '';
+    }
+    var c = c0, m = m0;
     if(k !== 'per' && Object.prototype.hasOwnProperty.call(m, k)) return m[k];
     if(k === 'kind') return kindOf(minVal(r, 'type'));
     return minAuto(r)[k] || '';
@@ -25438,6 +25446,8 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     if(k === 'offNo' || k === 'susNo'){ var ln = latin(el.value); if(ln !== el.value) el.value = ln; }   // ٥٠٠١ ← 5001
     var d = editable(c); d.mins = d.mins || {};
     var m = d.mins[r.id] = d.mins[r.id] || {};
+    // قيمة قديمة محفوظة في «جهة الضبط»: تُنقل إلى «سبب الضبط» عند أول تعديل
+    if(m.ent && OLD_ENT.indexOf(m.ent) > -1){ if(!m.reason || OLD_REASON.indexOf(m.reason) > -1){ if(m.ent !== A.reason) m.reason = m.ent; else delete m.reason; } delete m.ent; }
     var v = String(el.value).slice(0, 120), au = k === 'kind' ? kindOf(minVal(r, 'type')) : (A[k] || '');
     function put(key, val){   // قيمة تابعة في نفس الصف
       var x = tr && tr.querySelector('input[data-k="' + key + '"]'), a0 = A[key] || '';
@@ -25494,7 +25504,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
         if(c.ro) return '<td style="font-weight:800;white-space:nowrap;">' + e(v) + '</td>';
         var isAuto = !!au[c.k] && v === au[c.k];
         if(c.opts){
-          var ops = c.opts.slice(); if(v && ops.indexOf(v) < 0) ops.push(v);
+          var ops = c.opts === 'loc' ? CS_LOC_ORDER.map(function(l){ return locLabel(l); }) : c.opts.slice(); if(v && ops.indexOf(v) < 0) ops.push(v);
           return '<td><select class="wf-mi" data-k="' + c.k + '" onchange="wfMin(\'' + String(r.id).replace(/[^\w-]/g,'') + '\',\'' + c.k + '\',this)" aria-label="' + e(c.t) + '">' +
             (c.blank ? '<option value=""' + (v ? '' : ' selected') + '>اختر</option>' : '') +
             ops.map(function(o){ return '<option' + (o === v ? ' selected' : '') + '>' + e(o) + '</option>'; }).join('') + '</select></td>';
