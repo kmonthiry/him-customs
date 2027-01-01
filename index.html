@@ -5319,6 +5319,10 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
   #page-workflow .wf-form label{display:block;font-size:12px;font-weight:800;color:#475569;margin-bottom:5px;}
   #page-workflow .wf-in{width:100%;box-sizing:border-box;height:40px;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 10px;font-family:inherit;font-size:14px;color:#0e2547;background:#f8fafc;}
   /* الخانات القصيرة: النص والرقم في وسط الخانة (الملاحظات تبقى من اليمين) */
+  #page-workflow .wf-daynav{display:flex;align-items:center;gap:6px;}
+  #page-workflow .wf-dayarrow{width:42px;height:42px;min-width:42px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#0e2547;}
+  #page-workflow .wf-daynav input[type=date]{height:42px;}
+  #page-workflow .wf-dayarrow:disabled{opacity:.35;cursor:not-allowed;}
   #page-workflow input.wf-in,#page-workflow select.wf-in{text-align:center;text-align-last:center;}
   #page-workflow .wf-form > div:not(.wf-wide) > label{display:block;text-align:center;}
   #page-workflow select.wf-in{padding:0 28px;}
@@ -5357,7 +5361,11 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
       </div>
       <div class="wf-ctrl">
         <select id="wf-loc" onchange="wfSetLoc(this.value)" style="display:none;"></select>
-        <input type="date" id="wf-day" onchange="wfSetDay(this.value)">
+        <div class="wf-daynav">
+          <button type="button" class="wf-btn lt wf-dayarrow" id="wf-day-prev" onclick="wfStepDay(-1)" title="اليوم السابق" aria-label="اليوم السابق"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <input type="date" id="wf-day" onchange="wfSetDay(this.value)">
+          <button type="button" class="wf-btn lt wf-dayarrow" id="wf-day-next" onclick="wfStepDay(1)" title="اليوم التالي" aria-label="اليوم التالي"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        </div>
         <button type="button" class="wf-btn lt" onclick="wfReload()" title="تحديث البيانات"><i class="zi zi-refresh"></i> تحديث</button>
       </div>
     </div>
@@ -24897,6 +24905,13 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     if(el) el.value = W.day;
     confirmLeave(function(){ W.day = v; W.seen = Date.now(); if(el) el.value = v; load(); });
   };
+  // السهم الأيمن: اليوم السابق، والأيسر: اليوم التالي (حتى اليوم التشغيلي الحالي)
+  window.wfStepDay = function(d){
+    if(!W.day) return;
+    var v = addDays(W.day, d), mx = nowDefault().day;
+    if(d > 0 && v > mx) return;
+    wfSetDay(v);
+  };
   window.wfSetLoc = function(v){
     var el = document.getElementById('wf-loc');
     if(el) el.value = W.loc;
@@ -25119,6 +25134,8 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     ids.forEach(function(id, i){ var x = document.querySelector('#' + id + ' .wf-scroll'); if(x && pos[i]) x.scrollLeft = pos[i]; });
   }
   function paint(){
+    var dn = document.getElementById('wf-day-next'); if(dn) dn.disabled = !W.day || W.day >= nowDefault().day;
+    var dv = document.getElementById('wf-day'); if(dv && W.day && dv.value !== W.day) dv.value = W.day;
     var pg = document.getElementById('page-workflow'); if(!pg) return;
     document.querySelectorAll('#wf-chips .wf-chip').forEach(function(b){
       var v = b.dataset.v, has = !!(W.rows[v]);
