@@ -6021,7 +6021,10 @@ html.ios-sat main{background:var(--bg);min-height:100vh;}
       <div class="fg">
         <div class="fi">
           <label>نوع الصنف</label>
-          <input type="text" id="e-cat">
+          <div style="position:relative;">
+            <input type="text" id="e-cat" autocomplete="off" oninput="showCatDropdown(this,'e-cat-dd')" onblur="setTimeout(function(){hideCatDropdown('e-cat-dd')},200)">
+            <div id="e-cat-dd" class="officer-dd" style="display:none;"></div>
+          </div>
         </div>
         <div class="fi">
           <label>عدد الطرود</label>
@@ -6506,23 +6509,61 @@ window.clearSmugForm = function(){
 
 // ═══════════════════════════════════════════════
 // ═══ اكتمال تلقائي لنوع الصنف ═══════════════════════
-var _CAT_LIST = [
-  'تبغ','دخان','معسل','متروكات','مثير جنسي','قضيب صناعي',
-  'تنباك المضغ الممنوع','شمة','مشروب كحولي','خمور',
-  'نظارة مزودة بكاميرا','طائرة مزودة بكاميرا','ثمرة القورو',
-  'حبوب طبية','أدوية','حقن طبية','ليزر','كتب','مطبوعات',
-  'مبيدات حشرية','قطع غيار','ملابس','ساعة مزودة بكاميرا',
-  'قلم مزودة بكاميرا','بذور زراعية','فواتير','مستلزمات طبية',
-  'لحم خنزير','كاميرات تلفزيونية','أدوات طبية','مصاحف',
-  'جوزة الطيب','كريمات'
+// أصناف «أنواع مضبوطات محاضر الضبط» بنظام مؤشرات الأداء (بأسمائها هناك)، ثم بقية الأصناف
+var _CAT_KPI = [
+  'تنباك المضغ الممنوع','دخان','معسل','شمة',
+  'ثمرة القورو','جوزة الطيب','الخمور','المواد المنافية للآداب',
+  'صاعق كهربائي','طلقات نارية','غاز مسيل للدموع',
+  'قلم مزود بكاميرا','ساعة مزودة بكاميرا','نظارة مزودة بكاميرا','طائرة مزودة بكاميرا','قلم ليزر',
+  'حشيش','مادة الشبوا','الهيروين','الكوكائين','الميروانا','الأفيون','الخشخاش',
+  'حبوب الكبتاجون','حبوب البرازولام','حبوب البريقبالين','حبوب الترامادول','حبوب الجابابنتين','حبوب الإكستاسي','حبوب الليبراكس',
+  'أدوات التعاطي','أدوات السحر والشعوذة','لحم الخنزير','مبالغ مالية','ذهب ومجوهرات','الأدوية'
 ];
+// أصناف تُكتب وتظهر بأسمائها، وتُحسب عند النقل لنظام المؤشرات تحت صنف هناك
+// (نظارة مزودة بكاميرا وطائرة مزودة بكاميرا تظهران بهذين الاسمين في القائمة أعلاه)
+var _CAT_TO_KPI = { 'تبغ':'دخان', 'مثير جنسي':'المواد المنافية للآداب', 'قضيب صناعي':'المواد المنافية للآداب',
+  'نظارة مزودة بكاميرا':'نظارات مزودة بكاميرا', 'طائرة مزودة بكاميرا':'طائرة درون' };
+var _CAT_LIST = _CAT_KPI.concat(Object.keys(_CAT_TO_KPI).filter(function(k){ return _CAT_KPI.indexOf(k) < 0; }), [
+  'متروكات','حبوب طبية','حقن طبية','كتب','مطبوعات',
+  'مبيدات حشرية','قطع غيار','ملابس','بذور زراعية','فواتير','مستلزمات طبية',
+  'كاميرات تلفزيونية','أدوات طبية','مصاحف','كريمات'
+]);
+// بحث مرن: دون «ال» وكلمة «حبوب» والهمزات وتاء التأنيث (كبتاجون ← حبوب الكبتاجون)
+function _catNorm(t, keepPills){
+  var x = String(t||'').replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+  if(!keepPills) x = x.replace(/(^|\s)حبوب(\s|$)/g,' ');
+  return ' ' + x.replace(/(^|\s)ال(?=\S{2,})/g,'$1').replace(/\s+/g,' ').trim() + ' ';
+}
 
+// اقتراحات الأصناف لنص مكتوب (يُستخدم في «تسجيل حجز» وفي «سير العمل»)
+function _catSuggest(value){
+  var input = { value: value };
+  // أكثر من صنف بينها « + »: الاقتراح للصنف الأخير
+  var parts = String(input.value||'').split('+'), last = parts[parts.length-1];
+  var q1 = _catNorm(last).trim(), q2 = _catNorm(last, true).trim();
+  if(!q2) return [];
+  function at(c, start){ var a = _catNorm(c), b = _catNorm(c, true);
+    if(start) return (q1 && a.indexOf(' ' + q1) > -1) || b.indexOf(' ' + q2) > -1;
+    // ثم تطابق دون حروف المد (خمر ← الخمور، دواء ← الأدوية)
+    var sk = function(v){ return v.replace(/[اويء]/g, ''); };
+    return (q1 && a.indexOf(q1) > -1) || b.indexOf(q2) > -1 || (q1.length > 2 && sk(q1).length > 1 && sk(a).indexOf(' ' + sk(q1)) > -1); }
+  // أصناف المؤشرات أولاً (ما يبدأ بالنص ثم ما يحتويه)، ثم بقية الأصناف
+  var out = [];
+  var KP = _CAT_KPI.concat(Object.keys(_CAT_TO_KPI).filter(function(k){ return _CAT_KPI.indexOf(k) < 0; }));
+  [KP, _CAT_LIST.filter(function(c){ return KP.indexOf(c) < 0; })].forEach(function(src){
+    src.filter(function(c){ return at(c, true); }).concat(src.filter(function(c){ return !at(c, true) && at(c, false); })).forEach(function(c){ if(out.indexOf(c) < 0) out.push(c); });
+  });
+  // أسماء شائعة لصنف في القائمة: دواء ← الأدوية، درون ← طائرة مزودة بكاميرا
+  var AL = { 'دوا':'الادويه', 'دواء':'الادويه', 'درون':'طائره مزوده بكاميرا', 'مسيره':'طائره مزوده بكاميرا' };
+  Object.keys(AL).forEach(function(k){ if(q2 && k.indexOf(q2) === 0){ var t = _CAT_LIST.filter(function(c){ return _catNorm(c) === ' ' + AL[k].replace(/^ال/, '') + ' '; })[0]; if(t && out.indexOf(t) < 0) out.unshift(t); } });
+  return out;
+}
 window.showCatDropdown = function(input, ddId){
   var dd = document.getElementById(ddId);
   if(!dd) return;
-  var q = (input.value||'').trim();
-  if(!q){ dd.style.display='none'; return; }
-  var filtered = _CAT_LIST.filter(function(c){ return c.indexOf(q) > -1; });
+  var out = _catSuggest(input.value);
+  if(!out.length){ dd.style.display='none'; return; }
+  var filtered = out.slice(0, 10);
   if(!filtered.length){ dd.style.display='none'; return; }
   dd.innerHTML = filtered.map(function(c){
     return '<div class="officer-dd-item" onmousedown="pickCat(\''+ddId+'\',\''+c.replace(/'/g,"\\'")+'\')">' +
@@ -6542,7 +6583,11 @@ window.pickCat = function(ddId, cat){
   var dd = document.getElementById(ddId);
   if(!dd) return;
   var input = dd.previousElementSibling;
-  if(input){ input.value = cat; input.dispatchEvent(new Event('input')); }
+  if(input){
+    var parts = String(input.value||'').split('+'); parts[parts.length-1] = cat;
+    input.value = parts.map(function(x){ return x.trim(); }).filter(Boolean).join(' + ');
+    input.dispatchEvent(new Event('input'));
+  }
   dd.style.display = 'none';
 };
 
@@ -25156,7 +25201,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     { k:'num',     t:'رقم المحضر', w:13 },
     { k:'date',    t:'التاريخ', w:13 },
     { k:'kind',    t:'نوع الضبط', w:14, opts:['ممنوعات','مقيدات','كلاهما','مخدرات'], blank:1 },
-    { k:'type',    t:'الصنف المضبوط', w:24 },
+    { k:'type',    t:'الصنف المضبوط', w:24, sug:'cat' },
     { k:'ent',     t:'جهة الضبط', w:16, opts:['التفتيش الجمركي','التفتيش المعاكس','الوسائل الحية'] },
     { k:'reason',  t:'سبب الضبط', w:18, opts:['اشتباه مراقب جمركي','التحري والضبط','الوسائل الحية'] },
     { k:'qty',     t:'الكمية', w:10 },
@@ -25204,17 +25249,23 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     });
     return out.sort(function(a, b){ return (a.r - b.r) || a.v.localeCompare(b.v, 'ar'); }).slice(0, 8);
   }
-  window.wfSug = function(el, kind){
+  window.wfSug = function(el, kind, all){
     var box = document.getElementById('wf-sug');
-    var q = natNorm(el.value);
-    if(!q){ if(box) box.style.display = 'none'; return; }
+    var q = natNorm(el.value), isCat = kind === 'cat' && typeof _catSuggest === 'function';
+    // الصنف المضبوط: كل الخيارات عند الضغط على الخانة (فارغة أو للتعديل)، والمطابقة عند الكتابة
+    var catList = null;
+    // في «سير العمل» أصناف نظام المؤشرات فقط
+    if(isCat){ var last = String(el.value||'').split('+').pop().trim(); catList = (all || !last) ? _CAT_KPI.slice() : _catSuggest(el.value).filter(function(c){ return _CAT_KPI.indexOf(c) > -1; }); }
+    if(!q && !isCat){ if(box) box.style.display = 'none'; return; }
     var SRC = kind === 'al' ? airlineList() : (kind === 'unit' ? UNITS : (kind === 'sup' ? supList() : NATS));
     // يبدأ بما كُتب (مع تجاهل «ال» في أول الاسم) أولاً، ثم ما يحتويه
     var starts = function(n){ var x = natNorm(n); return x.indexOf(q) === 0 || x.replace(/^ال/, '').indexOf(q) === 0; };
     var list = SRC.filter(starts).concat(SRC.filter(function(n){ return !starts(n) && natNorm(n).indexOf(q) > 0; })).slice(0, 8);
     var em = kind === 'emp' ? empMatches(el.value) : null; if(em) list = em.map(function(x){ return x.v; });
-    if(!list.length || (list.length === 1 && list[0] === el.value)){ if(box) box.style.display = 'none'; return; }
-    if(!box){ box = document.createElement('div'); box.id = 'wf-sug'; box.style.cssText = 'position:absolute;z-index:100060;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 24px rgba(15,23,42,.18);overflow:hidden;min-width:140px;font-family:inherit;'; document.body.appendChild(box); }
+    if(catList) list = catList;
+    if(!list.length || (!catList && list.length === 1 && list[0] === el.value)){ if(box) box.style.display = 'none'; return; }
+    if(!box){ box = document.createElement('div'); box.id = 'wf-sug'; box.style.cssText = 'position:absolute;z-index:100060;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 24px rgba(15,23,42,.18);overflow:hidden auto;max-height:280px;min-width:140px;font-family:inherit;'; document.body.appendChild(box); }
+    box.scrollTop = 0;
     box.innerHTML = list.map(function(n, i){ return '<div data-v="' + e(n) + '"' + (em ? ' data-no="' + e(em[i].no) + '"' : '') + ' style="padding:8px 12px;font-size:13px;color:#0e2547;cursor:pointer;text-align:right;border-bottom:1px solid #f1f5f9;">' + e(n) + (em && em[i].no ? ' <span dir="ltr" style="color:#64748b;font-size:11.5px;">' + e(em[i].no) + '</span>' : '') + '</div>'; }).join('');
     var rc = el.getBoundingClientRect();
     box.style.top = (rc.bottom + window.scrollY + 2) + 'px'; 
@@ -25224,7 +25275,9 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     box._el = el;
     [].forEach.call(box.children, function(it){
       it.onmouseenter = function(){ it.style.background = '#f1f5f9'; }; it.onmouseleave = function(){ it.style.background = ''; };
-      it.onmousedown = function(ev){ ev.preventDefault(); var t = box._el; t.value = it.getAttribute('data-v'); t.dispatchEvent(new Event('input', { bubbles:true }));
+      it.onmousedown = function(ev){ ev.preventDefault(); var t = box._el, v = it.getAttribute('data-v');
+        if(t.getAttribute('data-k') === 'type'){ var ps = String(t.value||'').split('+'); ps[ps.length-1] = v; v = ps.map(function(x){ return x.trim(); }).filter(Boolean).join(' + '); }   // الصنف الأخير فقط
+        t.value = v; t.dispatchEvent(new Event('input', { bubbles:true }));
         // الموظف المختار من القائمة: يُكتب رقمه هو، حتى لو تشابه الاسم مع موظف آخر
         var no = it.getAttribute('data-no'), ni = no && t.closest('tr') && t.closest('tr').querySelector('input[data-k="' + t.getAttribute('data-k') + 'No"]');
         if(ni && ni.value !== no) W.setNo(ni, no);
@@ -25232,7 +25285,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     });
   };
   // تُغلق قائمة الخانة التي خرج منها المؤشر فقط، لا قائمة الخانة التي انتقل إليها
-  window.wfSugHide = function(el){ setTimeout(function(){ var b = document.getElementById('wf-sug'); if(b && (!el || b._el === el)) b.style.display = 'none'; }, 150); };
+  window.wfSugHide = function(el){ setTimeout(function(){ var b = document.getElementById('wf-sug'); if(b && (!el || (b._el === el && document.activeElement !== el))) b.style.display = 'none'; }, 150); };
   function empNoOf(name){
     var n = String(name||'').trim(); if(!n) return '';
     // اسمان متطابقان برقمين مختلفين: لا يُخمَّن الرقم
@@ -25313,10 +25366,14 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     ['مقيد',  ['بكاميرا','بكاميره','بكامره','بكامرا','كاميرا سري','كاميرات سري','كاميرات سريه','كاميرا مخفي','قلم كاميرا','ساعه كاميرا','صاعق','صواعق','بصاعق','صعق']],
     ['',      ['ولاعه','شاحن','سماعه','سماعات','شرائح','شريحه','اكسسوار']],
     ['مقيد',  ['سجائر الكترون','سجائر كترون','سيجاره الكترون','سيجاره كترون','شيشه الكترون','شيشه كترون','زقاره','فيب','نكهات','نكهه']],
-    ['ممنوع', ['حبوب ممنوع','حبوب مخدر','حقن مخدر','دخان المضغ','دخان مضغ','تنباك']],
+    ['ممنوع', ['بخاخ مخدر']],
+    ['مخدر',  ['حبوب مخدر','حقن مخدر']],
+    ['ممنوع', ['حبوب ممنوع','دخان المضغ','دخان مضغ','تنباك']],
     ['مقيد',  ['حبوب مقيد','حبوب طبي','حقن طبي','مقويات','منشط','فياجرا','بيطري','ادويه','دواء','مستحضرات طبي','مستحضرات بيطري','مرهم','كريم طبي']],
+    // المخدرات (النوعي في نظام المؤشرات)
+    ['مخدر',  ['مخدر','حشيش','شبو','ميثامفيتامين','امفيتامين','كبتاجون','كابتجون','كوكائين','كوكايين','هيروين','افيون','ماريجوانا','ماريوانا','ميروانا','خشخاش','سبايس','قات','مدما']],
     ['ممنوع', ['خمر','خمور','لخمور','كحول','بالكحول','مسكر','ويسكي','فودكا','بيره','عرق!','نبيذ','واين!','سميرنوف','ايثانول',
-               'مخدر','حشيش','شبو','ميثامفيتامين','امفيتامين','كبتاجون','كابتجون','كوكائين','كوكايين','هيروين','افيون','ماريجوانا','ماريوانا','ميروانا','خشخاش','سبايس','قات','شمه','قورو',
+               'شمه','قورو',
                'مطبوعات ممنوع','مطبوعات ديني','مطبوعات والكتب','كتب ممنوع','كتب ديني','سحر','للسحر','شعوذه','العاب ناري','عاب ناري','مفرقعات','خنزير','قضيب',
                'اعضاء جنسي','ادوات جنسي','قطع جنسي','اجهزه جنسي','والقطع جنسي','زمزم']],
     ['مقيد',  ['دخان','سجائر','سيجاره','تبغ','معسل','جراك','سلاح','اسلحه','مسدس','بندقيه','بنادق','رشاش','شوزن','خنجر','طلق','ذخير','ساكتون','حطب','تمثال','تماثيل','محنط',
@@ -25339,6 +25396,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
   function kindOf(text){
     var f = {};
     String(text||'').split(/\s*(?:\+|\/|،|,|\n)\s*/).forEach(function(p){ var k = kindOfPart(p); if(k) f[k] = 1; });
+    if(f['مخدر']) return 'مخدرات';   // محضر فيه مخدرات يُحسب نوعياً ولو كان معه صنف آخر
     if(f['ممنوع'] && f['مقيد']) return 'كلاهما';
     return f['ممنوع'] ? 'ممنوعات' : (f['مقيد'] ? 'مقيدات' : '');
   }
@@ -25388,14 +25446,14 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     }
     // الاسم ورقمه الوظيفي متلازمان: اسم مسجّل ← رقمه، واسم غير مسجّل ← لا يبقى رقم الموظف السابق
     if(k === 'off' || k === 'sus'){
-      var nk = k === 'off' ? 'offNo' : 'susNo', no = empNoOf(v), now = minVal(r, nk);
+      var nk = k + 'No', no = empNoOf(v), now = minVal(r, nk);
       if(v && v === au && A[nk]) put(nk, A[nk]);
       else if(no) put(nk, no);
       else if(now && (now === A[nk] || now === empNoOf(prev) || (prev && empNameOf(now) === prev))) put(nk, '');
     }
     // الرقم الوظيفي ← الاسم. رقم غير مسجّل: لا يبقى اسم الموظف السابق، ويبقى ما كتبه الموظف بنفسه
     if(k === 'offNo' || k === 'susNo'){
-      var nn = k === 'offNo' ? 'off' : 'sus', nm = empNameOf(v), cn = minVal(r, nn);
+      var nn = k.slice(0, -2), nm = empNameOf(v), cn = minVal(r, nn);
       if(v && v === au && A[nn]) put(nn, A[nn]);
       else if(nm) put(nn, nm);
       else if(cn && (cn === A[nn] || cn === empNameOf(prev))) put(nn, '');
@@ -25441,7 +25499,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
             (c.blank ? '<option value=""' + (v ? '' : ' selected') + '>اختر</option>' : '') +
             ops.map(function(o){ return '<option' + (o === v ? ' selected' : '') + '>' + e(o) + '</option>'; }).join('') + '</select></td>';
         }
-        return '<td><input class="wf-mi' + (isAuto ? ' auto' : '') + '"' + (c.k === 'date' ? ' type="date"' : (c.k === 'flight' || c.no ? ' inputmode="numeric"' : '')) + ' maxlength="120" autocomplete="off" data-k="' + c.k + '" value="' + e(v) + '" oninput="wfMin(\'' + String(r.id).replace(/[^\w-]/g,'') + '\',\'' + c.k + '\',this)' + (c.sug ? ';wfSug(this,\'' + c.sug + '\')" onblur="wfSugHide(this)' : '') + '" aria-label="' + e(c.t) + '"></td>';
+        return '<td><input class="wf-mi' + (isAuto ? ' auto' : '') + '"' + (c.k === 'date' ? ' type="date"' : (c.k === 'flight' || c.no ? ' inputmode="numeric"' : '')) + ' maxlength="120" autocomplete="off" data-k="' + c.k + '" value="' + e(v) + '" oninput="wfMin(\'' + String(r.id).replace(/[^\w-]/g,'') + '\',\'' + c.k + '\',this)' + (c.sug ? ';wfSug(this,\'' + c.sug + '\')" onblur="wfSugHide(this)' + (c.sug === 'cat' ? '" onfocus="wfSug(this,\'cat\',true)" onclick="wfSug(this,\'cat\',true)' : '') : '') + '" aria-label="' + e(c.t) + '"></td>';
       }).join('') + '<td><button type="button" class="wf-fa del" onclick="wfDelMin(\'' + String(r.id).replace(/[^\w-]/g,'') + '\')" title="حذف المحضر من التقرير"><i class="zi zi-trash"></i></button></td></tr>';
     });
     el.innerHTML = h + '</tbody></table></div>' + restore + minNote();
@@ -25604,7 +25662,7 @@ if(typeof _sw === 'function') window._csSwitchLoc = function(){ var r = _sw.appl
     var el = document.getElementById('wf-mail'); if(!el) return;
     el.innerHTML = W.view === 'S' ? deptMailHtml() : shiftMailHtml(W.view);
     var n = document.getElementById('wf-mail-note');
-    if(n) n.innerHTML = 'اضغط «نسخ القالب» ثم الصقه في رسالة البريد كما هو' + (W.view === 'S' ? '' : '، وأرفق ملف Excel لمحاضر الضبط') + '. ' +
+    if(n) n.innerHTML = 'اضغط «نسخ القالب» ثم الصقه في رسالة البريد كما هو. ' +
       (W.dirty ? '<b style="color:#c2410c;">احفظ التعديلات قبل الإرسال حتى تظهر للقسم.</b>' : '');
   }
   function copyHtml(html, text, okMsg){
